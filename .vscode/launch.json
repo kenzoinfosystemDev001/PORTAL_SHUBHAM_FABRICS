@@ -1,0 +1,47 @@
+{
+  // F5 runs the configuration selected in the Run and Debug panel.
+  // "node-terminal" runs the npm script in a debug terminal, so breakpoints in .ts files work
+  // and child processes (ts-node-dev, Next.js workers) are attached automatically.
+  "version": "0.2.0",
+  "configurations": [
+    
+    {
+      "name": "Debug Backend (API :3001)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/backend",
+      "command": "npm run dev"
+    },
+    {
+      "name": "Debug Frontend: server (Next.js :3100)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/frontend",
+      "command": "npm run dev"
+    },
+    {
+      "name": "Debug Frontend: browser (Chrome)",
+      "type": "chrome",
+      "request": "attach",
+      "url": "http://localhost:3100",
+      "webRoot": "${workspaceFolder}/frontend"
+    },
+    {
+      "name": "Debug Worker",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/worker",
+      "command": "npm run dev"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug Backend + Frontend",
+      "configurations": [
+        "Debug Backend (API :3001)",
+        "Debug Frontend: server (Next.js :3100)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

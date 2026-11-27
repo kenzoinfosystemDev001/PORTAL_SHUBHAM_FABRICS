@@ -1,0 +1,25 @@
+{
+  "name": "@shubham/database",
+  "version": "1.0.0",
+  "description": "Database schema, migrations, seeders, and Prisma client for Shubham Fabrics MES",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "generate": "node -e \"if(!process.env.DATABASE_URL) ; try { require('child_process').execSync('npx prisma generate', {stdio:'inherit', env:process.env}); } catch(e) { console.warn('Using existing client:', e.message); }\"",
+    "push": "prisma db push",
+    "prebuild": "npm run generate",
+    "build": "tsc && node -e \"const fs=require('fs'); try { fs.cpSync('src/generated', 'dist/generated', {recursive:true}); } catch(e) {} try { const t = new Date(); fs.utimesSync('../../frontend/next.config.mjs', t, t); } catch(e) {}\"",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "@shubham/types": "*",
+    "bcryptjs": "^3.0.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.9",
+    "prisma": "^6.4.1",
+    "typescript": "^5.8.2"
+  }
+}

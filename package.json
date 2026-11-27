@@ -1,0 +1,35 @@
+{
+  "name": "subham-fabrics-mes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade Garment Manufacturing Execution System (MES)",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "worker",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "build:ordered": "npm run build --workspace=packages/types && npm run build --workspace=packages/config && npm run build --workspace=packages/validation && npm run build --workspace=packages/database && npm run build --workspace=backend",
+    "build:render": "npx prisma generate --schema=packages/database/prisma/schema.prisma && npm run build:ordered",
+    "start:api": "node backend/dist/main.js",
+    "dev:api": "npm run dev --workspace=@shubham/api",
+    "dev:web": "npm run dev --workspace=@shubham/web",
+    "dev:worker": "npm run dev --workspace=@shubham/worker",
+    "lint": "npm run lint --workspaces --if-present",
+    "db:generate": "npm run generate --workspace=@shubham/database",
+    "db:push": "npm run push --workspace=@shubham/database",
+    "db:seed": "node scripts/setup-core-users.js"
+  },
+  "keywords": [
+    "mes",
+    "garment",
+    "textile",
+    "manufacturing",
+    "traceability",
+    "challan"
+  ],
+  "author": "Shubham Fabrics Engineering",
+  "license": "UNLICENSED"
+}

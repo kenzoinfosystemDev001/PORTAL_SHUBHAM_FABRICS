@@ -1,0 +1,58 @@
+import { DepartmentCode } from '@shubham/types';
+
+export const SYSTEM_CONFIG = {
+  APP_NAME: 'Shubham Fabrics MES',
+  COMPANY_NAME: 'Shubham Fabrics & Apparel Ltd.',
+  DEFAULT_TIMEZONE: 'Asia/Kolkata',
+  PAGINATION_DEFAULT_LIMIT: 25,
+  PAGINATION_MAX_LIMIT: 100,
+  DEFAULT_FABRIC_TOLERANCE_PERCENT: 5.0,
+  CHALLAN_NUMBER_PREFIX: 'CH',
+  PROGRAM_NUMBER_PREFIX: 'PRG',
+};
+
+export const STANDARD_FACTORY_ROUTE: DepartmentCode[] = [
+  DepartmentCode.STORE,
+  DepartmentCode.DYEING,
+  DepartmentCode.QC1,
+  DepartmentCode.CUTTING,
+  DepartmentCode.EMBROIDERY,
+  DepartmentCode.THREAD_CUTTING,
+  DepartmentCode.QC2,
+  DepartmentCode.WASHING,
+  DepartmentCode.QC3,
+  DepartmentCode.RECUTTING,
+  DepartmentCode.STITCHING,
+  DepartmentCode.FINISHING,
+  DepartmentCode.BUTTON_ATTACHMENT,
+  DepartmentCode.STEAM_PRESS,
+  DepartmentCode.FINAL_CHECK,
+  DepartmentCode.PACKING,
+  DepartmentCode.FINISHED_GOODS,
+  DepartmentCode.DISPATCH,
+];
+
+export const DEPARTMENT_LABELS: Record<DepartmentCode, string> = {
+  [DepartmentCode.PROGRAMMING]: 'Programming Department',
+  [DepartmentCode.PRG]: 'Programming Department',
+  [DepartmentCode.STORE]: 'Raw Material & Fabric Store',
+  [DepartmentCode.DYEING]: 'Dyeing & Fabric Processing',
+  [DepartmentCode.QC1]: 'Dyeing QC',
+  [DepartmentCode.CUTTING]: 'Spreading & Cutting Section',
+  [DepartmentCode.EMBROIDERY]: 'Embroidery Department',
+  [DepartmentCode.THREAD_CUTTING]: 'Thread Cutting & Clean-up',
+  [DepartmentCode.WASHING]: 'Garment Wash & Laundry',
+  [DepartmentCode.QC2]: 'Thread Cut QC',
+  [DepartmentCode.RECUTTING]: 'Embroidery Recutting Department',
+  [DepartmentCode.STITCHING]: 'Stitching & Assembly Lines',
+  [DepartmentCode.QC3]: 'QC Washing',
+  [DepartmentCode.QCWASHING]: 'QC Washing',
+  [DepartmentCode.QC_WASHING]: 'QC Washing',
+  [DepartmentCode.FINISHING]: 'Finishing & Thread Trimming',
+  [DepartmentCode.BUTTON_ATTACHMENT]: 'Button & Trim Attachment',
+  [DepartmentCode.STEAM_PRESS]: 'Boiler Steam Pressing',
+  [DepartmentCode.FINAL_CHECK]: 'Final check',
+  [DepartmentCode.PACKING]: 'Folding, Tagging & Polybagging',
+  [DepartmentCode.FINISHED_GOODS]: 'Finished Goods Warehouse',
+  [DepartmentCode.DISPATCH]: 'Outward Logistics & Dispatch',
+};

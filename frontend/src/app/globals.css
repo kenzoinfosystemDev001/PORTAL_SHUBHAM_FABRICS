@@ -1,0 +1,293 @@
+/* Manrope is self-hosted by next/font in app/layout.tsx (no render-blocking request to Google Fonts). */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Shubham Fabrics MES theme tokens (RGB channels): white, blue and black. See tailwind.config.js for usage rules.
+   brand = blue (primary actions, active navigation, links, selected tabs); accent = sky blue (light highlights,
+   progress, positive states; dark text only); danger = red (errors and destructive actions only);
+   neutral = cool grey, white #FFFFFF to ink #111827 (text, borders, inputs, page canvas). */
+:root {
+  --brand-50: 239 246 255; /* #EFF6FF */
+  --brand-100: 219 234 254; /* #DBEAFE */
+  --brand-200: 191 219 254; /* #BFDBFE */
+  --brand-300: 147 197 253; /* #93C5FD */
+  --brand-400: 96 165 250; /* #60A5FA */
+  --brand-500: 59 130 246; /* #3B82F6 */
+  --brand-600: 37 99 235; /* #2563EB */
+  --brand-700: 29 78 216; /* #1D4ED8 */
+  --brand-800: 30 64 175; /* #1E40AF */
+  --brand-900: 30 58 138; /* #1E3A8A */
+  --accent-50: 240 249 255; /* #F0F9FF */
+  --accent-100: 224 242 254; /* #E0F2FE */
+  --accent-200: 186 230 253; /* #BAE6FD */
+  --accent-300: 125 211 252; /* #7DD3FC */
+  --accent-400: 56 189 248; /* #38BDF8 */
+  --accent-500: 14 165 233; /* #0EA5E9 */
+  --accent-600: 2 132 199; /* #0284C7 */
+  --accent-700: 3 105 161; /* #0369A1 */
+  --accent-800: 7 89 133; /* #075985 */
+  --accent-900: 12 74 110; /* #0C4A6E */
+  --danger-50: 254 242 242; /* #FEF2F2 */
+  --danger-100: 254 226 226; /* #FEE2E2 */
+  --danger-200: 254 202 202; /* #FECACA */
+  --danger-300: 252 165 165; /* #FCA5A5 */
+  --danger-400: 248 113 113; /* #F87171 */
+  --danger-500: 239 68 68; /* #EF4444 */
+  --danger-600: 220 38 38; /* #DC2626 */
+  --danger-700: 185 28 28; /* #B91C1C */
+  --danger-800: 153 27 27; /* #991B1B */
+  --danger-900: 127 29 29; /* #7F1D1D */
+  --neutral-0: 255 255 255; /* #FFFFFF */
+  --neutral-50: 249 250 251; /* #F9FAFB */
+  --neutral-100: 243 244 246; /* #F3F4F6 */
+  --neutral-200: 229 231 235; /* #E5E7EB */
+  --neutral-300: 209 213 219; /* #D1D5DB */
+  --neutral-400: 156 163 175; /* #9CA3AF */
+  --neutral-500: 107 114 128; /* #6B7280 */
+  --neutral-600: 75 85 99; /* #4B5563 */
+  --neutral-700: 55 65 81; /* #374151 */
+  --neutral-800: 31 41 55; /* #1F2937 */
+  --neutral-900: 17 24 39; /* #111827 */
+
+  --background: rgb(var(--neutral-50));
+  --foreground: rgb(var(--neutral-900));
+  --font-manrope: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  color-scheme: light;
+}
+
+/* Scroll containers hold their own absolutely positioned children. Without this, an absolute child
+   with no positioned ancestor (e.g. an sr-only table header label) escapes the scroller and widens
+   the whole page on phones (measured: 390px screen, 888px document on the Embroidery dashboard).
+   :where() keeps it overridable by sticky / absolute / fixed utilities. */
+:where(.overflow-x-auto, .overflow-auto, .overflow-x-scroll, .overflow-scroll) {
+  position: relative;
+}
+
+html,
+body {
+  font-family: 'Manrope', var(--font-manrope), sans-serif;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'Manrope', var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Custom scrollbars for dense industrial grids */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--neutral-100));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--neutral-300));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--neutral-400));
+}
+
+/* Keyboard focus: one blue ring everywhere */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(var(--brand-200));
+  color: rgb(var(--neutral-900));
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Hide Next.js dev tools floating indicator */
+nextjs-portal,
+[data-nextjs-toast],
+[data-nextjs-dev-indicator] {
+  display: none !important;
+}
+
+/* Sidebars with a department background photo: a soft white halo keeps menu text and icons
+   crisp where a long menu reaches down over the picture. */
+aside:has(> [data-sidebar-background]) nav {
+  text-shadow: 0 0 2px #fff, 0 0 6px #fff, 0 0 10px #fff;
+}
+aside:has(> [data-sidebar-background]) nav svg {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff);
+}
+
+/* Shared department background (components/AppBackground.tsx): while it is shown, page-level canvas
+   colours become transparent so the image shows through. Only full-height page roots are affected;
+   cards, tables, forms and modals keep their own surfaces. */
+html[data-app-background] main .min-h-screen:is(.bg-canvas, .bg-neutral-50, .bg-neutral-100, .bg-brand-50) {
+  background-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Depth layer: a subtle raised/recessed finish applied by element role, so every department
+   picks it up without per-page classes. Light comes from above: raised surfaces are a touch
+   brighter at the top and cast soft shadows downward (scale in tailwind.config.js boxShadow);
+   inputs read as shallow wells. Selectors are wrapped in :where() so any utility class on an
+   element still wins. Everything decorative is screen-only; print gets the reset further down.
+   Shadows are composed with Tailwind's ring variables so ring utilities keep working.
+   --------------------------------------------------------------------------------------------- */
+:root {
+  --ink-shadow: 17 24 39;
+  --ring-stack: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+  /* Surfaces are flat white: no sheens or gradients, only borders and soft shadows. */
+  --raise-sheen: none;
+  --button-sheen: none;
+  --button-sheen-pressed: none;
+  --ease-lift: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media screen {
+  /* Raised surfaces: white rounded cards, panels, table containers and dialogs. */
+  :where(.bg-white.border:is(.rounded-xl, .rounded-2xl)):where(:not(input, select, textarea, button)) {
+    background-image: var(--raise-sheen);
+    box-shadow: var(--ring-stack), 0 1px 2px 0 rgb(var(--ink-shadow) / 0.05), 0 2px 6px -2px rgb(var(--ink-shadow) / 0.07);
+  }
+
+  /* Sticky page headers sit just above the content scrolling beneath them. */
+  :where(header.sticky) {
+    box-shadow: 0 1px 0 rgb(var(--neutral-200)), 0 6px 14px -12px rgb(var(--ink-shadow) / 0.25);
+  }
+
+  /* Sidebar: separated from the content by a hairline and a soft shadow. */
+  :where(aside.fixed) {
+    box-shadow: inset -1px 0 0 rgb(var(--neutral-200)), 6px 0 20px -16px rgb(var(--ink-shadow) / 0.2);
+  }
+  /* Active nav item (every sidebar marks it with a left border): light blue with a blue edge. */
+  :where(aside nav a[class~='border-l-2'], aside nav a[aria-current='page']) {
+    background-color: rgb(var(--brand-50));
+    box-shadow: inset 0 0 0 1px rgb(var(--brand-200) / 0.6);
+  }
+
+  /* Solid buttons (blue, red, ink, sky): a soft tinted drop shadow. */
+  :is(button, a, [role='button'], input[type='submit'], input[type='button']):is(
+      [class~='bg-brand-500'], [class~='bg-brand-600'], [class~='bg-brand-700'], [class~='bg-brand-800'],
+      [class~='bg-danger-500'], [class~='bg-danger-600'], [class~='bg-danger-700'],
+      [class~='bg-neutral-800'], [class~='bg-neutral-900'], [class~='bg-accent-400'], [class~='bg-accent-300']
+    ) {
+    --button-glow: rgb(var(--brand-700) / 0.25);
+    background-image: var(--button-sheen);
+    box-shadow: var(--ring-stack), 0 1px 1px 0 rgb(var(--ink-shadow) / 0.12), 0 3px 8px -3px var(--button-glow);
+  }
+  :is(button, a, [role='button']):is([class~='bg-danger-500'], [class~='bg-danger-600'], [class~='bg-danger-700']) {
+    --button-glow: rgb(var(--danger-700) / 0.3);
+  }
+  :is(button, a, [role='button']):is([class~='bg-neutral-800'], [class~='bg-neutral-900'], [class~='bg-accent-400'], [class~='bg-accent-300']) {
+    --button-glow: rgb(var(--ink-shadow) / 0.25);
+  }
+
+  /* Outlined white buttons: flat, with a hairline shadow. */
+  :where(button, a[role='button'])[class~='bg-white'][class~='border'] {
+    box-shadow: var(--ring-stack), 0 1px 2px 0 rgb(var(--ink-shadow) / 0.05);
+  }
+
+  /* Text fields, selects and textareas sit slightly recessed. */
+  :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'], [type='submit'], [type='button'], [type='image']), select, textarea)[class~='border'] {
+    box-shadow: var(--ring-stack), inset 0 1px 2px 0 rgb(var(--ink-shadow) / 0.07);
+  }
+
+  /* Table rows ease their hover tint. */
+  :where(tbody tr) {
+    transition: background-color 0.15s ease;
+  }
+}
+
+/* Checkboxes and radios follow the brand blue. */
+:where(input[type='checkbox'], input[type='radio']) {
+  accent-color: rgb(var(--brand-600));
+}
+
+/* Motion: only for people who have not asked for less of it. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(button, a, [role='button'], input[type='submit'], input[type='button']):is(
+      [class~='bg-brand-500'], [class~='bg-brand-600'], [class~='bg-brand-700'], [class~='bg-brand-800'],
+      [class~='bg-danger-500'], [class~='bg-danger-600'], [class~='bg-danger-700'],
+      [class~='bg-neutral-800'], [class~='bg-neutral-900'], [class~='bg-accent-400'], [class~='bg-accent-300']
+    ),
+  :where(button, a[role='button'])[class~='bg-white'][class~='border'],
+  :where(aside nav a) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: var(--ease-lift);
+  }
+
+  /* Buttons deepen their shadow on hover and settle when clicked (no movement). */
+  :is(button, a, [role='button'], input[type='submit'], input[type='button']):is(
+      [class~='bg-brand-500'], [class~='bg-brand-600'], [class~='bg-brand-700'], [class~='bg-brand-800'],
+      [class~='bg-danger-500'], [class~='bg-danger-600'], [class~='bg-danger-700'],
+      [class~='bg-neutral-800'], [class~='bg-neutral-900'], [class~='bg-accent-400'], [class~='bg-accent-300']
+    ):not(:disabled, [aria-disabled='true']):hover {
+    box-shadow: var(--ring-stack), 0 2px 3px -1px rgb(var(--ink-shadow) / 0.14), 0 8px 16px -6px var(--button-glow);
+  }
+  :where(button, a[role='button'])[class~='bg-white'][class~='border']:not(:disabled, [aria-disabled='true']):hover {
+    box-shadow: var(--ring-stack), 0 2px 3px -1px rgb(var(--ink-shadow) / 0.08), 0 6px 12px -6px rgb(var(--ink-shadow) / 0.16);
+  }
+  :is(button, a, [role='button'], input[type='submit'], input[type='button']):is(
+      [class~='bg-brand-500'], [class~='bg-brand-600'], [class~='bg-brand-700'], [class~='bg-brand-800'],
+      [class~='bg-danger-500'], [class~='bg-danger-600'], [class~='bg-danger-700'],
+      [class~='bg-neutral-800'], [class~='bg-neutral-900'], [class~='bg-accent-400'], [class~='bg-accent-300'],
+      [class~='bg-white'][class~='border']
+    ):not(:disabled, [aria-disabled='true']):active {
+    background-image: var(--button-sheen-pressed);
+    box-shadow: var(--ring-stack), inset 0 1px 2px 0 rgb(var(--ink-shadow) / 0.18);
+    transition-duration: 0.06s;
+  }
+
+  /* Cards that grow their shadow on hover ease it in. */
+  :where(a, button):where(.rounded-xl, .rounded-2xl)[class*='hover:shadow'] {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 0.2s;
+    transition-timing-function: var(--ease-lift);
+  }
+  /* Dialogs and drawers: the scrim fades in and the panel rises into place (once, on open). */
+  :where(.fixed.inset-0)[class*='bg-neutral-900/'] {
+    animation: sf-scrim-in 0.16s ease-out;
+  }
+  :where(.fixed.inset-0)[class*='bg-neutral-900/'] > :where(*) {
+    animation: sf-panel-in 0.2s var(--ease-lift);
+  }
+}
+
+@keyframes sf-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sf-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+/* Paper and PDF output stay flat: no screen-only depth on printed pages. */
+@media print {
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}
