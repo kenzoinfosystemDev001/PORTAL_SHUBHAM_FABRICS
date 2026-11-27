@@ -1,0 +1,101 @@
+# Deploying on AWS: EC2 (API) + Neon (database) + Amplify (portal)
+
+No application code, workflow or database change is needed. Everything here is **new files**:
+
+| File (copy to the same path in the repo) | Purpose |
+|---|---|
+| `amplify.yml` | Amplify build spec for the Next.js portal |
+| `frontend/env.amplify.template` | Variables to enter in the Amplify console |
+| `.dockerignore` | Keeps `node_modules`, `.env` files and `.git` out of Docker builds |
+| `infrastructure/docker/Dockerfile.ec2-api` | API image (adds OpenSSL for Prisma, correct build order) |
+| `infrastructure/docker/docker-compose.ec2.yml` | API + Caddy (HTTPS) on EC2 |
+| `infrastructure/docker/Caddyfile.ec2` | Reverse proxy and automatic Let's Encrypt certificate |
+| `backend/env.ec2.template` | Template for `backend/.env` on the server |
+| `infrastructure/ec2/setup.sh` | One-time server setup (Docker, Compose, swap, cron) |
+| `infrastructure/ec2/deploy.sh` | Pull, rebuild, restart |
+| `infrastructure/ec2/deadline-alerts.cron` | Replaces the Vercel Cron job |
+
+The existing `Dockerfile.api`, `Dockerfile.web`, `docker-compose.yml` and `nginx.conf` are untouched.
+
+> **Architecture note.** The portal's browser code calls its own Next.js routes (`/api/...` on the
+> Amplify domain), which query Neon directly. The portal works fully on Amplify + Neon; the NestJS
+> API on EC2 is a separate service (REST, Swagger at `/api/docs`, floor-board websocket).
+
+---
+
+## 0. Before you start
+- **Region:** in Neon, note your project's region (e.g. `aws-ap-southeast-1`). Create the EC2
+  instance and the Amplify app in **the same AWS region**. Cross-region adds latency to every query.
+- **Secrets:** generate two values and keep them in a password manager:
+  - `AUTH_SECRET` / `JWT_SECRET` (same value): `openssl rand -base64 48`
+  - `CRON_SECRET`: `openssl rand -hex 24`
+- **Neon URL:** Neon → Connect → *Pooled connection* (host contains `-pooler`).
+- **Domain (recommended):** e.g. `portal.yourdomain.com` (Amplify) and `api.yourdomain.com` (EC2).
+
+## 1. Frontend on Amplify
+1. Commit the new files (above) to the repo.
+2. Amplify console → **Create new app** → GitHub → this repository, branch `main`.
+3. Tick **"My app is a monorepo"**, root directory `frontend`. Amplify detects `amplify.yml`.
+4. **Environment variables:** enter everything from `frontend/env.amplify.template`
+   (`AMPLIFY_MONOREPO_APP_ROOT`, `DATABASE_URL`, `AUTH_SECRET`, `CRON_SECRET`, `CLOUDINARY_URL`,
+   `NEXT_PUBLIC_API_URL`).
+5. Deploy. After the first deploy, set `NEXT_PUBLIC_API_URL` to the real Amplify URL
+   (`https://main.<id>.amplifyapp.com/api` or your custom domain) and redeploy.
+6. Optional: **Custom domains** → add `portal.yourdomain.com`. Then update `NEXT_PUBLIC_API_URL`,
+   `CORS_ORIGIN` (EC2) and `PORTAL_URL` (cron) to it.
+
+Check: open the URL, sign in, open a department screen.
+
+## 2. Backend on EC2
+1. **Launch instance:** Amazon Linux 2023, `t4g.small` (2 GB, arm64), 20 GB gp3 disk.
+2. **Security group:** inbound 80 and 443 from anywhere; 22 from **your IP only**.
+3. **Elastic IP:** allocate and associate it with the instance.
+4. **DNS:** A record `api.yourdomain.com` → the Elastic IP. (Required for the HTTPS certificate.)
+5. SSH in and run:
+   ```bash
+   git clone https://github.com/shubhamfabricsindia1-bit/PORTAL_SHUBHAM_FABRICS.git
+   cd PORTAL_SHUBHAM_FABRICS
+   bash infrastructure/ec2/setup.sh
+   exit            # log back in so the docker group applies
+   ```
+6. **First deploy:**
+   ```bash
+   cd PORTAL_SHUBHAM_FABRICS
+   cp backend/env.ec2.template backend/.env && nano backend/.env     # fill in values
+   echo 'API_DOMAIN=api.yourdomain.com' > infrastructure/docker/.env
+   bash infrastructure/ec2/deploy.sh
+   ```
+7. Check: `https://api.yourdomain.com/` returns `{"status":"ok",...}` and
+   `https://api.yourdomain.com/api/docs` shows Swagger.
+
+**Updates later:** `bash infrastructure/ec2/deploy.sh`
+**Logs:** `docker logs -f shubham_api`
+
+## 3. Deadline-alerts schedule (replaces Vercel Cron)
+On the EC2 server:
+```bash
+echo 'CRON_SECRET=<same as Amplify>'                    | sudo tee    /etc/shubham-cron.env
+echo 'PORTAL_URL=https://main.<id>.amplifyapp.com'      | sudo tee -a /etc/shubham-cron.env
+sudo chmod 600 /etc/shubham-cron.env
+sudo cp infrastructure/ec2/deadline-alerts.cron /etc/cron.d/shubham-deadline-alerts
+```
+The default schedule is every 15 minutes. Edit the file to match the schedule you used on Vercel.
+
+## 4. Things that behave differently from Vercel
+- **Database migrations are not applied on deploy.** `scripts/apply-appearance-migrations.js` runs
+  only on Vercel production builds, so Amplify skips it and the database is never changed by a
+  deploy. When a future release adds a file to `packages/database/prisma/manual-migrations`, run it
+  once from any machine with `DATABASE_URL` set:
+  `node scripts/apply-appearance-migrations.js`
+- **Request limits on Amplify:** about 30 s per request and about 6 MB per request/response body.
+  Very large uploads, exports or a large APK in `frontend/public/` can hit this; host big files on
+  S3 or Cloudinary.
+- **Secrets in builds:** `amplify.yml` writes the selected variables to `frontend/.env.production`
+  inside the build only. That file is git-ignored and never committed.
+
+## 5. Optional hardening (code change, not required)
+`backend/src/modules/floorboard/floorboard.gateway.ts` allows websocket connections from any origin
+(`cors: { origin: '*' }`). Restrict it to your portal domain when convenient.
+
+## Cost (approx.)
+EC2 t4g.small ~$12/month + 20 GB gp3 ~$1.6 + Amplify ~$0–5 at 10–20 users + your Neon plan.

@@ -1,0 +1,48 @@
+# EC2 production stack: NestJS API + Caddy (automatic HTTPS).
+# No Postgres (Neon), no Redis (unused by the API), no web (served by Amplify).
+# The existing docker-compose.yml is left unchanged.
+#
+# 1. Build the image from the repo root:
+#      docker build -f infrastructure/docker/Dockerfile.ec2-api -t shubham-api:latest .
+# 2. Put API_DOMAIN=api.yourdomain.com in infrastructure/docker/.env (git-ignored)
+# 3. Start:
+#      docker compose -f infrastructure/docker/docker-compose.ec2.yml up -d
+
+services:
+  api:
+    image: shubham-api:latest
+    container_name: shubham_api
+    restart: unless-stopped
+    env_file:
+      - ../../backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+    expose:
+      - "3001"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: shubham_caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN (e.g. api.yourdomain.com) in infrastructure/docker/.env}
+    volumes:
+      - ./Caddyfile.ec2:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

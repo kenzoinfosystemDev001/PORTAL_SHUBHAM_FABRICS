@@ -1,0 +1,19 @@
+# Caddy obtains and renews a Let's Encrypt certificate for API_DOMAIN automatically.
+# The domain's DNS A record must point at the EC2 Elastic IP before first start.
+{$API_DOMAIN} {
+	encode gzip
+
+	request_body {
+		max_size 50MB
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer-when-downgrade
+		-Server
+	}
+
+	# REST (/api/*), Swagger (/api/docs) and Socket.io (/socket.io/*) - Caddy proxies
+	# WebSocket upgrades automatically.
+	reverse_proxy api:3001
+}

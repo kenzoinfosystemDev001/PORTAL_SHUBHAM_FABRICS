@@ -1,0 +1,48 @@
+# NestJS API image for AWS EC2 (database on Neon).
+# A new file beside the existing Dockerfile.api, which is left unchanged. Differences:
+#   - installs OpenSSL, which Prisma needs on Alpine
+#   - installs only the API's workspaces (not the Next.js frontend)
+#   - builds packages in dependency order (npm run build:ordered)
+#   - runs "prisma generate" explicitly so a failure stops the build instead of
+#     silently falling back to the committed client (which has no Alpine engine)
+#
+# Build from the repository root:
+#   docker build -f infrastructure/docker/Dockerfile.ec2-api -t shubham-api:latest .
+
+FROM node:22-alpine AS builder
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+# Every workspace's package.json must exist for npm to read the root lockfile.
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/ packages/
+COPY backend/ backend/
+COPY frontend/package.json frontend/package.json
+COPY worker/package.json worker/package.json
+
+RUN npm ci \
+      --workspace=@shubham/api \
+      --workspace=@shubham/types \
+      --workspace=@shubham/config \
+      --workspace=@shubham/validation \
+      --workspace=@shubham/database \
+      --include-workspace-root
+
+RUN npx prisma generate --schema=packages/database/prisma/schema.prisma
+RUN npm run build:ordered
+
+FROM node:22-alpine AS runner
+RUN apk add --no-cache openssl
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/packages/ packages/
+COPY --from=builder /app/backend/ backend/
+COPY --from=builder /app/node_modules/ node_modules/
+
+USER node
+EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3001/ >/dev/null || exit 1
+CMD ["node", "backend/dist/main.js"]

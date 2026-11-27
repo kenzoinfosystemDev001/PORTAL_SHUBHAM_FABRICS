@@ -1,0 +1,12 @@
+# Keeps the Docker build context small and secrets out of images.
+**/node_modules
+**/.next
+**/.next-*
+**/dist
+**/.env
+**/.env.*
+.git
+.vscode
+docs
+**/*.log
+frontend/public/*.apk
