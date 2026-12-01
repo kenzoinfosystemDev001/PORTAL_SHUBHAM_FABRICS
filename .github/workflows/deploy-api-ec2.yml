@@ -1,0 +1,97 @@
+# Auto-deploys the NestJS API to EC2 (no Docker) on every push to main that touches it.
+# The portal (frontend/) is deployed by AWS Amplify, which builds on every push by itself.
+#
+# Repository secrets (GitHub -> Settings -> Secrets and variables -> Actions):
+#   EC2_HOST         Elastic IP or DNS name of the server
+#   EC2_USER         SSH user: ubuntu (Ubuntu) or ec2-user (Amazon Linux)
+#   EC2_SSH_KEY      full contents of the private key (.pem) used to SSH in
+#   EC2_KNOWN_HOSTS  optional: output of `ssh-keyscan <EC2_HOST>`; pins the host key
+#   EC2_APP_DIR      optional: repo path on the server (default: ~/PORTAL_SHUBHAM_FABRICS)
+name: Deploy API to EC2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.base.json'
+      - 'infrastructure/ec2/**'
+      - '.github/workflows/deploy-api-ec2.yml'
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push waits for the running one.
+concurrency:
+  group: deploy-api-ec2
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install API workspaces
+        run: >
+          npm ci --no-audit --no-fund
+          --workspace=@shubham/api
+          --workspace=@shubham/types
+          --workspace=@shubham/config
+          --workspace=@shubham/validation
+          --workspace=@shubham/database
+          --include-workspace-root
+
+      - name: Generate Prisma client
+        run: npx prisma generate --schema=packages/database/prisma/schema.prisma
+
+      - name: Build
+        run: npm run build:ordered
+
+  deploy:
+    name: Deploy to EC2
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Deploy over SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+          EC2_APP_DIR: ${{ secrets.EC2_APP_DIR }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for v in EC2_HOST EC2_USER EC2_SSH_KEY; do
+            [ -n "${!v}" ] || { echo "::error::Repository secret $v is not set"; exit 1; }
+          done
+          APP_DIR="${EC2_APP_DIR:-PORTAL_SHUBHAM_FABRICS}"
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$EC2_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H "$EC2_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+
+          ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 -o BatchMode=yes \
+            "$EC2_USER@$EC2_HOST" \
+            "DEPLOY_REF=$DEPLOY_SHA bash $APP_DIR/infrastructure/ec2/deploy-native.sh"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

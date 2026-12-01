@@ -1,0 +1,21 @@
+# Caddy reverse proxy for the API running under PM2 on the same EC2 host (no Docker).
+# Installed to /etc/caddy/Caddyfile by infrastructure/ec2/setup-native.sh.
+# API_DOMAIN comes from /etc/caddy/caddy.env. Its DNS A record must point at the
+# Elastic IP before Caddy first starts, so it can obtain the Let's Encrypt certificate.
+{$API_DOMAIN} {
+	encode gzip
+
+	request_body {
+		max_size 50MB
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer-when-downgrade
+		-Server
+	}
+
+	# REST (/api/*), Swagger (/api/docs) and Socket.io (/socket.io/*).
+	# Caddy proxies WebSocket upgrades automatically.
+	reverse_proxy 127.0.0.1:3001
+}
