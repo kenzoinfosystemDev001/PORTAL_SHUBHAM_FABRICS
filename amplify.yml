@@ -23,6 +23,9 @@ applications:
             # generates the Prisma client). Builds never change the database, and
             # SKIP_AUTO_MIGRATIONS=1 stops the running app from applying migrations at startup.
             - npm run build
+            # The webpack build cache (.next/cache) is not needed at runtime and pushed the
+            # deployment over Amplify's 220 MB output limit, so it is removed before upload.
+            - rm -rf .next/cache
       artifacts:
         baseDirectory: .next
         files:
@@ -30,4 +33,3 @@ applications:
       cache:
         paths:
           - ../node_modules/**/*
-          - .next/cache/**/*
