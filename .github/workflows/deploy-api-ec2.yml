@@ -77,20 +77,34 @@ jobs:
           for v in EC2_HOST EC2_USER EC2_SSH_KEY; do
             [ -n "${!v}" ] || { echo "::error::Repository secret $v is not set"; exit 1; }
           done
-          APP_DIR="${EC2_APP_DIR:-PORTAL_SHUBHAM_FABRICS}"
+          # Secrets pasted on Windows often carry CR line endings or stray spaces.
+          EC2_HOST="$(printf '%s' "$EC2_HOST" | tr -d '\r[:space:]')"
+          EC2_USER="$(printf '%s' "$EC2_USER" | tr -d '\r[:space:]')"
+          APP_DIR="$(printf '%s' "${EC2_APP_DIR:-PORTAL_SHUBHAM_FABRICS}" | tr -d '\r[:space:]')"
 
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$EC2_SSH_KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null 2>&1; then
+            echo "::error::EC2_SSH_KEY is not a valid private key. Paste the whole .pem file, including the BEGIN and END lines."
+            exit 1
+          fi
+
           if [ -n "$EC2_KNOWN_HOSTS" ]; then
-            printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            printf '%s\n' "$EC2_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           else
             ssh-keyscan -H "$EC2_HOST" > ~/.ssh/known_hosts 2>/dev/null
           fi
 
-          ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 -o BatchMode=yes \
-            "$EC2_USER@$EC2_HOST" \
-            "DEPLOY_REF=$DEPLOY_SHA bash $APP_DIR/infrastructure/ec2/deploy-native.sh"
+          SSH=(ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 -o BatchMode=yes -o ConnectTimeout=20 "$EC2_USER@$EC2_HOST")
+
+          echo "Connecting to $EC2_USER@$EC2_HOST ..."
+          if ! "${SSH[@]}" true; then
+            echo "::error::SSH to $EC2_USER@$EC2_HOST failed. Check: EC2_HOST is the Elastic IP, EC2_USER is 'ubuntu' (Ubuntu) or 'ec2-user' (Amazon Linux), EC2_SSH_KEY is the key pair the instance was launched with, EC2_KNOWN_HOSTS matches 'ssh-keyscan $EC2_HOST' (or delete that secret), and the security group allows port 22 from anywhere."
+            exit 1
+          fi
+
+          "${SSH[@]}" "DEPLOY_REF=$DEPLOY_SHA bash $APP_DIR/infrastructure/ec2/deploy-native.sh"
 
       - name: Remove SSH key
         if: always()
