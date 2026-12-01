@@ -13,6 +13,13 @@ export default function nextConfig(phase) {
   return {
     distDir: process.env.NEXT_DIST_DIR || (phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next'),
     devIndicators: false,
+    // Build with one worker process. With ~200 pages and ~230 API routes, one worker per CPU
+    // exceeded the open-file limit on AWS Amplify's build machines ("EMFILE: too many open files").
+    // NEXT_BUILD_CPUS raises it where the limit allows.
+    experimental: {
+      cpus: Number(process.env.NEXT_BUILD_CPUS) || 1,
+      workerThreads: false,
+    },
     serverExternalPackages: ['@shubham/database', '@prisma/client', 'prisma', 'exceljs'],
     outputFileTracingIncludes: {
       '/api/**/*': [
