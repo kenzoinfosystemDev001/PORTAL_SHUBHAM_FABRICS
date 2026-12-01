@@ -8,6 +8,10 @@ import { AppBackground } from '@/components/AppBackground';
 import { ThemeProvider } from '@/components/ThemeContext';
 import { DepartmentGuard } from '@/components/DepartmentGuard';
 
+// Render pages per request instead of pre-rendering ~200 pages at build time. Pre-rendering hit
+// the open-file limit on AWS Amplify's build machines ("EMFILE: too many open files").
+export const dynamic = 'force-dynamic';
+
 const manrope = Manrope({
   subsets: ['latin'],
   weight: ['200', '300', '400', '500', '600', '700', '800'],
