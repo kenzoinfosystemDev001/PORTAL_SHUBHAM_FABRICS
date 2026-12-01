@@ -22,7 +22,7 @@ flowchart TD
 ## 2. Daily Operations Procedures
 
 ### Operation A: Receiving Pieces from Final QC
-1. Open the Packing Dashboard: `https://shubham-fabrics.vercel.app/packing`.
+1. Open the Packing Dashboard: `<portal URL>/packing` (the Amplify domain or your custom domain).
 2. Click **Incoming (Final QC)** in the left sidebar or the "Awaiting Inward" card.
 3. Locate the incoming Challan matching the physical garment bundle.
 4. Count the physical garments received.

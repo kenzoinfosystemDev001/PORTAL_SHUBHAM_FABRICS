@@ -16,8 +16,8 @@ function safeEqual(a: string, b: string) {
 }
 
 /**
- * Scheduled generation of deadline alerts (see vercel.json). Authorized by
- * `Authorization: Bearer $CRON_SECRET` (what Vercel Cron sends) or an administrator session for
+ * Scheduled generation of deadline alerts (see infrastructure/ec2/deadline-alerts.cron). Authorized by
+ * `Authorization: Bearer $CRON_SECRET` (what the EC2 cron job sends) or an administrator session for
  * a manual run. Idempotent: retries and overlapping runs never duplicate alerts.
  */
 async function run(request: Request) {

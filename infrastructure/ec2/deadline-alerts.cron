@@ -1,9 +1,9 @@
-# Replaces the Vercel Cron that called the portal's deadline-alerts route.
+# Calls the portal's deadline-alerts route on a schedule.
 # Install on EC2 (the secret stays in a root-only file, not in the crontab):
 #   echo 'CRON_SECRET=<same value as in Amplify>'          | sudo tee    /etc/shubham-cron.env
 #   echo 'PORTAL_URL=https://main.xxxxxxxx.amplifyapp.com' | sudo tee -a /etc/shubham-cron.env
 #   sudo chmod 600 /etc/shubham-cron.env
 #   sudo cp infrastructure/ec2/deadline-alerts.cron /etc/cron.d/shubham-deadline-alerts
 #
-# Every 15 minutes; change the schedule to match the one used on Vercel. The route is idempotent.
+# Every 15 minutes; change the schedule as needed. The route is idempotent.
 */15 * * * * root . /etc/shubham-cron.env && curl -fsS -m 120 -X POST -H "Authorization: Bearer $CRON_SECRET" "$PORTAL_URL/api/cron/deadline-alerts" >/dev/null 2>&1

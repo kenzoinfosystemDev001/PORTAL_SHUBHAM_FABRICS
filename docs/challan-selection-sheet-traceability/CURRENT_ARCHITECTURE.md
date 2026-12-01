@@ -6,7 +6,7 @@ This document describes how challans, Production Sheets and department work were
 
 - Next.js 15 app in `apps/web`. The API routes under `apps/web/src/app/api` are the backend.
 - Prisma 6 on PostgreSQL (Neon). The schema is `packages/database/prisma/schema.prisma`.
-- Schema changes ship as re-runnable SQL in `packages/database/prisma/manual-migrations`. `scripts/apply-appearance-migrations.js` applies them and records each one in `_manual_migrations`. Production builds on Vercel run that script before going live.
+- Schema changes ship as re-runnable SQL in `packages/database/prisma/manual-migrations`. `scripts/apply-appearance-migrations.js` applies them and records each one in `_manual_migrations`. Deploys never run it: apply new migrations by hand before deploying (see `DEPLOY-AWS.md` §4).
 - Authentication is a session cookie. `requireDepartment(request, DEPT)` checks that the user belongs to the department.
 
 ## Sources of truth

@@ -28,10 +28,10 @@ Thread Cutting are configured but switched off.
 
 ## Scheduling
 
-`apps/web/vercel.json` runs `GET /api/cron/deadline-alerts` daily at 18:05 UTC (00:05 IST),
-which works on every Vercel plan. On a Pro plan it can run hourly (`5 * * * *`). The route
-accepts `Authorization: Bearer $CRON_SECRET` (set `CRON_SECRET`, 16+ characters, in the Vercel
-project; Vercel Cron sends it automatically) or an administrator session for a manual run.
+A cron job on the EC2 server (`infrastructure/ec2/deadline-alerts.cron`, every 15 minutes by
+default) calls `/api/cron/deadline-alerts` on the portal. The route accepts
+`Authorization: Bearer $CRON_SECRET` (set the same `CRON_SECRET`, 16+ characters, in Amplify and in
+`/etc/shubham-cron.env` on EC2; see `DEPLOY-AWS.md` §3) or an administrator session for a manual run.
 Opening a department dashboard also runs the same idempotent pass for that department, so
 status and deadline changes show up right away.
 

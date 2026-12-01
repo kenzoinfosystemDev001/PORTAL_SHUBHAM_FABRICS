@@ -18,10 +18,10 @@ applications:
             # Amplify does NOT expose console environment variables to the running
             # Next.js server. Writing them to .env.production makes them available at
             # runtime (route handlers, middleware). This file is never committed.
-            - env | grep -E '^(DATABASE_URL|AUTH_SECRET|JWT_SECRET|AUTH_SESSION_HOURS|CRON_SECRET|CLOUDINARY_|NEXT_PUBLIC_)' >> .env.production || true
-            # "npm run build" runs the existing "prebuild" script first (builds the shared
-            # packages and generates the Prisma client). Its migration step is skipped here
-            # because it only runs on Vercel production builds - the database is untouched.
+            - env | grep -E '^(DATABASE_URL|AUTH_SECRET|SKIP_AUTO_MIGRATION|JWT_SECRET|AUTH_SESSION_HOURS|CRON_SECRET|CLOUDINARY_|NEXT_PUBLIC_API_URL|FACTORY_TIME_ZONE)' >> .env.production || true
+            # "npm run build" runs the "prebuild" script first (builds the shared packages and
+            # generates the Prisma client). Builds never change the database, and
+            # SKIP_AUTO_MIGRATIONS=1 stops the running app from applying migrations at startup.
             - npm run build
       artifacts:
         baseDirectory: .next

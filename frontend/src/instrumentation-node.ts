@@ -7,8 +7,9 @@ import { dirname, join } from 'node:path';
 import { execFile } from 'node:child_process';
 
 export async function applyPendingMigrations() {
-  // Serverless deployments (Vercel) do not ship the scripts folder.
-  if (process.env.SKIP_AUTO_MIGRATIONS === '1' || process.env.VERCEL) return;
+  // AWS Amplify sets SKIP_AUTO_MIGRATIONS=1 (see amplify.yml): deploys never change the database;
+  // migrations are applied by hand with `node scripts/apply-appearance-migrations.js`.
+  if (process.env.SKIP_AUTO_MIGRATIONS === '1') return;
 
   // The web app runs from apps/web; the script is in the repository's scripts folder.
   let dir = process.cwd();

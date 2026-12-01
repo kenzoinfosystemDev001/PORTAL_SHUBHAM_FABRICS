@@ -1,6 +1,5 @@
 const getBaseUrl = () => {
   if (typeof window !== 'undefined') return '/api';
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}/api`;
   return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3100/api';
 };
 

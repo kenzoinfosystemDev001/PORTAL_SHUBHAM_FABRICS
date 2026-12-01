@@ -13,7 +13,7 @@ No application code, workflow or database change is needed. Everything here is *
 | `backend/env.ec2.template` | Template for `backend/.env` on the server |
 | `infrastructure/ec2/setup.sh` | One-time server setup (Docker, Compose, swap, cron) |
 | `infrastructure/ec2/deploy.sh` | Pull, rebuild, restart |
-| `infrastructure/ec2/deadline-alerts.cron` | Replaces the Vercel Cron job |
+| `infrastructure/ec2/deadline-alerts.cron` | Runs the deadline-alerts job on a schedule |
 
 The existing `Dockerfile.api`, `Dockerfile.web`, `docker-compose.yml` and `nginx.conf` are untouched.
 
@@ -38,7 +38,7 @@ The existing `Dockerfile.api`, `Dockerfile.web`, `docker-compose.yml` and `nginx
 3. Tick **"My app is a monorepo"**, root directory `frontend`. Amplify detects `amplify.yml`.
 4. **Environment variables:** enter everything from `frontend/env.amplify.template`
    (`AMPLIFY_MONOREPO_APP_ROOT`, `DATABASE_URL`, `AUTH_SECRET`, `CRON_SECRET`, `CLOUDINARY_URL`,
-   `NEXT_PUBLIC_API_URL`).
+   `NEXT_PUBLIC_API_URL`, `SKIP_AUTO_MIGRATIONS=1`).
 5. Deploy. After the first deploy, set `NEXT_PUBLIC_API_URL` to the real Amplify URL
    (`https://main.<id>.amplifyapp.com/api` or your custom domain) and redeploy.
 6. Optional: **Custom domains** → add `portal.yourdomain.com`. Then update `NEXT_PUBLIC_API_URL`,
@@ -71,7 +71,7 @@ Check: open the URL, sign in, open a department screen.
 **Updates later:** `bash infrastructure/ec2/deploy.sh`
 **Logs:** `docker logs -f shubham_api`
 
-## 3. Deadline-alerts schedule (replaces Vercel Cron)
+## 3. Deadline-alerts schedule
 On the EC2 server:
 ```bash
 echo 'CRON_SECRET=<same as Amplify>'                    | sudo tee    /etc/shubham-cron.env
@@ -79,13 +79,14 @@ echo 'PORTAL_URL=https://main.<id>.amplifyapp.com'      | sudo tee -a /etc/shubh
 sudo chmod 600 /etc/shubham-cron.env
 sudo cp infrastructure/ec2/deadline-alerts.cron /etc/cron.d/shubham-deadline-alerts
 ```
-The default schedule is every 15 minutes. Edit the file to match the schedule you used on Vercel.
+The default schedule is every 15 minutes. Edit the file to change it.
 
-## 4. Things that behave differently from Vercel
-- **Database migrations are not applied on deploy.** `scripts/apply-appearance-migrations.js` runs
-  only on Vercel production builds, so Amplify skips it and the database is never changed by a
-  deploy. When a future release adds a file to `packages/database/prisma/manual-migrations`, run it
-  once from any machine with `DATABASE_URL` set:
+## 4. Things to know
+- **Database migrations are not applied on deploy.** Builds never run
+  `scripts/apply-appearance-migrations.js`, and `SKIP_AUTO_MIGRATIONS=1` (set in Amplify) stops the
+  running portal from applying them at startup. When a release adds a file to
+  `packages/database/prisma/manual-migrations`, run it once **before** deploying that release, from any
+  machine with `DATABASE_URL` set:
   `node scripts/apply-appearance-migrations.js`
 - **Request limits on Amplify:** about 30 s per request and about 6 MB per request/response body.
   Very large uploads, exports or a large APK in `frontend/public/` can hit this; host big files on

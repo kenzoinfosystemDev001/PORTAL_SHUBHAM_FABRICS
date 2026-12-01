@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
-    "prebuild": "npm run build --workspace=@shubham/types && npm run build --workspace=@shubham/config && npm run build --workspace=@shubham/database && node ../scripts/apply-appearance-migrations.js --vercel-production && npm run build --workspace=@shubham/validation && node -e \"const fs=require('fs'); fs.mkdirSync('src/generated', {recursive:true}); try { fs.cpSync('../packages/database/src/generated/client', 'src/generated/client', {recursive:true}); } catch(e) {}\"",
+    "prebuild": "npm run build --workspace=@shubham/types && npm run build --workspace=@shubham/config && npm run build --workspace=@shubham/database && npm run build --workspace=@shubham/validation && node -e \"const fs=require('fs'); fs.mkdirSync('src/generated', {recursive:true}); try { fs.cpSync('../packages/database/src/generated/client', 'src/generated/client', {recursive:true}); } catch(e) {}\"",
     "build": "next build",
     "prestart": "node -e \"const p=require('path').join(process.env.NEXT_DIST_DIR||'.next','BUILD_ID'); if(!require('fs').existsSync(p)){console.log('No production build found - running npm run build first...'); require('child_process').execSync('npm run build',{stdio:'inherit'});}\"",
     "start": "next start -p 3100",
