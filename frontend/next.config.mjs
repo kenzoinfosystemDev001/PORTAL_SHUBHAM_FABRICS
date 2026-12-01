@@ -28,5 +28,18 @@ export default function nextConfig(phase) {
         './node_modules/@shubham/database/**/*',
       ],
     },
+    // The Prisma client is traced from three places. Ship them, but not files a Linux server never
+    // loads: the Windows/macOS query engines (committed with the generated client) and TypeScript
+    // declarations. Without this the bundle exceeded AWS Amplify's 220 MB output limit.
+    outputFileTracingExcludes: {
+      '**': [
+        './src/generated/**/query_engine-windows.dll.node',
+        './src/generated/**/libquery_engine-darwin*',
+        './src/generated/**/*.d.ts',
+        '../packages/database/**/query_engine-windows.dll.node',
+        '../packages/database/**/libquery_engine-darwin*',
+        '../packages/database/**/*.d.ts',
+      ],
+    },
   };
 }
