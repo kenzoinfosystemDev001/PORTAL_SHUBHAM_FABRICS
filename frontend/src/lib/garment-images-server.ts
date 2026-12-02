@@ -8,10 +8,12 @@ import { cloudinaryTransformUrl, destroyCloudinaryImage } from '@/lib/cloudinary
 import { MAX_DEPARTMENT_IMAGE_BYTES, validateDepartmentImage } from '@/lib/department-images';
 import { TX, WorkRequestError, errorResponse } from '@/lib/work-items-server';
 import { GARMENT_CATEGORIES } from '@/lib/recutting.mjs';
+import { STORAGE_S3, deleteImage, isS3Configured, newImageKey, putImage, redirectToImage } from '@/lib/s3';
 
 /**
- * Complete-garment images, one per Production Sheet + garment category (+ style), stored in the database
- * (images saved to Cloudinary before that are still served from there until replaced). Finishing uploads them
+ * Complete-garment images, one per Production Sheet + garment category (+ style), stored in private Amazon S3
+ * when it is configured (lib/s3.ts), otherwise in the database (images saved to Cloudinary or the database
+ * before that are still served from there until replaced). Finishing uploads them
  * when it sends finished garments on; Inventory can upload or replace them too. Every department that
  * receives finished garments shows them on its challans, so any signed-in user may view them.
  */
@@ -57,12 +59,18 @@ export async function storeGarmentImage(
   const check = validateDepartmentImage(bytes);
   if (!check.ok) throw new WorkRequestError(check.error);
 
-  // Always kept in the database (GarmentImage.imageData), never in an outside image service.
-  const storage = { storageProvider: 'DATABASE', storageKey: null, imageUrl: null, imageData: Buffer.from(bytes) };
+  // Private S3 when configured, else the database; never a public image service.
+  const s3Key = isS3Configured() ? newImageKey('garment-images', check.mimeType, programId) : null;
+  const storage = s3Key
+    ? { storageProvider: STORAGE_S3, storageKey: s3Key, imageUrl: null, imageData: null }
+    : { storageProvider: 'DATABASE', storageKey: null, imageUrl: null, imageData: Buffer.from(bytes) };
   const fileName = String(file.name || 'garment').slice(0, 200);
   const unique = { programId_garmentCategory_styleRef: { programId, garmentCategory, styleRef } };
-  const previous = await prisma.garmentImage.findUnique({ where: unique, select: { id: true, version: true, storageKey: true } });
-  const image = await prisma.$transaction(async (tx) => {
+  const previous = await prisma.garmentImage.findUnique({ where: unique, select: { id: true, version: true, storageProvider: true, storageKey: true } });
+  if (s3Key) await putImage(s3Key, bytes, check.mimeType);
+  let image;
+  try {
+    image = await prisma.$transaction(async (tx) => {
     const saved = await tx.garmentImage.upsert({
       where: unique,
       create: { programId, garmentCategory, styleRef, ...storage, mimeType: check.mimeType, fileName, fileSize: bytes.length, uploadedById: user.id },
@@ -81,9 +89,16 @@ export async function storeGarmentImage(
       },
     });
     return saved;
-  }, TX);
-  // An image stored in Cloudinary before images moved to the database is removed there once replaced.
-  if (previous?.storageKey) await destroyCloudinaryImage(previous.storageKey);
+    }, TX);
+  } catch (error) {
+    await deleteImage(s3Key);
+    throw error;
+  }
+  // The replaced image is removed from where it was stored.
+  if (previous?.storageKey && previous.storageKey !== s3Key) {
+    if (previous.storageProvider === STORAGE_S3) await deleteImage(previous.storageKey);
+    else if (previous.storageProvider === 'CLOUDINARY') await destroyCloudinaryImage(previous.storageKey);
+  }
   return image;
 }
 
@@ -136,8 +151,9 @@ export async function serveGarmentImage(request: Request, id: string) {
   const { user, response } = await requireUser(request);
   if (!user) return response;
   try {
-    const meta = await prisma.garmentImage.findUnique({ where: { id }, select: { id: true, version: true, storageProvider: true, imageUrl: true, mimeType: true } });
+    const meta = await prisma.garmentImage.findUnique({ where: { id }, select: { id: true, version: true, storageProvider: true, storageKey: true, imageUrl: true, mimeType: true } });
     if (!meta) return NextResponse.json({ error: 'Image not found.' }, { status: 404 });
+    if (meta.storageProvider === STORAGE_S3 && meta.storageKey) return redirectToImage(meta.storageKey);
     const cache = new URL(request.url).searchParams.has('v') ? 'private, max-age=31536000, immutable' : 'private, max-age=60';
     const etag = `"garment-${meta.id}-${meta.version}"`;
     if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cache } });

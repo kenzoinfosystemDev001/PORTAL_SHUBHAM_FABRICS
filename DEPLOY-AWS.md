@@ -146,6 +146,35 @@ sudo cp infrastructure/ec2/deadline-alerts.cron /etc/cron.d/shubham-deadline-ale
 ```
 The default schedule is every 15 minutes. Edit the file to change it.
 
+## 3-S. Photos in S3 (fabric photos, garment images, branding)
+Without the four `S3_*` variables, images stay in the database. With them, new images go to a **private**
+bucket; the portal checks the signed-in user (and department) and then redirects to a 1-hour signed URL.
+
+1. **Bucket:** S3 → Create bucket → name e.g. `shubhamfabrics-photos`, region **us-east-2** (same as Neon and
+   Amplify) → keep **Block all public access** ON → Bucket Versioning optional → Create.
+2. **IAM user for the app:** IAM → Users → Create user `shubham-portal-s3` (no console access) → Attach policies
+   directly → Create policy (JSON), replacing the bucket name:
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [{
+       "Effect": "Allow",
+       "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+       "Resource": "arn:aws:s3:::shubhamfabrics-photos/*"
+     }]
+   }
+   ```
+   Then the user → Security credentials → Create access key → "Application running outside AWS".
+3. **Database migration** (once, before deploying this version), on the EC2 server:
+   `cd ~/PORTAL_SHUBHAM_FABRICS && git pull && node scripts/apply-appearance-migrations.js`
+4. **Amplify** → Environment variables: `S3_BUCKET`, `S3_REGION=us-east-2`, `S3_ACCESS_KEY_ID`,
+   `S3_SECRET_ACCESS_KEY` → Save → Redeploy. (Names must not start with `AWS_`; Amplify rejects those.)
+5. **Move existing images** out of the database (optional, re-runnable): see the header of
+   `scripts/move-images-to-s3.js` (`--dry-run` first).
+
+Deleting a Production Sheet removes its rows; their S3 objects stay (cheap). Excel/stock-sheet uploads still
+live in the database.
+
 ## 4. Things to know
 - **Database migrations are not applied on deploy.** Builds never run
   `scripts/apply-appearance-migrations.js`, and `SKIP_AUTO_MIGRATIONS=1` (set in Amplify) stops the

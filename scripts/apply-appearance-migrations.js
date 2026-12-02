@@ -61,6 +61,7 @@ const MIGRATIONS = [
   '20261104_rework_without_challan.sql',
   '20261104_outward_avg_pcs.sql',
   '20261106_shared_usernames.sql',
+  '20261202_fabric_photos_s3.sql',
   // Keep last: it deletes every role, including any an earlier file adds when re-applied.
   '20261102_remove_roles.sql',
 ];

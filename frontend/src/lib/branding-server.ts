@@ -5,6 +5,14 @@ import { cloudinaryTransformUrl, destroyCloudinaryImage, uploadImageToCloudinary
 import { MAX_ALT_TEXT_LENGTH, MAX_DEPARTMENT_IMAGE_BYTES, validateDepartmentImage } from './department-images';
 import { appearanceErrorResponse } from './department-images-server';
 import { brandingVersionToken } from './branding';
+import { STORAGE_S3, deleteImage, isS3Configured, newImageKey, putImage, redirectToImage } from './s3';
+
+/** Removes a replaced or reset image from the service it was stored in (database rows need nothing). */
+async function removeStoredImage(row: { storageProvider: string; storageKey: string | null } | null | undefined) {
+  if (!row?.storageKey) return;
+  if (row.storageProvider === STORAGE_S3) await deleteImage(row.storageKey);
+  else if (row.storageProvider === 'CLOUDINARY') await destroyCloudinaryImage(row.storageKey);
+}
 
 /** Every column except the image bytes, so metadata reads never load the blob. */
 export const BRANDING_ASSET_META_SELECT = {
@@ -112,7 +120,7 @@ export async function serveBrandingImage(
   try {
     const meta = await prisma.brandingAsset.findFirst({
       where: { key: options.key, isActive: true },
-      select: { id: true, version: true, storageProvider: true, imageUrl: true, mimeType: true },
+      select: { id: true, version: true, storageProvider: true, storageKey: true, imageUrl: true, mimeType: true },
     });
     // A versioned URL that no longer names the active image (it changed after the page was rendered)
     // must not cache whatever is current under that old URL for a year.
@@ -126,6 +134,11 @@ export async function serveBrandingImage(
     const etag = `"brand-${meta.id}-${meta.version}"`;
     if (request.headers.get('if-none-match') === etag) {
       return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cacheControl } });
+    }
+
+    if (meta.storageProvider === STORAGE_S3 && meta.storageKey) {
+      // The redirect itself is cached for less than the signed URL lasts, whatever the version.
+      return redirectToImage(meta.storageKey, { ETag: etag });
     }
 
     if (meta.storageProvider === 'CLOUDINARY' && meta.imageUrl) {
@@ -221,17 +234,25 @@ export function brandingAdminHandlers(options: {
     const check = validateDepartmentImage(bytes);
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 });
 
-    let uploaded: { url: string; publicId: string } | null;
+    // Private S3 when configured, else Cloudinary when configured, else the database.
+    let uploaded: { url: string; publicId: string } | null = null;
+    const s3Key = isS3Configured() ? newImageKey('branding', check.mimeType, options.key.toLowerCase()) : null;
     try {
-      const dataUri = `data:${check.mimeType};base64,${Buffer.from(bytes).toString('base64')}`;
-      uploaded = await uploadImageToCloudinary(dataUri, options.folder);
+      if (s3Key) {
+        await putImage(s3Key, bytes, check.mimeType);
+      } else {
+        const dataUri = `data:${check.mimeType};base64,${Buffer.from(bytes).toString('base64')}`;
+        uploaded = await uploadImageToCloudinary(dataUri, options.folder);
+      }
     } catch (error) {
-      console.error(`${options.label} upload to Cloudinary failed:`, error);
+      console.error(`${options.label} upload to ${s3Key ? 'S3' : 'Cloudinary'} failed:`, error);
       return NextResponse.json({ error: 'Image storage rejected the upload. Please try again.' }, { status: 502 });
     }
 
     const fields = {
-      ...(uploaded
+      ...(s3Key
+        ? { storageProvider: STORAGE_S3, storageKey: s3Key, imageUrl: null, imageData: null }
+        : uploaded
         ? { storageProvider: 'CLOUDINARY', storageKey: uploaded.publicId, imageUrl: uploaded.url, imageData: null }
         : { storageProvider: 'DATABASE', storageKey: null, imageUrl: null, imageData: bytes }),
       mimeType: check.mimeType,
@@ -250,7 +271,7 @@ export function brandingAdminHandlers(options: {
         select: BRANDING_ASSET_META_SELECT,
       });
       if (previous?.storageKey && previous.storageKey !== saved.storageKey) {
-        await destroyCloudinaryImage(previous.storageKey);
+        await removeStoredImage(previous);
       }
       const dto = toAdminBrandingAsset(saved);
       await auditBrandingAsset(
@@ -265,6 +286,7 @@ export function brandingAdminHandlers(options: {
     } catch (error) {
       console.error(`Failed to save ${options.label}:`, error);
       await destroyCloudinaryImage(uploaded?.publicId);
+      await deleteImage(s3Key);
       return appearanceErrorResponse(error, `Failed to save the ${options.label}.`);
     }
   }
@@ -315,7 +337,7 @@ export function brandingAdminHandlers(options: {
       const current = await prisma.brandingAsset.findUnique({ where, select: BRANDING_ASSET_META_SELECT });
       if (current) {
         await prisma.brandingAsset.delete({ where });
-        await destroyCloudinaryImage(current.storageKey);
+        await removeStoredImage(current);
         await auditBrandingAsset(user.id, 'BRANDING_IMAGE_RESET', current.id, toAdminBrandingAsset(current), null, request);
       }
       return NextResponse.json(await withEnabled({ image: null }));

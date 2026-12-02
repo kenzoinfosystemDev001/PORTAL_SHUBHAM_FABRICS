@@ -2063,7 +2063,7 @@ model ManualMigration {
 
 // Fabric photo taken on a work line by Embroidery, Threadcut QC (QC2) or Stitching. Several per line are
 // allowed and none replaces another. Departments later on the route see the photos of the Production Sheets
-// they hold (lib/fabric-photos-server.ts). Bytes are kept in imageData, like GarmentImage.
+// they hold (lib/fabric-photos-server.ts). Stored in S3 (storageKey) when configured, else bytes in imageData.
 model FabricPhoto {
   id             String             @id @default(uuid())
   programId      String
@@ -2073,7 +2073,9 @@ model FabricPhoto {
   departmentCode String             // EMBROIDERY | QC2 | STITCHING: from the work line, never from the request
   fabricName     String?
   colour         String?
-  imageData      Bytes
+  storageProvider String            @default("DATABASE") // DATABASE | S3
+  storageKey     String?            // S3 object key when storageProvider = S3
+  imageData      Bytes?             // raw bytes when storageProvider = DATABASE
   mimeType       String
   fileName       String
   fileSize       Int

@@ -6,6 +6,7 @@ import { departmentKeyFor, userBelongsToDepartment, type DepartmentKey } from '@
 import { sniffDepartmentImageType } from '@/lib/department-images';
 import { apiErrorResponse } from '@/lib/api-errors';
 import { WorkRequestError, errorResponse } from '@/lib/work-items-server';
+import { STORAGE_S3, deleteImage, isS3Configured, newImageKey, putImage, redirectToImage } from '@/lib/s3';
 
 /**
  * Fabric photos taken along the line (table "FabricPhoto", manual-migrations/20261028_fabric_photos.sql).
@@ -19,8 +20,9 @@ import { WorkRequestError, errorResponse } from '@/lib/work-items-server';
  *   Stitching sees Embroidery's and Threadcut QC's, and Inventory sees all three.
  * - The uploading department always comes from the work line on the server, never from the request.
  *
- * Files are stored in the database (imageData), like garment images. Raw SQL, so this works with a Prisma
- * client generated before the table existed.
+ * Files are stored in Amazon S3 (storageProvider S3, storageKey) when S3 is configured (lib/s3.ts), otherwise in
+ * the database (storageProvider DATABASE, imageData). Raw SQL, so this works with a Prisma client generated
+ * before the table or its storage columns existed.
  */
 
 /** The production route, first to last. Photos flow down it. */
@@ -68,7 +70,9 @@ const CREATE_TABLE = [
     "departmentCode" TEXT NOT NULL,
     "fabricName" TEXT,
     "colour" TEXT,
-    "imageData" BYTEA NOT NULL,
+    "storageProvider" TEXT NOT NULL DEFAULT 'DATABASE',
+    "storageKey" TEXT,
+    "imageData" BYTEA,
     "mimeType" TEXT NOT NULL,
     "fileName" TEXT NOT NULL,
     "fileSize" INTEGER NOT NULL,
@@ -94,6 +98,13 @@ const CREATE_TABLE = [
   END $$`,
 ];
 
+// Same statements as manual-migrations/20261202_fabric_photos_s3.sql, for a table created before S3 storage.
+const ADD_STORAGE_COLUMNS = [
+  `ALTER TABLE "FabricPhoto" ADD COLUMN IF NOT EXISTS "storageProvider" TEXT NOT NULL DEFAULT 'DATABASE'`,
+  `ALTER TABLE "FabricPhoto" ADD COLUMN IF NOT EXISTS "storageKey" TEXT`,
+  `ALTER TABLE "FabricPhoto" ALTER COLUMN "imageData" DROP NOT NULL`,
+];
+
 let tableReady = false;
 let creating: Promise<void> | null = null;
 async function tableExistsNow() {
@@ -101,9 +112,17 @@ async function tableExistsNow() {
     SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'FabricPhoto') AS ok`;
   return Boolean(rows[0]?.ok);
 }
+/** Adds the S3 storage columns when the table predates them (the migration was not applied yet). */
+async function ensureStorageColumns() {
+  const rows = await prisma.$queryRaw<Array<{ ok: boolean }>>`
+    SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'FabricPhoto' AND column_name = 'storageKey') AS ok`;
+  if (rows[0]?.ok) return;
+  for (const statement of ADD_STORAGE_COLUMNS) await prisma.$executeRawUnsafe(statement);
+}
 async function ensureTable() {
   if (tableReady) return;
   if (await tableExistsNow()) {
+    await ensureStorageColumns();
     tableReady = true;
     return;
   }
@@ -218,22 +237,37 @@ export async function uploadFabricPhoto(request: Request) {
     const fileName = String(file.name || 'fabric-photo').slice(0, 200);
 
     await ensureTable();
+    const duplicateMessage = 'This photo is already uploaded for this line.';
+    // The same file twice on one line (e.g. a double tap) is stored once; checked before uploading to S3.
+    const existing = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "FabricPhoto" WHERE "workItemId" = ${item.id} AND "fileHash" = ${fileHash} LIMIT 1`;
+    if (existing.length) throw new WorkRequestError(duplicateMessage, 409);
+
     const id = randomUUID();
-    // The same file twice on one line (e.g. a double tap) is stored once.
-    const inserted = await prisma.$executeRaw`
-      INSERT INTO "FabricPhoto" ("id", "programId", "workItemId", "departmentCode", "fabricName", "colour", "imageData",
-        "mimeType", "fileName", "fileSize", "fileHash", "uploadedById", "createdAt")
-      VALUES (${id}, ${item.programId}, ${item.id}, ${key}, ${item.fabricName}, ${item.colour}, ${bytes},
-        ${mimeType}, ${fileName}, ${bytes.length}, ${fileHash}, ${user.id}, NOW())
-      ON CONFLICT ("workItemId", "fileHash") DO NOTHING`;
-    if (inserted === 0) throw new WorkRequestError('This photo is already uploaded for this line.', 409);
+    const useS3 = isS3Configured();
+    const storageKey = useS3 ? newImageKey('fabric-photos', mimeType, item.programId) : null;
+    if (storageKey) await putImage(storageKey, bytes, mimeType);
+    let inserted = 0;
+    try {
+      inserted = await prisma.$executeRaw`
+        INSERT INTO "FabricPhoto" ("id", "programId", "workItemId", "departmentCode", "fabricName", "colour",
+          "storageProvider", "storageKey", "imageData", "mimeType", "fileName", "fileSize", "fileHash", "uploadedById", "createdAt")
+        VALUES (${id}, ${item.programId}, ${item.id}, ${key}, ${item.fabricName}, ${item.colour},
+          ${useS3 ? STORAGE_S3 : 'DATABASE'}, ${storageKey}, ${useS3 ? null : bytes}, ${mimeType}, ${fileName}, ${bytes.length},
+          ${fileHash}, ${user.id}, NOW())
+        ON CONFLICT ("workItemId", "fileHash") DO NOTHING`;
+    } finally {
+      // Nothing points at the uploaded object unless the row was written.
+      if (storageKey && inserted === 0) await deleteImage(storageKey);
+    }
+    if (inserted === 0) throw new WorkRequestError(duplicateMessage, 409);
     await prisma.auditLog.create({
       data: {
         actorId: user.id,
         action: 'FABRIC_PHOTO_UPLOADED',
         entity: 'FabricPhoto',
         entityId: id,
-        afterState: JSON.stringify({ programId: item.programId, workItemId: item.id, department: key, fileName, fileSize: bytes.length }),
+        afterState: JSON.stringify({ programId: item.programId, workItemId: item.id, department: key, fileName, fileSize: bytes.length, storage: useS3 ? STORAGE_S3 : 'DATABASE' }),
       },
     });
     return NextResponse.json({ data: { id } }, { status: 201 });
@@ -254,7 +288,8 @@ export async function deleteFabricPhoto(request: Request, id: string) {
     const item = await workLineFor(user, new URL(request.url).searchParams.get('workItemId') || '');
     await ensureTable();
     const rows = await prisma.$queryRaw<any[]>`
-      SELECT "id", "programId", "workItemId", "departmentCode", "fabricName", "colour", "fileName", "fileSize", "uploadedById", "createdAt"
+      SELECT "id", "programId", "workItemId", "departmentCode", "fabricName", "colour", "fileName", "fileSize", "uploadedById", "createdAt",
+        "storageProvider", "storageKey"
       FROM "FabricPhoto" WHERE "id" = ${id}`;
     const photo = rows[0];
     if (!photo || photo.programId !== item.programId || !visibleUploaderCodes(item.departmentCode).includes(photo.departmentCode)) {
@@ -265,6 +300,7 @@ export async function deleteFabricPhoto(request: Request, id: string) {
     }
     const removed = await prisma.$executeRaw`DELETE FROM "FabricPhoto" WHERE "id" = ${id}`;
     if (removed === 0) throw new WorkRequestError('This photo was already deleted.', 409);
+    if (photo.storageProvider === STORAGE_S3) await deleteImage(photo.storageKey);
     await prisma.auditLog.create({
       data: {
         actorId: user.id,
@@ -300,16 +336,20 @@ export async function serveFabricPhoto(request: Request, id: string) {
   try {
     const item = await workLineFor(user, new URL(request.url).searchParams.get('workItemId') || '');
     await ensureTable();
-    const rows = await prisma.$queryRaw<Array<{ programId: string; departmentCode: string; mimeType: string; imageData: Uint8Array }>>`
-      SELECT "programId", "departmentCode", "mimeType", "imageData" FROM "FabricPhoto" WHERE "id" = ${id}`;
+    const rows = await prisma.$queryRaw<Array<{ programId: string; departmentCode: string; mimeType: string; storageProvider: string; storageKey: string | null }>>`
+      SELECT "programId", "departmentCode", "mimeType", "storageProvider", "storageKey" FROM "FabricPhoto" WHERE "id" = ${id}`;
     const photo = rows[0];
     if (!photo || photo.programId !== item.programId || !visibleUploaderCodes(item.departmentCode).includes(photo.departmentCode)) {
       return NextResponse.json({ error: 'Photo not found.' }, { status: 404 });
     }
+    if (photo.storageProvider === STORAGE_S3 && photo.storageKey) return redirectToImage(photo.storageKey);
     const etag = `"fabric-photo-${id}"`;
     const headers = { 'Cache-Control': 'private, max-age=31536000, immutable', ETag: etag };
     if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
-    const data = Buffer.from(photo.imageData);
+    const stored = await prisma.$queryRaw<Array<{ imageData: Uint8Array | null }>>`
+      SELECT "imageData" FROM "FabricPhoto" WHERE "id" = ${id}`;
+    if (!stored[0]?.imageData) return NextResponse.json({ error: 'Photo not found.' }, { status: 404 });
+    const data = Buffer.from(stored[0].imageData);
     return new Response(data, {
       status: 200,
       headers: { ...headers, 'Content-Type': photo.mimeType, 'Content-Length': String(data.length), 'X-Content-Type-Options': 'nosniff' },

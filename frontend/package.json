@@ -12,6 +12,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1166.0",
+    "@aws-sdk/s3-request-presigner": "^3.1166.0",
     "@shubham/config": "*",
     "@shubham/database": "*",
     "@shubham/types": "*",
@@ -33,7 +35,6 @@
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.8.2"  
+    "typescript": "^5.8.2"
   }
 }
-
