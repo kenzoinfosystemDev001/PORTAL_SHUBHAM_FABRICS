@@ -34,6 +34,9 @@ import { addTotals, formatTotals, totalsByUnit } from '@/lib/challan-units.mjs';
 import { SheetBreakdown } from '@/components/challan/IncomingChallanPicker';
 import { ProductionSheetQuickView } from '@/components/challan/ProductionSheetQuickView';
 import { sheetDesignLabel } from '@/lib/challan-sheets.mjs';
+import { releaseStaged, uploadDocumentImages, type StagedImage } from '@/lib/document-images/client';
+import { DocumentImagePicker } from '@/components/documents/DocumentImagePicker';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 
 import {
   ColorFabricMeasurementTable,
@@ -110,6 +113,9 @@ export function FabricStoreIssueChallanView({ fixedTarget }: FabricStoreIssueCha
   const [error, setError] = useState('');
   const [showSheetModal, setShowSheetModal] = useState(false);
   const [issuedChallan, setIssuedChallan] = useState<any>(null);
+  // Photos chosen on this form. They are uploaded only after the challan record exists.
+  const [challanImages, setChallanImages] = useState<StagedImage[]>([]);
+  const [challanImageNotice, setChallanImageNotice] = useState<string | null>(null);
 
   // Fabric Store Stock Availability Gate State
   const [fabricAvailability, setFabricAvailability] = useState<any | null>(null);
@@ -304,6 +310,30 @@ export function FabricStoreIssueChallanView({ fixedTarget }: FabricStoreIssueCha
   );
 
   // Submit Challan Store to Dyeing
+  /**
+   * Uploads the staged photos once the challan record exists. Photos that fail stay staged for another try; a failure
+   * here does not undo the dispatch, because the challan itself is already saved.
+   */
+  const attachChallanImages = async (challanId: string) => {
+    const files = challanImages;
+    setChallanImageNotice(null);
+    try {
+      const outcome = await uploadDocumentImages({ kind: 'challan', id: challanId, files: files.map((s) => s.file) });
+      const failed = new Set(outcome.failures.map((f) => f.index));
+      releaseStaged(files.filter((_, i) => !failed.has(i)));
+      setChallanImages(files.filter((_, i) => failed.has(i)));
+      if (outcome.failures.length > 0) {
+        setChallanImageNotice(
+          `The challan was dispatched, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
+            .map((f) => f.fileName)
+            .join(', ')}). Add them again from the Challan Images section below.`,
+        );
+      }
+    } catch (err: any) {
+      setChallanImageNotice(`The challan was dispatched, but the images could not be uploaded: ${err?.message || 'try again'}. Add them again from the Challan Images section below.`);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -444,6 +474,10 @@ export function FabricStoreIssueChallanView({ fixedTarget }: FabricStoreIssueCha
         throw new Error(data.error || `Failed to dispatch challan to ${destDept}`);
       }
 
+      if (challanImages.length > 0 && data?.id) {
+        await attachChallanImages(data.id);
+      }
+
       setIssuedChallan({
         ...data,
         program: sheetOf(sheetIds[0]) || selectedProgram,
@@ -468,6 +502,9 @@ export function FabricStoreIssueChallanView({ fixedTarget }: FabricStoreIssueCha
   const handleReset = () => {
     setIssuedChallan(null);
     setError('');
+    releaseStaged(challanImages);
+    setChallanImages([]);
+    setChallanImageNotice(null);
     setChallanNumber('');
     setChallanNumberError(null);
     setSubmissionKey(newSubmissionKey());
@@ -607,6 +644,10 @@ export function FabricStoreIssueChallanView({ fixedTarget }: FabricStoreIssueCha
                 <span className="text-neutral-700">{storeInchargeContact || '—'}</span>
               </div>
             </div>
+
+            {/* CHALLAN IMAGES */}
+            {challanImageNotice && <p className="text-xs text-amber-700">{challanImageNotice}</p>}
+            {issuedChallan.id && <DocumentImagesPanel kind="challan" id={issuedChallan.id} />}
 
             {/* ACTION BUTTONS */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-neutral-100">
@@ -962,6 +1003,17 @@ export function FabricStoreIssueChallanView({ fixedTarget }: FabricStoreIssueCha
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* 11b. CHALLAN IMAGES: saved with the challan on submit */}
+            <div className="pt-4 border-t border-neutral-200 space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900">Challan Images (optional)</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Photos are uploaded after the challan is dispatched. Only the sending and receiving departments and Admin can view them.
+                </p>
+              </div>
+              <DocumentImagePicker staged={challanImages} onChange={setChallanImages} existingCount={0} disabled={submitting} />
             </div>
 
             {/* 12. SUBMIT BUTTON */}

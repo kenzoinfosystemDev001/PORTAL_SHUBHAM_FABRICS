@@ -93,6 +93,8 @@ export interface DocumentSummary {
   programId: string | null;
   /** Departments that may view it (a user of any of them may view). */
   viewerCodes: string[];
+  /** True when every signed-in user may view it (Production Sheets, matching the sheet's read rule). */
+  anyoneSignedIn?: boolean;
   /** Departments that may add images to it (administrators always may). */
   uploaderCodes: string[];
 }
@@ -103,28 +105,18 @@ export const kindOfDocumentType = (documentType: string): DocumentKind | null =>
 /** Loads the document and works out who may see and add images to it. Null when it does not exist. */
 export async function loadDocumentSummary(kind: DocumentKind, id: string): Promise<DocumentSummary | null> {
   if (kind === 'production-sheet') {
-    const sheet = await prisma.program.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        createdBy: { select: { departmentCode: true } },
-        challans: { select: { fromDepartment: true, toDepartment: true } },
-        departmentWorkItems: { select: { departmentCode: true } },
-      },
-    });
+    const sheet = await prisma.program.findUnique({ where: { id }, select: { id: true } });
     if (!sheet) return null;
-    const involved = [
-      (sheet as any).createdBy?.departmentCode,
-      ...sheet.challans.flatMap((c: any) => [c.fromDepartment, c.toDepartment]),
-      ...sheet.departmentWorkItems.map((w: any) => w.departmentCode),
-    ].filter((code): code is string => typeof code === 'string' && code !== '');
+    // Viewing follows the sheet's own read rule (GET /api/programs/[id] has no department check), so any
+    // signed-in user who can open the sheet can see its images. Only Programming may add them.
     return {
       kind,
       documentType: DOCUMENT_TYPE[kind],
       documentId: sheet.id,
       programId: sheet.id,
-      viewerCodes: ['PROGRAMMING', ...involved],
+      viewerCodes: [],
       uploaderCodes: ['PROGRAMMING'],
+      anyoneSignedIn: true,
     };
   }
   const challan = await prisma.challan.findUnique({
@@ -137,13 +129,14 @@ export async function loadDocumentSummary(kind: DocumentKind, id: string): Promi
     documentType: DOCUMENT_TYPE[kind],
     documentId: challan.id,
     programId: challan.programId,
-    viewerCodes: ['PROGRAMMING', challan.fromDepartment, challan.toDepartment],
+    // Challan images: only the issuing and receiving departments (and Admin). No PROGRAMMING access by default.
+    viewerCodes: [challan.fromDepartment, challan.toDepartment],
     uploaderCodes: [challan.fromDepartment],
   };
 }
 
 export const canViewDocument = (user: AuthenticatedUser, doc: DocumentSummary) =>
-  user.isAdmin || doc.viewerCodes.some((code) => userBelongsToDepartment(user, code));
+  user.isAdmin || doc.anyoneSignedIn === true || doc.viewerCodes.some((code) => userBelongsToDepartment(user, code));
 
 export const canUploadToDocument = (user: AuthenticatedUser, doc: DocumentSummary) =>
   user.isAdmin || doc.uploaderCodes.some((code) => userBelongsToDepartment(user, code));

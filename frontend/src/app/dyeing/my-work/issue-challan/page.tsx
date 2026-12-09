@@ -25,6 +25,9 @@ import { formatTotals, totalsByUnit } from '@/lib/challan-units.mjs';
 import { StockItemsSection, newStockFabric, stockLinesOf, type StockFabric, type StockSource } from '@/components/challan/StockItemsSection';
 import { ProductionSheetQuickView } from '@/components/challan/ProductionSheetQuickView';
 import { IncomingChallanPicker, SheetBreakdown } from '@/components/challan/IncomingChallanPicker';
+import { releaseStaged, uploadDocumentImages, type StagedImage } from '@/lib/document-images/client';
+import { DocumentImagePicker } from '@/components/documents/DocumentImagePicker';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { NO_INCOMING_CHALLAN, challanSheetRefs, distinct, incomingChallanOptions, sheetDesignLabel } from '@/lib/challan-sheets.mjs';
 
 const sourceOf = (o: any) => o.inboundChallanId || NO_INCOMING_CHALLAN;
@@ -48,6 +51,9 @@ function IssueChallanContent() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [issued, setIssued] = useState<any | null>(null);
+  // Photos chosen on this form. They are uploaded only after the challan record exists.
+  const [challanImages, setChallanImages] = useState<StagedImage[]>([]);
+  const [challanImageNotice, setChallanImageNotice] = useState<string | null>(null);
   // Typed by the user (e.g. the incharge on duty); left empty, the challan shows the issuing account.
   const [incharge, setIncharge] = useState('');
 
@@ -140,6 +146,29 @@ function IssueChallanContent() {
     setSubmissionKey(newSubmissionKey());
   };
 
+  /**
+   * Uploads staged photos once the challan record exists. Photos that fail stay staged; the challan itself is already saved.
+   */
+  const attachChallanImages = async (challanId: string) => {
+    const files = challanImages;
+    setChallanImageNotice(null);
+    try {
+      const outcome = await uploadDocumentImages({ kind: 'challan', id: challanId, files: files.map((s) => s.file) });
+      const failed = new Set(outcome.failures.map((f) => f.index));
+      releaseStaged(files.filter((_, i) => !failed.has(i)));
+      setChallanImages(files.filter((_, i) => failed.has(i)));
+      if (outcome.failures.length > 0) {
+        setChallanImageNotice(
+          `The challan was issued, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
+            .map((f) => f.fileName)
+            .join(', ')}). Add them again from the Challan Images section below.`,
+        );
+      }
+    } catch (err: any) {
+      setChallanImageNotice(`The challan was issued, but the images could not be uploaded: ${err?.message || 'try again'}. Add them again from the Challan Images section below.`);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -173,6 +202,9 @@ function IssueChallanContent() {
           })),
         }),
       });
+      if (challanImages.length > 0 && body.data?.id) {
+        await attachChallanImages(body.data.id);
+      }
       setIssued(body.data);
       resetForm();
       load();
@@ -205,6 +237,8 @@ function IssueChallanContent() {
             </div>
           </Notice>
         )}
+        {issued && challanImageNotice && <Notice kind="error" onClose={() => setChallanImageNotice(null)}>{challanImageNotice}</Notice>}
+        {issued?.id && <DocumentImagesPanel kind="challan" id={issued.id} />}
         {error && <Notice kind="error" onClose={() => setError(null)}>{error}</Notice>}
         {waitingReview.length > 0 && (
           <Notice kind="error">
@@ -255,6 +289,15 @@ function IssueChallanContent() {
               ) : (
                 <p className="text-sm text-neutral-500">Select an incoming challan above to add its dyed lines.</p>
               )}
+            </div>
+            <div className="px-5 py-4 border-t border-neutral-200 space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900">Challan Images (optional)</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Photos are uploaded after the challan is issued. Only the sending and receiving departments and Admin can view them.
+                </p>
+              </div>
+              <DocumentImagePicker staged={challanImages} onChange={setChallanImages} existingCount={0} disabled={submitting} />
             </div>
             <div className="px-5 py-4 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-sm text-neutral-600">

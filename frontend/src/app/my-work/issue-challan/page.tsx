@@ -32,6 +32,9 @@ import { sheetDesignLabel } from '@/lib/challan-sheets.mjs';
 import { printProductionSheet, downloadProductionSheetHtml } from '@/lib/download-production-sheet';
 import { ChallanNumberField, newSubmissionKey } from '@/components/challan/ChallanNumberField';
 import { quantityPairError } from '@/components/challan/AverageField';
+import { releaseStaged, uploadDocumentImages, type StagedImage } from '@/lib/document-images/client';
+import { DocumentImagePicker } from '@/components/documents/DocumentImagePicker';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 
 function getWilcomDesignEntries(program: any): Array<{ styleName?: string; category?: string; wilcomDesignNumber: string }> {
   let metadata: any = {};
@@ -103,6 +106,9 @@ function IssueChallanContent() {
 
   const [error, setError] = useState<string | null>(null);
   const [issuedChallan, setIssuedChallan] = useState<any | null>(null);
+  // Photos chosen on this form. They are uploaded only after the challan record exists.
+  const [challanImages, setChallanImages] = useState<StagedImage[]>([]);
+  const [challanImageNotice, setChallanImageNotice] = useState<string | null>(null);
   const [showSheetModal, setShowSheetModal] = useState(false);
 
   const wilcomDesignEntries = selectedProgram ? getWilcomDesignEntries(selectedProgram) : [];
@@ -183,6 +189,30 @@ function IssueChallanContent() {
           remarks: `Program #${prog.programSerialNo || prog.programNumber}`,
         },
       ]);
+    }
+  };
+
+  /**
+   * Uploads the staged photos once the challan record exists. Photos that fail stay staged for another try; a failure
+   * here does not undo the issue, because the challan itself is already saved.
+   */
+  const attachChallanImages = async (challanId: string) => {
+    const files = challanImages;
+    setChallanImageNotice(null);
+    try {
+      const outcome = await uploadDocumentImages({ kind: 'challan', id: challanId, files: files.map((s) => s.file) });
+      const failed = new Set(outcome.failures.map((f) => f.index));
+      releaseStaged(files.filter((_, i) => !failed.has(i)));
+      setChallanImages(files.filter((_, i) => failed.has(i)));
+      if (outcome.failures.length > 0) {
+        setChallanImageNotice(
+          `The challan was issued, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
+            .map((f) => f.fileName)
+            .join(', ')}). Add them again from the Challan Images section below.`,
+        );
+      }
+    } catch (err: any) {
+      setChallanImageNotice(`The challan was issued, but the images could not be uploaded: ${err?.message || 'try again'}. Add them again from the Challan Images section below.`);
     }
   };
 
@@ -287,6 +317,9 @@ function IssueChallanContent() {
       };
 
       const result = await api.createChallan(payload);
+      if (challanImages.length > 0 && result?.id) {
+        await attachChallanImages(result.id);
+      }
       setIssuedChallan(result);
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -395,6 +428,9 @@ function IssueChallanContent() {
               </div>
             </div>
 
+            {challanImageNotice && <p className="text-xs text-amber-700">{challanImageNotice}</p>}
+            {issuedChallan.id && <DocumentImagesPanel kind="challan" id={issuedChallan.id} />}
+
             <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100">
               <Link
                 href="/programming"
@@ -432,6 +468,9 @@ function IssueChallanContent() {
                     setChallanNumberError(null);
                     setSubmissionKey(newSubmissionKey());
                     setItems([createBlankChallanItem('PROGRAMMING_STORE')]);
+                    releaseStaged(challanImages);
+                    setChallanImages([]);
+                    setChallanImageNotice(null);
                     router.push('/my-work/issue-challan');
                   }}
                   className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-md shadow-xs transition cursor-pointer"
@@ -678,6 +717,17 @@ function IssueChallanContent() {
                 onTrackingChange={setTracking}
                 showInOutController={false}
               />
+            </div>
+
+            {/* CHALLAN IMAGES: saved with the challan on submit */}
+            <div className="bg-white border border-neutral-200/90 rounded-xl p-6 shadow-xs space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900">Challan Images (optional)</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Photos are uploaded after the challan is issued. Only the sending and receiving departments and Admin can view them.
+                </p>
+              </div>
+              <DocumentImagePicker staged={challanImages} onChange={setChallanImages} existingCount={0} disabled={loading} />
             </div>
 
             {/* AUDIT & SUBMIT BUTTON */}

@@ -1,22 +1,19 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, ChevronLeft, ChevronRight, Download, ImagePlus, Loader2, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Loader2, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import {
-  ACCEPT_ATTRIBUTE,
-  MAX_IMAGES_PER_DOCUMENT,
-  MAX_IMAGE_BYTES,
-  validateBatch,
-  validateNewFile,
-} from '@/lib/document-images/rules.mjs';
+  releaseStaged,
+  uploadDocumentImages,
+  type DocumentImageKind,
+  type StagedImage,
+} from '@/lib/document-images/client';
+import { DocumentImagePicker } from './DocumentImagePicker';
 
 /**
- * Photos and scans attached to one Production Sheet or Challan. The server decides who may add, view or delete
- * images; the panel only shows what the server allows. Uploads go straight to private S3 storage with a signed URL,
- * then the server checks each file and marks it saved.
+ * Photos and scans attached to one Production Sheet or Challan, shown on the detail page. The server decides who may
+ * add, view or delete images; the panel only shows what the server allows.
  */
-
-type DocumentKind = 'production-sheet' | 'challan';
 
 interface ImageItem {
   id: string;
@@ -38,14 +35,8 @@ interface Listing {
   storageReady: boolean;
 }
 
-interface Staged {
-  key: string;
-  file: File;
-  previewUrl: string;
-}
-
 interface Props {
-  kind: DocumentKind;
+  kind: DocumentImageKind;
   id: string;
   title?: string;
 }
@@ -53,26 +44,10 @@ interface Props {
 const formatSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 const formatWhen = (iso: string) => new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 
-/** Sends one file to its signed S3 URL, reporting progress from 0 to 1. */
-function sendToStorage(url: string, file: File, contentType: string, onProgress: (fraction: number) => void): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', url);
-    xhr.setRequestHeader('Content-Type', contentType);
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    };
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('The file could not be saved to storage. Try again.'));
-    xhr.onerror = () => reject(new Error('Network error while uploading. Check the connection and try again.'));
-    xhr.send(file);
-  });
-}
-
 export function DocumentImagesPanel({ kind, id, title }: Props) {
   const [listing, setListing] = useState<Listing | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [staged, setStaged] = useState<Staged[]>([]);
+  const [staged, setStaged] = useState<StagedImage[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -80,7 +55,7 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
   const [zoomed, setZoomed] = useState(false);
   const [busyDelete, setBusyDelete] = useState<string | null>(null);
   const uploading = useRef(false);
-  const stagedRef = useRef<Staged[]>([]);
+  const stagedRef = useRef<StagedImage[]>([]);
   stagedRef.current = staged;
 
   const load = useCallback(async () => {
@@ -100,47 +75,7 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
   }, [load]);
 
   // Release preview URLs when the panel is left.
-  useEffect(() => () => stagedRef.current.forEach((s) => URL.revokeObjectURL(s.previewUrl)), []);
-
-  const clearStaged = () => {
-    setStaged((current) => {
-      current.forEach((s) => URL.revokeObjectURL(s.previewUrl));
-      return [];
-    });
-  };
-
-  /** Adds the chosen files to the preview list after the same checks the server makes. */
-  const choose = (files: FileList | null) => {
-    if (!files || files.length === 0 || !listing) return;
-    setError(null);
-    setNotice(null);
-    const picked = Array.from(files);
-    const existing = (listing.images?.length ?? 0) + staged.length;
-    const batch = validateBatch(picked, existing);
-    if (!batch.ok) {
-      setError(batch.error ?? 'These images cannot be added.');
-      return;
-    }
-    for (const file of picked) {
-      const check = validateNewFile({ fileName: file.name, mimeType: file.type, fileSize: file.size });
-      if (!check.ok) {
-        setError(check.error ?? 'This image cannot be added.');
-        return;
-      }
-    }
-    setStaged((current) => [
-      ...current,
-      ...picked.map((file) => ({ key: `${file.name}-${file.size}-${Math.random()}`, file, previewUrl: URL.createObjectURL(file) })),
-    ]);
-  };
-
-  const removeStaged = (key: string) => {
-    setStaged((current) => {
-      const gone = current.find((s) => s.key === key);
-      if (gone) URL.revokeObjectURL(gone.previewUrl);
-      return current.filter((s) => s.key !== key);
-    });
-  };
+  useEffect(() => () => releaseStaged(stagedRef.current), []);
 
   const upload = async () => {
     if (uploading.current || staged.length === 0) return;
@@ -150,27 +85,15 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
     setProgress(0);
     const files = staged;
     try {
-      const res = await fetch(`/api/documents/${kind}/${encodeURIComponent(id)}/images`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        cache: 'no-store',
-        body: JSON.stringify({ files: files.map((s) => ({ fileName: s.file.name, mimeType: s.file.type, fileSize: s.file.size })) }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'The upload could not be started.');
-
-      for (let index = 0; index < files.length; index++) {
-        const item = files[index];
-        const reserved = data.uploads[index];
-        await sendToStorage(reserved.uploadUrl, item.file, reserved.contentType, (fraction) =>
-          setProgress(Math.round(((index + fraction) / files.length) * 100)),
-        );
-        const confirm = await fetch(`/api/document-images/${reserved.imageId}/confirm`, { method: 'POST', cache: 'no-store' });
-        const confirmed = await confirm.json().catch(() => ({}));
-        if (!confirm.ok) throw new Error(confirmed.error || `"${item.file.name}" could not be saved.`);
+      const outcome = await uploadDocumentImages({ kind, id, files: files.map((s) => s.file), onProgress: setProgress });
+      const failedIndexes = new Set(outcome.failures.map((f) => f.index));
+      // Saved files leave the list; failed ones stay so they can be retried.
+      releaseStaged(files.filter((_, i) => !failedIndexes.has(i)));
+      setStaged(files.filter((_, i) => failedIndexes.has(i)));
+      if (outcome.failures.length > 0) {
+        setError(outcome.failures.map((f) => `"${f.fileName}": ${f.error}`).join(' '));
       }
-      clearStaged();
-      setNotice(files.length === 1 ? 'Image saved.' : `${files.length} images saved.`);
+      if (outcome.saved > 0) setNotice(outcome.saved === 1 ? 'Image saved.' : `${outcome.saved} images saved.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The upload failed. Try again.');
     } finally {
@@ -219,6 +142,8 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [viewing, images.length]);
 
+  const busy = progress !== null;
+
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby={`images-${kind}-${id}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -247,68 +172,12 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
 
       {listing?.canUpload && listing.storageReady && (
         <div className="mt-3 space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-800">
-              <Camera className="h-4 w-4" aria-hidden="true" />
-              Capture Photo
-              <input
-                type="file"
-                accept={ACCEPT_ATTRIBUTE}
-                capture="environment"
-                className="sr-only"
-                disabled={uploading.current || progress !== null}
-                onChange={(e) => {
-                  choose(e.target.files);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-300 bg-white px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-50">
-              <ImagePlus className="h-4 w-4" aria-hidden="true" />
-              Upload Image
-              <input
-                type="file"
-                accept={ACCEPT_ATTRIBUTE}
-                multiple
-                className="sr-only"
-                disabled={uploading.current || progress !== null}
-                onChange={(e) => {
-                  choose(e.target.files);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-          </div>
-          <p className="text-xs text-slate-500">
-            JPG, PNG or WebP, up to {Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB each, {MAX_IMAGES_PER_DOCUMENT} images at most.
-          </p>
-
+          <DocumentImagePicker staged={staged} onChange={setStaged} existingCount={images.length} disabled={busy} />
           {staged.length > 0 && (
             <div className="space-y-2 rounded-lg bg-slate-50 p-3">
-              <p className="text-xs font-semibold text-slate-700">Ready to save ({staged.length})</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {staged.map((s) => (
-                  <div key={s.key} className="relative min-w-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.previewUrl} alt={`Preview of ${s.file.name}`} className="h-24 w-full rounded-md object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removeStaged(s.key)}
-                      disabled={progress !== null}
-                      className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-slate-700 shadow hover:text-red-700 disabled:opacity-50"
-                      aria-label={`Remove ${s.file.name}`}
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <p className="mt-1 truncate text-[11px] text-slate-600" title={s.file.name}>
-                      {s.file.name}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              {progress !== null && (
+              {busy && (
                 <div className="space-y-1">
-                  <div className="h-2 w-full overflow-hidden rounded bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                  <div className="h-2 w-full overflow-hidden rounded bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress ?? 0}>
                     <div className="h-full bg-brand-600 transition-all" style={{ width: `${progress}%` }} />
                   </div>
                   <p className="text-xs text-slate-600">Uploading… {progress}%</p>
@@ -318,13 +187,13 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
                 <button
                   type="button"
                   onClick={() => void upload()}
-                  disabled={progress !== null}
+                  disabled={busy}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60"
                 >
-                  {progress !== null && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                  {progress !== null ? 'Saving…' : `Save ${staged.length === 1 ? 'image' : `${staged.length} images`}`}
+                  {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {busy ? 'Saving…' : `Save ${staged.length === 1 ? 'image' : `${staged.length} images`}`}
                 </button>
-                <button type="button" onClick={clearStaged} disabled={progress !== null} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200 disabled:opacity-50">
+                <button type="button" onClick={() => { releaseStaged(staged); setStaged([]); }} disabled={busy} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200 disabled:opacity-50">
                   Clear
                 </button>
               </div>

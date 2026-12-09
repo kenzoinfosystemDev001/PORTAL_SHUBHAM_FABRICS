@@ -26,6 +26,9 @@ import { CATEGORY_LABEL, GARMENT_CATEGORIES, categoryName, readyForStitching } f
 import { distinct, incomingChallanOptions, sheetDesignLabel } from '@/lib/challan-sheets.mjs';
 import { ProductionSheetQuickView } from '@/components/challan/ProductionSheetQuickView';
 import { IncomingChallanPicker, SheetBreakdown } from '@/components/challan/IncomingChallanPicker';
+import { releaseStaged, uploadDocumentImages, type StagedImage } from '@/lib/document-images/client';
+import { DocumentImagePicker } from '@/components/documents/DocumentImagePicker';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 
 /** An allocation as a line of its incoming challan (for the incoming challan picker). */
 const asLine = (a: any) => ({
@@ -79,6 +82,9 @@ function StitchingChallanContent() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [issued, setIssued] = useState<any | null>(null);
+  // Photos chosen on this form. They are uploaded only after the challan record exists.
+  const [challanImages, setChallanImages] = useState<StagedImage[]>([]);
+  const [challanImageNotice, setChallanImageNotice] = useState<string | null>(null);
   const [incharge, setIncharge] = useState('');
 
   useEffect(() => {
@@ -155,6 +161,29 @@ function StitchingChallanContent() {
       source: a.inboundChallan?.challanNumber || null,
     }));
 
+  /**
+   * Uploads staged photos once the challan record exists. Photos that fail stay staged; the challan itself is already saved.
+   */
+  const attachChallanImages = async (challanId: string) => {
+    const files = challanImages;
+    setChallanImageNotice(null);
+    try {
+      const outcome = await uploadDocumentImages({ kind: 'challan', id: challanId, files: files.map((s) => s.file) });
+      const failed = new Set(outcome.failures.map((f) => f.index));
+      releaseStaged(files.filter((_, i) => !failed.has(i)));
+      setChallanImages(files.filter((_, i) => failed.has(i)));
+      if (outcome.failures.length > 0) {
+        setChallanImageNotice(
+          `The challan was issued, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
+            .map((f) => f.fileName)
+            .join(', ')}). Add them again from the Challan Images section below.`,
+        );
+      }
+    } catch (err: any) {
+      setChallanImageNotice(`The challan was issued, but the images could not be uploaded: ${err?.message || 'try again'}. Add them again from the Challan Images section below.`);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -188,6 +217,9 @@ function StitchingChallanContent() {
           })),
         }),
       });
+      if (challanImages.length > 0 && body.data?.id) {
+        await attachChallanImages(body.data.id);
+      }
       setIssued(body.data);
       setChallanNumber('');
       setRows([newRow()]);
@@ -227,6 +259,8 @@ function StitchingChallanContent() {
             </div>
           </Notice>
         )}
+        {issued && challanImageNotice && <Notice kind="error" onClose={() => setChallanImageNotice(null)}>{challanImageNotice}</Notice>}
+        {issued?.id && <DocumentImagesPanel kind="challan" id={issued.id} />}
         {error && <Notice kind="error" onClose={() => setError(null)}>{error}</Notice>}
         {!loading && !error && !allocations.some((a) => readyForStitching(a) > 0) && (
           allocations.length > 0 ? (
@@ -397,6 +431,15 @@ function StitchingChallanContent() {
                     })}
                 </tbody>
               </table>
+            </div>
+            <div className="px-5 py-4 border-t border-neutral-200 space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900">Challan Images (optional)</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Photos are uploaded after the challan is issued. Only the sending and receiving departments and Admin can view them.
+                </p>
+              </div>
+              <DocumentImagePicker staged={challanImages} onChange={setChallanImages} existingCount={0} disabled={submitting} />
             </div>
             <div className="px-5 py-4 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-sm text-neutral-600">
