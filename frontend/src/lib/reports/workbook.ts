@@ -74,6 +74,7 @@ const NUM_FORMAT: Record<Kind, string | undefined> = {
 const DEFAULT_WIDTH: Record<string, number> = { text: 16, wrap: 30, date: 13, qty: 12, int: 10, bool: 9, quantity: 12 };
 
 function scopeLine(scope: ReportScope, departmentLabel: string, dateField: string): string {
+  if (scope.label) return scope.label;
   if (!scope.range.from) return `Single record export (every field of this record)   |   Departments: ${departmentLabel}`;
   const fmt = (d: string) => d.split('-').reverse().join('-');
   const challan = scope.challanNumber ? `   |   Challan: ${scope.challanNumber}` : '';
@@ -184,6 +185,74 @@ const DEPARTMENT_KEYS_COUNT = Object.keys(DEPARTMENT_ACCESS).length;
 // ---- Production Sheet sheets ------------------------------------------------------------------------------
 
 const SUMMARY_COMPONENTS = ['TOP', 'BOTTOM', 'DUPATTA'] as const;
+
+/** The client code is kept in the sheet's component data, not in a column. */
+function clientCodeOf(metadataJson: string | null | undefined): string | null {
+  if (!metadataJson) return null;
+  try {
+    return JSON.parse(metadataJson).clientCode || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The Production History list as one readable row per Production Sheet: the details shown on the History screen.
+ * Every stored field follows in "Production Sheet Summary"; each component follows in "Production Sheet Details".
+ */
+export function productionHistorySheet(wb: ExcelJS.Workbook, sheets: SheetRecord[], subtitle: string) {
+  const columns: Column[] = [
+    { header: 'Serial No', width: 12 },
+    { header: 'Production Sheet No', width: 18 },
+    { header: 'Status', width: 15 },
+    { header: 'Dyeing', width: 18 },
+    { header: 'Priority', width: 10 },
+    { header: 'Client / Buyer', width: 22 },
+    { header: 'Client Code', width: 12 },
+    { header: 'Order No', width: 14 },
+    { header: 'Design No', width: 14 },
+    { header: 'Wilcom Design No', width: 18 },
+    { header: 'Style', width: 16 },
+    { header: 'Pattern', width: 14 },
+    { header: 'Fabric', width: 26, kind: 'wrap' },
+    { header: 'Colour', width: 30, kind: 'wrap' },
+    { header: 'Quantity', width: 11, kind: 'qty' },
+    { header: 'Unit', width: 8 },
+    { header: 'Sheet Date', width: 13, kind: 'date' },
+    { header: 'Delivery Date', width: 13, kind: 'date' },
+    { header: 'Components', width: 20 },
+    { header: 'Challans', width: 10, kind: 'int' },
+    { header: 'Departments Holding Work', width: 28, kind: 'wrap' },
+    { header: 'Created By', width: 20 },
+    { header: 'Remarks', width: 30, kind: 'wrap' },
+  ];
+  const rows = sheets.map((s) => [
+    s.programSerialNo,
+    s.programNumber,
+    s.status,
+    s.fabricDyeingRequired ? 'Dyeing Required' : 'Direct Embroidery',
+    s.priority || s.clientPriority,
+    s.clientName || s.buyerName,
+    clientCodeOf(s.metadataJson),
+    s.orderNumber,
+    s.designNumber || s.designName,
+    s.wilcomDesignNumber,
+    s.mainStyle || s.styleCode,
+    s.pattern,
+    s.fabricName,
+    s.fabricColor,
+    s.colorQuantity ?? s.targetQuantity,
+    s.quantityMeasurement || 'PCS',
+    dateValue(s.programDate),
+    dateValue(s.deliveryDate),
+    sheetParts(s.metadataJson).map((p) => p.category).join(', ') || null,
+    s._count.challans,
+    [...new Set(s.departmentWorkItems.map((w) => w.departmentCode))].join(', ') || null,
+    personName(s.createdBy),
+    s.remarks,
+  ]);
+  return addSheet(wb, 'Production History', 'Production History (one row per Production Sheet)', subtitle, columns, rows, 'No Production Sheets match the filters.');
+}
 
 /** Every Production Sheet field, one row per sheet. Photo references are shown as Yes/No; the image data is not written. */
 export function productionSummarySheet(wb: ExcelJS.Workbook, sheets: SheetRecord[], scope: ReportScope, deptLabel: string) {
