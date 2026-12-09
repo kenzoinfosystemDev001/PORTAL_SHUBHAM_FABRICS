@@ -212,7 +212,20 @@ export function generateChallanHtml(challan: any): string {
     .sign { border-top: 1px solid #111827; padding-top: 6px; text-align: center; }
     .sign strong { display: block; font-size: 12px; }
     .sign span { font-size: 11px; color: #6b7280; }
+    /* Phones: the header, route strip, field grid and item table reflow instead of running past the screen edge. */
+    .table-scroll { max-width: 100%; overflow-x: auto; }
+    .head { flex-wrap: wrap; }
+    .garment-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    @media screen and (max-width: 560px) {
+      .challan-container { padding: 16px; }
+      .route { grid-template-columns: 1fr; }
+      .route .arrow { text-align: center; }
+      .fields { grid-template-columns: 1fr 1fr; }
+      .fields > div:nth-child(odd) { border-left: none; }
+      .signs { gap: 16px; }
+    }
     @media print {
+      .table-scroll { overflow: visible; }
       body { background: #fff; padding: 0; }
       .no-print-bar { display: none !important; }
       .challan-container { max-width: none; padding: 0; border-radius: 0; }
@@ -267,7 +280,7 @@ export function generateChallanHtml(challan: any): string {
     </div>` : `
     <div class="section">
       <div class="section-title">Items</div>
-      <table>
+      <div class="table-scroll"><table>
         <thead>
           <tr>
             <th>Fabric</th>
@@ -315,7 +328,7 @@ export function generateChallanHtml(challan: any): string {
             <td colspan="${hasDyeColour ? 6 : 5}">${esc(totalsText)}</td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
       ${defectivePieces > 0 ? `<div class="defect">Defective: ${esc(defectivePieces)} ${esc(fabricUnit)}${defectReason ? ` &mdash; ${esc(defectReason)}` : ''}</div>` : ''}
     </div>`}
 

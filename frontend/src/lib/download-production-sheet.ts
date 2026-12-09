@@ -190,7 +190,7 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
               <span class="label-bold">STYLE:</span>
               <div class="box-input" style="width: 90px; text-transform: uppercase;">${safeActiveCategoryName}</div>
               <span class="label-bold" style="margin-left: 10px;">PATTERN:</span>
-              <div class="box-input" style="flex: 1;">${pattern || '-'}</div>
+              <div class="box-input" style="flex: 1 1 120px; min-width: 0;">${pattern || '-'}</div>
             </div>
           </div>
 
@@ -270,6 +270,7 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
 
         <!-- PRODUCTION BREAKDOWN GRID -->
         <div class="average-heading" style="margin-top: 10px;">PRODUCTION BREAKDOWN</div>
+        <div class="grid-scroll">
         <table class="production-grid">
           <thead>
             <tr>
@@ -311,6 +312,7 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
             </tr>
           </tfoot>
         </table>
+        </div>
       </div>
 
       <!-- FOOTER: NOTE, REMARKS, SWATCHES, SIGNATURE -->
@@ -467,30 +469,39 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
       padding-bottom: 4px;
     }
 
+    /* Header fields wrap onto the next line when the page is narrow (phones), so labels and boxes never overlap. */
     .top-meta-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 6px 16px;
       margin-bottom: 12px;
     }
 
     .meta-col-left {
-      width: 48%;
+      flex: 1 1 260px;
+      min-width: 0;
     }
     .meta-col-right {
-      width: 42%;
+      flex: 1 1 240px;
+      min-width: 0;
       text-align: right;
     }
 
     .field-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      gap: 6px 8px;
       margin-bottom: 8px;
     }
     .field-row-right {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: flex-end;
+      gap: 6px 8px;
       margin-bottom: 8px;
     }
 
@@ -502,17 +513,22 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
       white-space: nowrap;
     }
 
+    /* Value boxes grow with their text, so a long value wraps inside the box instead of spilling over its border. */
     .box-input {
       border: 1.5px solid #000000;
-      height: 30px;
+      min-height: 30px;
       width: 140px;
+      max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       font-size: 13px;
       font-weight: 700;
       font-family: inherit;
-      padding: 0 6px;
+      line-height: 1.2;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
       background: #ffffff;
     }
 
@@ -544,11 +560,13 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
     /* SUMMARY BOXES (3 UNIFORM BOXES) */
     .summary-boxes-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 12px;
     }
     .summary-box {
-      flex: 1;
+      flex: 1 1 150px;
+      min-width: 0;
       border: 1.5px solid #000000;
       padding: 6px 10px;
       background: #ffffff;
@@ -637,10 +655,22 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
       margin-bottom: 14px;
       text-align: center;
     }
+    /* Narrow screens scroll this table sideways inside its own frame; words in headings are never split. */
+    .grid-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .production-grid th, .production-grid td {
       border: 1.5px solid #000000;
       padding: 3.5px 3px;
       font-size: 11px;
+    }
+    .production-grid td {
+      overflow-wrap: anywhere;
+    }
+    .production-grid th {
+      min-width: max-content;
     }
     .production-grid th {
       font-weight: 900;
@@ -814,6 +844,9 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
 
     /* PRINT RULES */
     @media print {
+      .grid-scroll {
+        overflow: visible;
+      }
       body {
         background: transparent;
         padding: 0;
