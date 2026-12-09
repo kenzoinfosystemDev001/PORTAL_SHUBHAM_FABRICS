@@ -1,0 +1,294 @@
+import { randomUUID } from 'crypto';
+import { prisma } from '@shubham/database';
+import type { AuthenticatedUser } from '@/lib/auth/require-user';
+import { userBelongsToDepartment } from '@/lib/auth/department-access';
+import { writeAuditLog } from '@/lib/audit-log';
+import {
+  deleteImage,
+  headImage,
+  isS3Configured,
+  presignedPutUrl,
+  readImageHead,
+} from '@/lib/s3';
+import {
+  DOCUMENT_TYPE,
+  PENDING_TTL_MS,
+  UPLOAD_URL_SECONDS,
+  downloadName,
+  objectKey,
+  verifyStoredObject,
+} from '@/lib/document-images/rules.mjs';
+
+/**
+ * Images attached to a Production Sheet or a Challan (table "DocumentImage").
+ *
+ * - One image is stored once in a private S3 bucket and linked to its document by the document's unique ID. Nothing
+ *   is copied per department: every department that may view the document sees the same image.
+ * - Uploads go straight from the browser to S3 with a short-lived signed PUT URL, so the image never passes through
+ *   the app server (hosted serverless requests have a size limit). The server then checks the stored object's size
+ *   and real file type before the image is marked READY. A failed or abandoned upload is removed from S3 and the table.
+ * - Viewing and downloading use short-lived signed GET URLs issued only after the access check.
+ * - Access follows the document: a Production Sheet is visible to Programming and to every department involved in it
+ *   (its creator, the challans' senders and receivers, and departments holding its work lines); a Challan is visible to
+ *   its sender, its receiver and Programming. Administrators see everything. Upload: Programming for sheets, the
+ *   sending department for challans, and administrators. Delete: administrators only.
+ *
+ * The table is created with IF NOT EXISTS the first time it is used (same approach as the fabric photos), and the
+ * same statements are in manual-migrations/20261209_document_images.sql.
+ */
+
+export type DocumentKind = 'production-sheet' | 'challan';
+
+const CREATE_TABLE_SQL = `CREATE TABLE IF NOT EXISTS "DocumentImage" (
+  "id" TEXT PRIMARY KEY,
+  "documentType" TEXT NOT NULL,
+  "documentId" TEXT NOT NULL,
+  "programId" TEXT,
+  "storageKey" TEXT NOT NULL UNIQUE,
+  "originalFileName" TEXT NOT NULL,
+  "mimeType" TEXT NOT NULL,
+  "fileSize" INTEGER NOT NULL,
+  "status" TEXT NOT NULL,
+  "uploadedById" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+)`;
+const CREATE_INDEX_SQL = `CREATE INDEX IF NOT EXISTS "DocumentImage_document_idx" ON "DocumentImage" ("documentType", "documentId")`;
+
+let tableReady: Promise<void> | null = null;
+export function ensureDocumentImageTable(): Promise<void> {
+  if (!tableReady) {
+    tableReady = (async () => {
+      await prisma.$executeRawUnsafe(CREATE_TABLE_SQL);
+      await prisma.$executeRawUnsafe(CREATE_INDEX_SQL);
+    })().catch((error) => {
+      tableReady = null;
+      throw error;
+    });
+  }
+  return tableReady;
+}
+
+export interface ImageRow {
+  id: string;
+  documentType: string;
+  documentId: string;
+  programId: string | null;
+  storageKey: string;
+  originalFileName: string;
+  mimeType: string;
+  fileSize: number;
+  status: 'PENDING' | 'READY';
+  uploadedById: string;
+  createdAt: Date;
+  uploadedByFullName: string | null;
+  uploadedByUsername: string | null;
+}
+
+/** What the access rules need to know about one document. */
+export interface DocumentSummary {
+  kind: DocumentKind;
+  documentType: string;
+  documentId: string;
+  programId: string | null;
+  /** Departments that may view it (a user of any of them may view). */
+  viewerCodes: string[];
+  /** Departments that may add images to it (administrators always may). */
+  uploaderCodes: string[];
+}
+
+export const kindOfDocumentType = (documentType: string): DocumentKind | null =>
+  documentType === 'PRODUCTION_SHEET' ? 'production-sheet' : documentType === 'CHALLAN' ? 'challan' : null;
+
+/** Loads the document and works out who may see and add images to it. Null when it does not exist. */
+export async function loadDocumentSummary(kind: DocumentKind, id: string): Promise<DocumentSummary | null> {
+  if (kind === 'production-sheet') {
+    const sheet = await prisma.program.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        createdBy: { select: { departmentCode: true } },
+        challans: { select: { fromDepartment: true, toDepartment: true } },
+        departmentWorkItems: { select: { departmentCode: true } },
+      },
+    });
+    if (!sheet) return null;
+    const involved = [
+      (sheet as any).createdBy?.departmentCode,
+      ...sheet.challans.flatMap((c: any) => [c.fromDepartment, c.toDepartment]),
+      ...sheet.departmentWorkItems.map((w: any) => w.departmentCode),
+    ].filter((code): code is string => typeof code === 'string' && code !== '');
+    return {
+      kind,
+      documentType: DOCUMENT_TYPE[kind],
+      documentId: sheet.id,
+      programId: sheet.id,
+      viewerCodes: ['PROGRAMMING', ...involved],
+      uploaderCodes: ['PROGRAMMING'],
+    };
+  }
+  const challan = await prisma.challan.findUnique({
+    where: { id },
+    select: { id: true, programId: true, fromDepartment: true, toDepartment: true },
+  });
+  if (!challan) return null;
+  return {
+    kind,
+    documentType: DOCUMENT_TYPE[kind],
+    documentId: challan.id,
+    programId: challan.programId,
+    viewerCodes: ['PROGRAMMING', challan.fromDepartment, challan.toDepartment],
+    uploaderCodes: [challan.fromDepartment],
+  };
+}
+
+export const canViewDocument = (user: AuthenticatedUser, doc: DocumentSummary) =>
+  user.isAdmin || doc.viewerCodes.some((code) => userBelongsToDepartment(user, code));
+
+export const canUploadToDocument = (user: AuthenticatedUser, doc: DocumentSummary) =>
+  user.isAdmin || doc.uploaderCodes.some((code) => userBelongsToDepartment(user, code));
+
+const IMAGE_COLUMNS = `i."id", i."documentType", i."documentId", i."programId", i."storageKey", i."originalFileName",
+  i."mimeType", i."fileSize", i."status", i."uploadedById", i."createdAt",
+  u."fullName" AS "uploadedByFullName", u."username" AS "uploadedByUsername"`;
+
+/** Images of one document. Pending (unconfirmed) uploads are included only when `includePending` is set. */
+export async function listImages(doc: DocumentSummary, includePending = false): Promise<ImageRow[]> {
+  const rows = await prisma.$queryRawUnsafe<ImageRow[]>(
+    `SELECT ${IMAGE_COLUMNS} FROM "DocumentImage" i LEFT JOIN "User" u ON u."id" = i."uploadedById"
+     WHERE i."documentType" = $1 AND i."documentId" = $2 AND ($3 OR i."status" = 'READY')
+     ORDER BY i."createdAt" ASC`,
+    doc.documentType,
+    doc.documentId,
+    includePending,
+  );
+  return rows;
+}
+
+export async function countImages(doc: DocumentSummary): Promise<number> {
+  const rows = await prisma.$queryRawUnsafe<{ count: bigint | number }[]>(
+    `SELECT COUNT(*) AS "count" FROM "DocumentImage" WHERE "documentType" = $1 AND "documentId" = $2`,
+    doc.documentType,
+    doc.documentId,
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
+export async function getImageRow(id: string): Promise<ImageRow | null> {
+  const rows = await prisma.$queryRawUnsafe<ImageRow[]>(
+    `SELECT ${IMAGE_COLUMNS} FROM "DocumentImage" i LEFT JOIN "User" u ON u."id" = i."uploadedById" WHERE i."id" = $1`,
+    id,
+  );
+  return rows[0] ?? null;
+}
+
+/** The public shape of an image: no storage key, only what the page shows and the links to view or download it. */
+export function publicImage(row: ImageRow) {
+  const uploadedBy = row.uploadedByFullName || row.uploadedByUsername || null;
+  return {
+    id: row.id,
+    fileName: row.originalFileName,
+    mimeType: row.mimeType,
+    fileSize: Number(row.fileSize),
+    uploadedAt: row.createdAt,
+    uploadedBy,
+    viewUrl: `/api/document-images/${row.id}`,
+    downloadUrl: `/api/document-images/${row.id}?download=1`,
+  };
+}
+
+/** Creates a PENDING row and returns the signed URL the browser uploads the file to. */
+export async function reservePendingImage(
+  doc: DocumentSummary,
+  user: AuthenticatedUser,
+  file: { fileName: string; mimeType: string; fileSize: number },
+) {
+  const id = randomUUID();
+  const key = objectKey(doc.kind, doc.documentId, file.mimeType, randomUUID());
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO "DocumentImage" ("id","documentType","documentId","programId","storageKey","originalFileName","mimeType","fileSize","status","uploadedById","createdAt","updatedAt")
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'PENDING',$9,NOW(),NOW())`,
+    id,
+    doc.documentType,
+    doc.documentId,
+    doc.programId,
+    key,
+    downloadName(file.fileName, file.mimeType),
+    file.mimeType,
+    file.fileSize,
+    user.id,
+  );
+  const uploadUrl = await presignedPutUrl(key, file.mimeType, UPLOAD_URL_SECONDS);
+  return { imageId: id, uploadUrl, contentType: file.mimeType };
+}
+
+/** Removes a pending or rejected image: the row first, then its S3 object (best effort). */
+export async function discardImage(row: Pick<ImageRow, 'id' | 'storageKey'>) {
+  await prisma.$executeRawUnsafe(`DELETE FROM "DocumentImage" WHERE "id" = $1`, row.id);
+  await deleteImage(row.storageKey);
+}
+
+/** Pending uploads that were never confirmed are removed, so no orphaned S3 object stays behind. */
+export async function cleanupStalePending(doc: DocumentSummary) {
+  const cutoff = new Date(Date.now() - PENDING_TTL_MS);
+  const stale = await prisma.$queryRawUnsafe<{ id: string; storageKey: string }[]>(
+    `SELECT "id", "storageKey" FROM "DocumentImage"
+     WHERE "documentType" = $1 AND "documentId" = $2 AND "status" = 'PENDING' AND "createdAt" < $3`,
+    doc.documentType,
+    doc.documentId,
+    cutoff,
+  );
+  for (const row of stale) await discardImage(row);
+}
+
+export type FinishResult =
+  | { ok: true; row: ImageRow }
+  | { ok: false; status: number; error: string };
+
+/** Checks the uploaded object in S3 and marks the image READY, or removes it when the check fails. */
+export async function finishUpload(row: ImageRow, user: AuthenticatedUser): Promise<FinishResult> {
+  const head = await headImage(row.storageKey);
+  if (!head) return { ok: false, status: 409, error: 'The upload has not finished. Try again.' };
+
+  const leadingBytes = head.size > 0 ? await readImageHead(row.storageKey, 12) : new Uint8Array(0);
+  const verdict = verifyStoredObject({
+    declaredSize: Number(row.fileSize),
+    declaredMime: row.mimeType,
+    storedSize: head.size,
+    leadingBytes,
+  });
+  if (!verdict.ok) {
+    await discardImage(row);
+    return { ok: false, status: 400, error: verdict.error ?? 'The uploaded file was rejected.' };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`UPDATE "DocumentImage" SET "status" = 'READY', "updatedAt" = NOW() WHERE "id" = $1`, row.id);
+    await writeAuditLog(tx as any, {
+      actorId: user.id,
+      action: 'DOCUMENT_IMAGE_UPLOADED',
+      entity: row.documentType,
+      entityId: row.documentId,
+      after: { imageId: row.id, fileName: row.originalFileName, mimeType: row.mimeType, fileSize: Number(row.fileSize) },
+    });
+  });
+  const ready = await getImageRow(row.id);
+  return { ok: true, row: ready ?? { ...row, status: 'READY' } };
+}
+
+/** Removes a confirmed image: row and audit entry in one transaction, then its S3 object. Administrators only. */
+export async function deleteImageRecord(row: ImageRow, user: AuthenticatedUser) {
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`DELETE FROM "DocumentImage" WHERE "id" = $1`, row.id);
+    await writeAuditLog(tx as any, {
+      actorId: user.id,
+      action: 'DOCUMENT_IMAGE_DELETED',
+      entity: row.documentType,
+      entityId: row.documentId,
+      before: { imageId: row.id, fileName: row.originalFileName, mimeType: row.mimeType, fileSize: Number(row.fileSize) },
+    });
+  });
+  await deleteImage(row.storageKey);
+}
+
+export const storageReady = () => isS3Configured();

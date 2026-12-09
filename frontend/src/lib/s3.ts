@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 /**
@@ -86,10 +86,50 @@ export async function deleteImage(key: string | null | undefined): Promise<void>
   }
 }
 
-/** A signed GET URL for a private object, valid for SIGNED_URL_SECONDS. */
-export async function signedImageUrl(key: string): Promise<string> {
+/**
+ * A signed GET URL for a private object, valid for SIGNED_URL_SECONDS. With `downloadName`, S3 answers with an
+ * attachment header, so the browser saves the file under that name.
+ */
+export async function signedImageUrl(key: string, options: { downloadName?: string } = {}): Promise<string> {
   const { client, bucket } = s3();
-  return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: SIGNED_URL_SECONDS });
+  const disposition = options.downloadName
+    ? `attachment; filename="${options.downloadName.replace(/["\\]/g, '')}"`
+    : undefined;
+  return getSignedUrl(
+    client,
+    new GetObjectCommand({ Bucket: bucket, Key: key, ...(disposition ? { ResponseContentDisposition: disposition } : {}) }),
+    { expiresIn: SIGNED_URL_SECONDS },
+  );
+}
+
+/**
+ * A signed PUT URL: the browser uploads the file straight to S3, so the image never passes through the app
+ * server (whose request size is limited by the hosting platform). The Content-Type must match the upload.
+ */
+export async function presignedPutUrl(key: string, mimeType: string, expiresIn: number): Promise<string> {
+  const { client, bucket } = s3();
+  // Default bucket encryption (SSE-S3) applies to browser uploads, so no encryption header is signed here.
+  return getSignedUrl(client, new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: mimeType }), { expiresIn });
+}
+
+/** Size and content type of a stored object, or null when it does not exist (yet). */
+export async function headImage(key: string): Promise<{ size: number; contentType: string | null } | null> {
+  const { client, bucket } = s3();
+  try {
+    const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return { size: Number(head.ContentLength ?? -1), contentType: head.ContentType ?? null };
+  } catch (error: any) {
+    if (error?.name === 'NotFound' || error?.$metadata?.httpStatusCode === 404) return null;
+    throw error;
+  }
+}
+
+/** The first `count` bytes of a stored object (used to check its real file type). */
+export async function readImageHead(key: string, count: number): Promise<Uint8Array> {
+  const { client, bucket } = s3();
+  const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=0-${count - 1}` }));
+  const bytes = await response.Body?.transformToByteArray();
+  return bytes ?? new Uint8Array(0);
 }
 
 /** 302 to a signed URL for `key` (call only after the request has passed its access checks). */

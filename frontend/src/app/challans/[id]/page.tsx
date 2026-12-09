@@ -23,6 +23,7 @@ import {
 import { DocumentActionButtons } from '@/components/common/DocumentActionButtons';
 import { ProductionSheetPrintModal } from '@/components/ProductionSheetPrintModal';
 import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { 
   downloadProductionSheetHtml, 
   printProductionSheet 
@@ -552,6 +553,11 @@ export default function ChallanDetailPage() {
             ))}
           </div>
         </article>
+        {challan?.id && (
+          <div className="print:hidden mt-6">
+            <DocumentImagesPanel kind="challan" id={challan.id} />
+          </div>
+        )}
       </main>
 
       {notice && (

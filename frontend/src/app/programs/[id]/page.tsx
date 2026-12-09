@@ -40,6 +40,7 @@ import {
 } from '@/lib/download-production-sheet';
 import { WilcomPrintModal } from '@/components/wilcom/WilcomPrintModal';
 import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { 
   printWilcomForm, 
   downloadWilcomFormHtml,
@@ -717,6 +718,7 @@ export default function ProgramDetailPage() {
 
         </div>
 
+        {program?.id && <DocumentImagesPanel kind="production-sheet" id={program.id} />}
       </main>
 
       {/* PRINT & DOWNLOAD MODALS */}
