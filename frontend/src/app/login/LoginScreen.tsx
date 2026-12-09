@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { PasswordInput } from '@/components/common/PasswordInput';
+import { LoginInstallButton } from '@/components/LoginInstallButton';
 import { checkRouteAccess, getUserStationHome } from '@/lib/rbac';
 import { MES_DEPARTMENTS, departmentDesignation } from '@/lib/departments';
 import {
@@ -308,6 +309,9 @@ export function LoginScreen({ backgroundSrc }: { backgroundSrc: string | null })
           </form>
 
           <p className="mt-3 text-center text-[11px] text-neutral-700 tracking-wide [text-shadow:0_0_8px_rgba(255,255,255,0.95)]">Protected Enterprise Session</p>
+
+          {/* Only on devices where the app is not installed yet (see LoginInstallButton). */}
+          <LoginInstallButton />
         </div>
       </main>
     </div>
