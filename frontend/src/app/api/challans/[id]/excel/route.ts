@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/require-user';
 import { userBelongsToDepartment } from '@/lib/auth/department-access';
-import { challanFileName } from '@/lib/challan/excel-template';
 import { loadChallanById } from '@/lib/reports/report-data';
-import { challanWorkbook } from '@/lib/reports/record-export';
 import { auditReport } from '@/lib/reports/report-request';
 
 export const dynamic = 'force-dynamic';
@@ -15,16 +13,19 @@ const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
  * GET /api/challans/[id]/excel: one challan as an editable .xlsx.
  * Allowed for administrators and for members of the challan's issuing or receiving department.
  *
- * Every step runs inside the try block, so a failure always comes back as JSON that names the step
- * that failed (for example "load" or "build"). The audit record is written after the file is built and
- * a failure there is logged but does not stop the download.
+ * Every step runs inside the try block and returns JSON on failure, naming the step (for example "build"). The Excel
+ * library is loaded inside the try block too, so a loading failure is reported rather than returned as a bare HTTP
+ * 500. Administrators also get the underlying error message. The audit record is written after the file is built;
+ * if that write fails it is logged and the download still proceeds.
  */
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   let stage = 'start';
+  let isAdmin = false;
   try {
     stage = 'auth';
     const { user, response } = await requireUser(request);
     if (!user) return response;
+    isAdmin = user.isAdmin;
 
     stage = 'params';
     const { id } = await context.params;
@@ -39,6 +40,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     if (!allowed) {
       return NextResponse.json({ error: 'You do not have access to this challan.' }, { status: 403 });
     }
+
+    stage = 'build-load';
+    const { challanWorkbook } = await import('@/lib/reports/record-export');
+    const { challanFileName } = await import('@/lib/challan/excel-template');
 
     stage = 'build';
     const buffer = await challanWorkbook(challan);
@@ -61,8 +66,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     });
   } catch (error) {
     console.error(`Challan export failed at stage "${stage}":`, error);
+    const reason = isAdmin && error instanceof Error ? ` Reason: ${error.message}` : '';
     return NextResponse.json(
-      { error: `The Excel file could not be created (step: ${stage}). Try again, or send this message to the administrator.` },
+      { error: `The Excel file could not be created (step: ${stage}).${reason} Try again, or send this message to the administrator.` },
       { status: 500 },
     );
   }

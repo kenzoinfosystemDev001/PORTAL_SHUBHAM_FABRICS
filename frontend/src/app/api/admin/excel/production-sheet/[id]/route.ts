@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/require-user';
 import { loadSheetById } from '@/lib/reports/report-data';
-import { productionSheetWorkbook } from '@/lib/reports/record-export';
 import { auditReport } from '@/lib/reports/report-request';
 
 export const dynamic = 'force-dynamic';
@@ -12,16 +11,19 @@ const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 /**
  * GET /api/admin/excel/production-sheet/[id]: one Production Sheet as an editable .xlsx. Administrators only.
  *
- * Every step runs inside the try block, so a failure always returns JSON that names the step (for example "load"
- * or "build"). The audit record is written after the file is built; if that write fails it is logged and the
- * download still proceeds.
+ * Every step runs inside the try block and returns JSON on failure, naming the step (for example "build"). The
+ * Excel library is loaded inside the try block too, so a loading failure is reported rather than returned as a bare
+ * HTTP 500. Administrators also get the underlying error message. The audit record is written after the file is
+ * built; if that write fails it is logged and the download still proceeds.
  */
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   let stage = 'start';
+  let isAdmin = false;
   try {
     stage = 'auth';
     const { user, response } = await requireUser(request, { admin: true });
     if (!user) return response;
+    isAdmin = user.isAdmin;
 
     stage = 'params';
     const { id } = await context.params;
@@ -29,6 +31,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     stage = 'load';
     const sheet = await loadSheetById(id);
     if (!sheet) return NextResponse.json({ error: 'This Production Sheet no longer exists.' }, { status: 404 });
+
+    stage = 'build-load';
+    const { productionSheetWorkbook } = await import('@/lib/reports/record-export');
 
     stage = 'build';
     const buffer = await productionSheetWorkbook(sheet);
@@ -51,8 +56,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     });
   } catch (error) {
     console.error(`Production Sheet export failed at stage "${stage}":`, error);
+    const reason = isAdmin && error instanceof Error ? ` Reason: ${error.message}` : '';
     return NextResponse.json(
-      { error: `The Excel file could not be created (step: ${stage}). Try again, or send this message to the administrator.` },
+      { error: `The Excel file could not be created (step: ${stage}).${reason} Try again, or send this message to the administrator.` },
       { status: 500 },
     );
   }

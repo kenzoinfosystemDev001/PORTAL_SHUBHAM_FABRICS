@@ -26,6 +26,18 @@ export default function nextConfig(phase) {
         './src/generated/client/**/*',
         '../packages/database/src/generated/client/**/*',
         './node_modules/@shubham/database/**/*',
+        // The Excel exports (production sheet and challan) load ExcelJS and its packages at run time. On AWS
+        // Amplify they must be listed here as well, or the route fails to load and returns a bare HTTP 500.
+        './node_modules/exceljs/**/*',
+        './node_modules/archiver/**/*',
+        './node_modules/dayjs/**/*',
+        './node_modules/fast-csv/**/*',
+        './node_modules/jszip/**/*',
+        './node_modules/readable-stream/**/*',
+        './node_modules/saxes/**/*',
+        './node_modules/tmp/**/*',
+        './node_modules/unzipper/**/*',
+        './node_modules/uuid/**/*',
       ],
     },
     // The Prisma client is traced from three places. Ship them, but not files a Linux server never
