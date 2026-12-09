@@ -24,8 +24,14 @@ import {
   Palette,
   ShieldAlert,
   RotateCcw,
-  PauseCircle
+  PauseCircle,
+  ShieldCheck,
+  FileSpreadsheet
 } from 'lucide-react';
+import { ReportPanel } from '@/components/reports/ReportPanel';
+import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
+import { WipeAllDataDialog } from '@/components/admin/WipeAllDataDialog';
+import { WipeProtectionPanel } from '@/components/admin/WipeProtectionPanel';
 import { api } from '@/lib/api';
 import { getCurrentUser, isAdminUser } from '@/lib/rbac';
 import { ShubhamLogo } from '@/components/ShubhamLogo';
@@ -84,7 +90,8 @@ interface EditableUser {
 export default function AdminConsolePage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<'users' | 'programs' | 'challans' | 'suppliers' | 'fabric-store' | 'inventory' | 'rejected' | 'rework' | 'hold' | 'deletions' | 'login-appearance'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'programs' | 'challans' | 'suppliers' | 'fabric-store' | 'inventory' | 'rejected' | 'rework' | 'hold' | 'deletions' | 'login-appearance' | 'wipe-protection' | 'reports'>('users');
+  const [wipeDialogOpen, setWipeDialogOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -301,29 +308,12 @@ export default function AdminConsolePage() {
     }
   };
 
-  // Clear ALL Factory Data (Factory Reset)
-  const handleClearAllFactoryData = async () => {
-    const confirmation = prompt('CRITICAL WARNING: This will completely wipe ALL production sheets, challans, dyeing orders, inventory, defect logs, and audit logs from the database, resetting the system to a clean initial state.\n\nType "WIPE ALL DATA" to confirm:');
-    if (confirmation !== 'WIPE ALL DATA') {
-      if (confirmation !== null) alert('Action cancelled. Confirmation text did not match.');
-      return;
-    }
-    try {
-      setLoading(true);
-      const res = await fetch('/api/admin/clear-all-data', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirm: confirmation }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to clear factory data');
-      showNotification('All factory data successfully cleared. Database is in pristine initial state.');
-      loadData();
-    } catch (err: any) {
-      showNotification(err.message, 'error');
-    } finally {
-      setLoading(false);
-    }
+  // Wipe All Data opens a dialog that asks for the Wipe Protection Password and the typed phrase.
+  // Nothing is deleted from here; the dialog calls /api/admin/clear-all-data once both are given.
+  const handleWipedAllData = (message: string) => {
+    setWipeDialogOpen(false);
+    showNotification(message);
+    loadData();
   };
 
   // Create Supplier handler
@@ -433,6 +423,8 @@ export default function AdminConsolePage() {
                   { id: 'deletions', label: 'Deletion History', icon: Trash2, count: undefined },
                   // Sidebar image, department background and login background all live in Appearance.
                   { id: 'login-appearance', label: 'Appearance', icon: Palette, count: undefined },
+                  { id: 'reports', label: 'Reports', icon: FileSpreadsheet, count: undefined },
+                  { id: 'wipe-protection', label: 'Wipe Protection', icon: ShieldCheck, count: undefined },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
@@ -468,7 +460,7 @@ export default function AdminConsolePage() {
           </div>
           <div className="shrink-0 lg:mt-3 lg:pt-3 lg:border-t lg:border-neutral-100">
             <button
-              onClick={handleClearAllFactoryData}
+              onClick={() => setWipeDialogOpen(true)}
               className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-danger-700 border border-danger-200 bg-white hover:bg-danger-50 transition"
               title="Wipe all production sheets, challans, and operational data (Factory Reset)"
             >
@@ -477,6 +469,16 @@ export default function AdminConsolePage() {
             </button>
           </div>
         </nav>
+
+        <WipeAllDataDialog
+          isOpen={wipeDialogOpen}
+          onClose={() => setWipeDialogOpen(false)}
+          onWiped={handleWipedAllData}
+          onGoToSetup={() => {
+            setWipeDialogOpen(false);
+            setActiveTab('wipe-protection');
+          }}
+        />
 
         <div className="flex-1 min-w-0">
         {loading ? (
@@ -489,6 +491,8 @@ export default function AdminConsolePage() {
             {/* DEPARTMENT SIDEBAR IMAGES */}
             {activeTab === 'deletions' && <DeletionHistoryPanel />}
             {activeTab === 'login-appearance' && <AppearancePanel onNotify={showNotification} />}
+            {activeTab === 'wipe-protection' && <WipeProtectionPanel onNotify={showNotification} />}
+            {activeTab === 'reports' && <ReportPanel allowDepartmentChoice />}
             {activeTab === 'fabric-store' && <FabricStorePanel />}
             {activeTab === 'inventory' && <FinishedGoodsPanel onOpenSheets={setInventoryOpenSheets} />}
 
@@ -717,6 +721,7 @@ export default function AdminConsolePage() {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="flex items-center justify-end gap-1.5">
+                                <RecordExcelButton kind="production-sheet" id={p.id} />
                                 <button
                                   onClick={() => printProductionSheet(p)}
                                   className="p-1 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded"
@@ -828,6 +833,7 @@ export default function AdminConsolePage() {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="flex items-center justify-end gap-1.5">
+                                <RecordExcelButton kind="challan" id={c.id} />
                                 <Link
                                   href={`/challans/${c.id}`}
                                   className="p-1 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded"
