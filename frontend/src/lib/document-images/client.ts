@@ -3,7 +3,7 @@
  * file; these helpers only pre-check files so mistakes are caught before any upload starts.
  */
 
-import { MAX_IMAGE_BYTES, MAX_IMAGES_PER_DOCUMENT, validateBatch, validateNewFile } from './rules.mjs';
+import { MAX_IMAGE_BYTES, validateBatch, validateNewFile } from './rules.mjs';
 
 export type DocumentImageKind = 'production-sheet' | 'challan';
 
@@ -25,7 +25,7 @@ export interface UploadOutcome {
   failures: UploadFailure[];
 }
 
-export const IMAGE_LIMIT_HINT = `JPG, PNG or WebP, up to ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB each, ${MAX_IMAGES_PER_DOCUMENT} images at most.`;
+export const IMAGE_LIMIT_HINT = `JPG, PNG or WebP, max ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB each.`;
 
 /** Checks picked files the same way the server does. Returns previews for the ones that pass. */
 export function stageFiles(picked: File[], existingCount: number): { ok: true; staged: StagedImage[] } | { ok: false; error: string } {

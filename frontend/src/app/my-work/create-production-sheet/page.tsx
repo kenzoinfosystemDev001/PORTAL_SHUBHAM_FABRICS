@@ -1742,9 +1742,6 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
         <section className="bg-white border border-neutral-200 rounded-xl p-4 shadow-xs space-y-3">
           <div>
             <h2 className="text-sm font-bold text-neutral-900">Production Sheet Images (optional)</h2>
-            <p className="text-xs text-neutral-500 mt-0.5">
-              Photos are uploaded when you save the sheet. Every department that can open this sheet can view them.
-            </p>
           </div>
           <DocumentImagePicker staged={sheetImages} onChange={setSheetImages} existingCount={0} disabled={loading} />
           {sheetImageNotice && <p className="text-xs text-amber-700">{sheetImageNotice}</p>}
