@@ -24,6 +24,7 @@ import {
   Truck,
   Droplet,
   Scissors,
+  FileSpreadsheet,
   X
 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -140,6 +141,47 @@ export default function ProductionHistoryPage() {
     });
   }, [programs, searchQuery, selectedStatus, selectedDyeing, selectedPriority]);
 
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+
+  /** Downloads the sheets currently listed (filters and search applied) as one Excel file, one row per sheet. */
+  const handleExportExcel = async () => {
+    if (filteredPrograms.length === 0) return;
+    setExportError('');
+    setExporting(true);
+    try {
+      const statusLabels: Record<string, string> = { DRAFT: 'Draft', READY: 'Ready for Issue', IN_PRODUCTION: 'In Production / Issued', COMPLETED: 'Completed' };
+      const filters = [
+        searchQuery.trim() && `Search: "${searchQuery.trim()}"`,
+        selectedStatus !== 'ALL' && `Status: ${statusLabels[selectedStatus] || selectedStatus}`,
+        selectedDyeing !== 'ALL' && `Dyeing: ${selectedDyeing === 'YES' ? 'Yes (Dyeing)' : 'No (Embroidery)'}`,
+        selectedPriority !== 'ALL' && `Priority: ${selectedPriority}`,
+      ].filter(Boolean).join('   |   ');
+      const res = await fetch('/api/programs/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: filteredPrograms.map((p) => p.id), filters: filters || 'All Production Sheets' }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || 'Could not create the Excel file.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Production_History_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setExportError(err?.message || 'Could not create the Excel file.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   // Overall metrics
   const totalPrograms = programs.length;
   const inProductionCount = programs.filter(
@@ -171,6 +213,17 @@ export default function ProductionHistoryPage() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={loading || exporting || filteredPrograms.length === 0}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Download the listed Production Sheets as an Excel file (filters and search applied)"
+          >
+            <FileSpreadsheet className={`w-3.5 h-3.5 ${exporting ? 'animate-pulse' : ''}`} />
+            <span>{exporting ? 'Preparing…' : `Download Excel (${filteredPrograms.length})`}</span>
           </button>
 
           <Link
@@ -294,6 +347,11 @@ export default function ProductionHistoryPage() {
             <span>
               Showing <strong className="text-neutral-900">{filteredPrograms.length}</strong> of{' '}
               <strong className="text-neutral-900">{programs.length}</strong> production history records
+              {exportError && (
+                <span role="alert" className="ml-3 text-red-700 font-semibold">
+                  {exportError}
+                </span>
+              )}
             </span>
             {(searchQuery || selectedStatus !== 'ALL' || selectedDyeing !== 'ALL' || selectedPriority !== 'ALL') && (
               <button

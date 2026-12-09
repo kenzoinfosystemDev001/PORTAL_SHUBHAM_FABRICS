@@ -23,6 +23,8 @@ export interface ReportScope {
   direction: Direction;
   /** When set, only the challan with this number (within the other filters). */
   challanNumber: string | null;
+  /** When set, the line under each sheet title (instead of the date range), e.g. the Production History filters. */
+  label?: string;
 }
 
 export function codesFor(keys: DepartmentKey[]): string[] {
@@ -184,6 +186,13 @@ export async function loadChallans(scope: ReportScope): Promise<ChallanRecord[]>
 export async function loadChallanById(id: string): Promise<ChallanRecord | null> {
   const row = await prisma.challan.findUnique({ where: { id }, include: CHALLAN_INCLUDE });
   return (row as unknown as ChallanRecord | null) ?? null;
+}
+
+/** Production Sheets by id, with all of their child records, in the order of `ids`. Unknown ids are skipped. */
+export async function loadSheetsByIds(ids: string[]): Promise<SheetRecord[]> {
+  const rows = (await prisma.program.findMany({ where: { id: { in: ids } }, include: SHEET_INCLUDE })) as unknown as SheetRecord[];
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.map((id) => byId.get(id)).filter((row): row is SheetRecord => !!row);
 }
 
 /** One Production Sheet by id, with all of its child records. */

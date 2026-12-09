@@ -8,6 +8,7 @@ import {
   challanSummarySheet,
   productionChildSheets,
   productionDetailSheet,
+  productionHistorySheet,
   productionSummarySheet,
   toBuffer,
 } from '@/lib/reports/workbook';
@@ -27,6 +28,19 @@ export async function productionSheetWorkbook(sheet: SheetRecord): Promise<Buffe
   productionSummarySheet(wb, sheets, SINGLE_RECORD, LABEL);
   productionDetailSheet(wb, sheets, [], SINGLE_RECORD, LABEL);
   productionChildSheets(wb, sheets, SINGLE_RECORD, LABEL);
+  return toBuffer(wb);
+}
+
+/**
+ * Several Production Sheets (the Production History list): one row per sheet first, then every stored field
+ * (one row per sheet) and every component (one row per component). `label` describes the filters used.
+ */
+export async function productionHistoryWorkbook(sheets: SheetRecord[], label: string): Promise<Buffer> {
+  const wb = new ExcelJS.Workbook();
+  const scope: ReportScope = { ...SINGLE_RECORD, label };
+  productionHistorySheet(wb, sheets, label);
+  productionSummarySheet(wb, sheets, scope, 'All departments');
+  productionDetailSheet(wb, sheets, [], scope, 'All departments');
   return toBuffer(wb);
 }
 
