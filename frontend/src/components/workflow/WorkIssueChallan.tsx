@@ -575,9 +575,6 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
             <div className="px-5 py-4 border-t border-neutral-200 space-y-3">
               <div>
                 <h3 className="text-sm font-bold text-neutral-900">Challan Images (optional)</h3>
-                <p className="text-xs text-neutral-500 mt-0.5">
-                  Photos are uploaded after the challan is issued. Only the sending and receiving departments and Admin can view them.
-                </p>
               </div>
               <DocumentImagePicker staged={challanImages} onChange={setChallanImages} existingCount={0} disabled={submitting} />
             </div>

@@ -723,9 +723,6 @@ function IssueChallanContent() {
             <div className="bg-white border border-neutral-200/90 rounded-xl p-6 shadow-xs space-y-3">
               <div>
                 <h3 className="text-sm font-bold text-neutral-900">Challan Images (optional)</h3>
-                <p className="text-xs text-neutral-500 mt-0.5">
-                  Photos are uploaded after the challan is issued. Only the sending and receiving departments and Admin can view them.
-                </p>
               </div>
               <DocumentImagePicker staged={challanImages} onChange={setChallanImages} existingCount={0} disabled={loading} />
             </div>
