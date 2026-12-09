@@ -25,6 +25,8 @@ import {
   X
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { releaseStaged, uploadDocumentImages, type StagedImage } from '@/lib/document-images/client';
+import { DocumentImagePicker } from '@/components/documents/DocumentImagePicker';
 import { getCurrentUser, canViewClientCode, canViewClientName } from '@/lib/rbac';
 import { ProductionSheetPrintModal } from '@/components/production-sheet/ProductionSheetPrintModal';
 import { 
@@ -643,6 +645,9 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<any | null>(null);
+  // Photos chosen on this form. They are uploaded only after the Production Sheet record exists.
+  const [sheetImages, setSheetImages] = useState<StagedImage[]>([]);
+  const [sheetImageNotice, setSheetImageNotice] = useState<string | null>(null);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [createdProgramId, setCreatedProgramId] = useState<string | null>(null);
   // Edit mode (?edit=<sheet id>): the saved version this form was loaded from, and why it cannot be saved, if so.
@@ -1433,6 +1438,30 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
     };
   }, [fabricName, components, selectedCategory, overallTotalPieces, overallFabricMeters]);
 
+  /**
+   * Uploads the staged photos once the sheet record exists. A failed photo stays staged, so the next save retries only
+   * the photos that did not go through. Errors here never fail the save itself: the sheet is already stored.
+   */
+  const attachSheetImages = async (programId: string) => {
+    const files = sheetImages;
+    setSheetImageNotice(null);
+    try {
+      const outcome = await uploadDocumentImages({ kind: 'production-sheet', id: programId, files: files.map((s) => s.file) });
+      const failed = new Set(outcome.failures.map((f) => f.index));
+      releaseStaged(files.filter((_, i) => !failed.has(i)));
+      setSheetImages(files.filter((_, i) => failed.has(i)));
+      if (outcome.failures.length > 0) {
+        setSheetImageNotice(
+          `The Production Sheet was saved, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
+            .map((f) => f.fileName)
+            .join(', ')}). Save again to retry them.`,
+        );
+      }
+    } catch (err: any) {
+      setSheetImageNotice(`The Production Sheet was saved, but the images could not be uploaded: ${err?.message || 'try again'}. Save again to retry.`);
+    }
+  };
+
   // Form Submission
   const handleSubmit = async (targetStatus: 'DRAFT' | 'IN_PROGRESS' | 'READY_FOR_ISSUE') => {
     setError(null);
@@ -1612,6 +1641,9 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
         setCreatedProgramId(result.id);
         if (!createdProgramId) onCreated(result.id);
       }
+      if (result?.id && sheetImages.length > 0) {
+        await attachSheetImages(result.id);
+      }
       if (result?.updatedAt) {
         setExpectedUpdatedAt(result.updatedAt);
       }
@@ -1705,6 +1737,18 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
             <span>{editLockReason}</span>
           </div>
         )}
+
+        {/* Images: saved with the Production Sheet on save */}
+        <section className="bg-white border border-neutral-200 rounded-xl p-4 shadow-xs space-y-3">
+          <div>
+            <h2 className="text-sm font-bold text-neutral-900">Production Sheet Images (optional)</h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Photos are uploaded when you save the sheet. Every department that can open this sheet can view them.
+            </p>
+          </div>
+          <DocumentImagePicker staged={sheetImages} onChange={setSheetImages} existingCount={0} disabled={loading} />
+          {sheetImageNotice && <p className="text-xs text-amber-700">{sheetImageNotice}</p>}
+        </section>
 
         {/* Error Banner */}
         {error && (
