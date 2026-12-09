@@ -144,11 +144,55 @@ export default function ProductionHistoryPage() {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
 
-  /** Downloads the sheets currently listed (filters and search applied) as one Excel file, one row per sheet. */
+  /**
+   * The listed sheets as an Excel file built in the browser (one row per sheet, the details shown on this screen).
+   * Used when the server cannot build the full workbook, so the download never depends on the server's Excel code.
+   */
+  const downloadListedSheetsInBrowser = async (fileName: string) => {
+    const XLSX = await import('xlsx');
+    const date = (value: any) => (value ? new Date(value) : null);
+    const rows = filteredPrograms.map((p) => ({
+      'Serial No': p.programSerialNo || '',
+      'Production Sheet No': p.programNumber || '',
+      Status: p.status || '',
+      Dyeing: p.fabricDyeingRequired ? 'Dyeing Required' : 'Direct Embroidery',
+      Priority: p.priority || p.clientPriority || '',
+      'Client / Buyer': p.clientName || p.buyerName || '',
+      'Client Code': p.clientCode || '',
+      'Order No': p.orderNumber || '',
+      'Design No': p.designNumber || p.designName || '',
+      'Wilcom Design No': p.wilcomDesignNumber || '',
+      Style: p.mainStyle || p.styleCode || '',
+      Pattern: p.pattern || '',
+      Fabric: p.fabricName || '',
+      Colour: p.fabricColor || '',
+      Quantity: p.colorQuantity ?? p.targetQuantity ?? '',
+      Unit: p.quantityMeasurement || 'PCS',
+      'Sheet Date': date(p.programDate),
+      'Delivery Date': date(p.deliveryDate),
+      'Production Sheets': p.sheetCount ?? '',
+      Challans: (p.challans || []).length,
+      'Challan Numbers': (p.challans || []).map((c: any) => c.challanNumber).filter(Boolean).join(', '),
+      Remarks: p.remarks || '',
+    }));
+    const sheet = XLSX.utils.json_to_sheet(rows, { cellDates: true, dateNF: 'dd-mm-yyyy' });
+    sheet['!cols'] = [12, 18, 15, 18, 10, 22, 12, 14, 14, 18, 16, 14, 26, 30, 10, 8, 12, 12, 10, 9, 30, 30].map((wch) => ({ wch }));
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, 'Production History');
+    XLSX.writeFile(book, fileName, { cellDates: true });
+  };
+
+  /**
+   * Downloads the sheets currently listed (filters and search applied) as one Excel file, one row per sheet.
+   * First asks the server for the full workbook (three tabs). If the server fails (an error status, a network error or
+   * an answer that is not an Excel file), the Production History tab is built in the browser instead, and the server's
+   * answer is logged to the browser console for diagnosis. Refusals (sign in, no access, bad request) are shown as is.
+   */
   const handleExportExcel = async () => {
     if (filteredPrograms.length === 0) return;
     setExportError('');
     setExporting(true);
+    const fileName = `Production_History_${new Date().toISOString().slice(0, 10)}.xlsx`;
     try {
       const statusLabels: Record<string, string> = { DRAFT: 'Draft', READY: 'Ready for Issue', IN_PRODUCTION: 'In Production / Issued', COMPLETED: 'Completed' };
       const filters = [
@@ -157,20 +201,38 @@ export default function ProductionHistoryPage() {
         selectedDyeing !== 'ALL' && `Dyeing: ${selectedDyeing === 'YES' ? 'Yes (Dyeing)' : 'No (Embroidery)'}`,
         selectedPriority !== 'ALL' && `Priority: ${selectedPriority}`,
       ].filter(Boolean).join('   |   ');
-      const res = await fetch('/api/programs/export', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: filteredPrograms.map((p) => p.id), filters: filters || 'All Production Sheets' }),
-      });
-      if (!res.ok) {
-        const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || 'Could not create the Excel file.');
+
+      let blob: Blob | null = null;
+      try {
+        const res = await fetch('/api/programs/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: filteredPrograms.map((p) => p.id), filters: filters || 'All Production Sheets' }),
+        });
+        if (res.status >= 400 && res.status < 500) {
+          const json = await res.json().catch(() => ({}));
+          throw Object.assign(new Error(json.error || `The Excel file was refused (HTTP ${res.status}).`), { refused: true });
+        }
+        const type = res.headers.get('content-type') || '';
+        if (res.ok && type.includes('spreadsheetml')) {
+          blob = await res.blob();
+        } else {
+          const body = await res.text().catch(() => '');
+          console.error(`Production History export: server answered HTTP ${res.status} (${type || 'no content type'}). Building the file in the browser instead.`, body.slice(0, 2000));
+        }
+      } catch (serverError: any) {
+        if (serverError?.refused) throw serverError;
+        console.error('Production History export: the server could not be reached. Building the file in the browser instead.', serverError);
       }
-      const blob = await res.blob();
+
+      if (!blob) {
+        await downloadListedSheetsInBrowser(fileName);
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `Production_History_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       link.remove();
