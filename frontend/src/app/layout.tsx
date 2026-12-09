@@ -7,6 +7,7 @@ import { Navigation } from '@/components/Navigation';
 import { AppBackground } from '@/components/AppBackground';
 import { ThemeProvider } from '@/components/ThemeContext';
 import { DepartmentGuard } from '@/components/DepartmentGuard';
+import { INSTALL_CAPTURE_SCRIPT } from '@/lib/install-prompt';
 
 // Render pages per request instead of pre-rendering ~200 pages at build time. Pre-rendering hit
 // the open-file limit on AWS Amplify's build machines ("EMFILE: too many open files").
@@ -55,6 +56,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={manrope.variable} suppressHydrationWarning>
+      <head>
+        {/* Catches the browser's "can be installed" event before React loads (see lib/install-prompt.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
+      </head>
       <body className={`${manrope.className} min-h-screen flex flex-col font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider>
           <AppBackground />
