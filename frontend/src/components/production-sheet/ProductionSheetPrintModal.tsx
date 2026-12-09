@@ -21,6 +21,7 @@ import {
   getTotalPcsAverage,
 } from '@/lib/download-production-sheet';
 import { getCurrentUser, canViewClientCode } from '@/lib/rbac';
+import { code128BarsSvg, productionSheetBarcodeValue } from '@/lib/barcode';
 import { useProgramDocument } from '@/hooks/useProgramDocument';
 
 interface ProductionSheetPrintModalProps {
@@ -72,6 +73,8 @@ export function ProductionSheetPrintModal({
 
   const serialNo = program.programSerialNo || program.programNumber || '';
   const designNo = program.designNumber || program.designName || '';
+  const barcodeValue = productionSheetBarcodeValue(program);
+  const barcodeSvg = code128BarsSvg(barcodeValue, '234px', '26px');
   const dateVal = program.startDate || program.programDate 
     ? new Date(program.startDate || program.programDate).toLocaleDateString('en-GB') 
     : new Date().toLocaleDateString('en-GB');
@@ -274,6 +277,12 @@ export function ProductionSheetPrintModal({
               <div className="text-xl font-black tracking-widest uppercase text-brand-900 mt-1">
                 PRODUCTION SHEET &middot; {activeTabName}
               </div>
+              {barcodeSvg && (
+                <div className="mt-2 inline-flex flex-col items-center" title={`Production Sheet ${barcodeValue}`}>
+                  <div className="leading-none" dangerouslySetInnerHTML={{ __html: barcodeSvg }} />
+                  <span className="mt-0.5 font-mono text-[10px] font-bold tracking-[0.15em] text-neutral-900">{barcodeValue}</span>
+                </div>
+              )}
             </div>
 
             {/* Order Meta Bar */}

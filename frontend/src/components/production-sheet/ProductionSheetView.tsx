@@ -23,6 +23,7 @@ import {
   getTotalPcsAverage,
 } from '@/lib/download-production-sheet';
 import { useProgramDocument } from '@/hooks/useProgramDocument';
+import { code128BarsSvg, productionSheetBarcodeValue } from '@/lib/barcode';
 
 interface ProductionSheetViewProps {
   program: any;
@@ -119,6 +120,8 @@ export function ProductionSheetView({
   const totalPcs = productionGrid.reduce((acc, row) => acc + (Number(row.pcs) || 0), 0);
   const totalMtr = productionGrid.reduce((acc, row) => acc + (Number(row.mtr) || 0), 0);
   const totalMeasurement = calculateProductionMeasurementTotal(productionGrid);
+  const barcodeValue = productionSheetBarcodeValue(program);
+  const barcodeSvg = code128BarsSvg(barcodeValue, '200px', '24px');
 
   return (
     <div className="space-y-4">
@@ -141,6 +144,12 @@ export function ProductionSheetView({
               </span>
             )}
           </h3>
+          {barcodeSvg && (
+            <div className="mt-2 inline-flex flex-col items-center bg-white px-2 py-1 rounded border border-neutral-200" title={`Production Sheet ${barcodeValue}`}>
+              <div className="leading-none" dangerouslySetInnerHTML={{ __html: barcodeSvg }} />
+              <span className="mt-0.5 font-mono text-[10px] font-bold tracking-[0.15em] text-neutral-900">{barcodeValue}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
