@@ -95,6 +95,22 @@ export function generateCode128SvgBars(
   };
 }
 
+/** What a Production Sheet barcode encodes: the sheet's unique Production Sheet number (serial number as fallback). */
+export function productionSheetBarcodeValue(program: { programNumber?: string | null; programSerialNo?: string | null } | null | undefined): string {
+  return String(program?.programNumber || program?.programSerialNo || '').trim();
+}
+
+/**
+ * Code-128 bars only (no text, white background), stretched to `width` x `height` (any CSS length) with crisp
+ * edges, for documents that print the readable number themselves. Empty input gives an empty string.
+ */
+export function code128BarsSvg(value: string, width: string, height: string): string {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const { svgBars, totalWidth, totalHeight } = generateCode128SvgBars(text, 1, 40);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${width}" height="${height}" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Barcode ${escapeXml(text)}"><rect width="${totalWidth}" height="${totalHeight}" fill="#ffffff"/>${svgBars}</svg>`;
+}
+
 /**
  * Returns raw standalone SVG string of the barcode only.
  */

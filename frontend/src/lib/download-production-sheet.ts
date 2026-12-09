@@ -9,6 +9,7 @@ import { getCurrentUser, canViewClientCode, isAdminUser, isProgrammingUser } fro
 import { openDocumentWindow, printWhenReady, showDocumentWindowMessage } from '@/lib/print-window';
 import { loadProgramDocument } from '@/lib/program-document';
 import { PRODUCTION_SHEET_STYLE, PRODUCTION_SHEET_FIT_SCRIPT } from '@/lib/production-sheet/print-style';
+import { code128BarsSvg, productionSheetBarcodeValue } from '@/lib/barcode';
 
 import {
   escapeHtmlText,
@@ -78,6 +79,9 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
 
   const serialNo = program.programSerialNo || program.programNumber || '';
   const designNo = program.designNumber || program.designName || '';
+  // Every Production Sheet page carries a scannable Code-128 barcode of the Production Sheet number.
+  const barcodeValue = productionSheetBarcodeValue(program);
+  const barcodeSvg = code128BarsSvg(barcodeValue, '62mm', '7mm');
   const dateVal = program.startDate || program.programDate 
     ? new Date(program.startDate || program.programDate).toLocaleDateString('en-GB') 
     : new Date().toLocaleDateString('en-GB');
@@ -195,6 +199,11 @@ export function generateProductionSheetHtml(program: any, category: GarmentCateg
               <span class="label-bold" style="margin-left: 10px;">PATTERN:</span>
               <div class="box-input box-grow">${pattern || '-'}</div>
             </div>
+            ${barcodeSvg ? `
+            <div class="sheet-barcode" title="Production Sheet ${escapeHtmlText(barcodeValue)}">
+              ${barcodeSvg}
+              <div class="sheet-barcode-text">${escapeHtmlText(barcodeValue)}</div>
+            </div>` : ''}
           </div>
 
           <div class="meta-col-right">

@@ -97,6 +97,25 @@ body {
   justify-content: flex-end;
 }
 
+/* Production Sheet barcode (Code-128 of the Production Sheet number), under the left header column. */
+.sheet-barcode {
+  margin-top: 6px;
+  width: 62mm;
+  line-height: 0;
+}
+.sheet-barcode svg {
+  display: block;
+}
+.sheet-barcode-text {
+  margin-top: 2px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+
 .label-bold {
   font-weight: 900;
   font-size: 13px;
