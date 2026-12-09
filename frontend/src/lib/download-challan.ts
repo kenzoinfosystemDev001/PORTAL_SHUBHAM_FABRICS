@@ -9,7 +9,7 @@
  */
 
 import { generateCode128SvgBars } from '@/lib/barcode';
-import { printWhenReady } from '@/lib/print-window';
+import { openDocumentWindow, printWhenReady, showDocumentWindowMessage } from '@/lib/print-window';
 import { inchargeNameOf, userChallanRemarks } from '@/lib/challan-remarks.mjs';
 import { departmentName } from '@/lib/workflow-views';
 import { getCurrentUser, canViewClientCode } from '@/lib/rbac';
@@ -422,7 +422,7 @@ export async function downloadChallanHtml(challan: any): Promise<void> {
  */
 export function printChallan(challan: any): void {
   if (!challan) return;
-  const printWindow = window.open('', '_blank');
+  const printWindow = openDocumentWindow(`Challan ${challan.challanNumber || ''}`.trim());
   if (printWindow) {
     void (async () => {
       try {
@@ -432,8 +432,8 @@ export function printChallan(challan: any): void {
         printWindow.document.close();
         printWhenReady(printWindow);
       } catch (error) {
-        printWindow.close();
         const message = error instanceof Error ? error.message : 'Failed to print challan.';
+        showDocumentWindowMessage(printWindow, 'Challan', `Could not open the challan. ${message}`);
         window.alert(`Challan print failed: ${message}`);
       }
     })();

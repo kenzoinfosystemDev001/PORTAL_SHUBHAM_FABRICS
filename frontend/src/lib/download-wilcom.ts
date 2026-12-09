@@ -4,7 +4,8 @@
  * Keeps Wilcom logic cleanly separated from Production Sheets and Challans.
  */
 
-import { loadProgramDocument } from '@/lib/program-document';
+import { fetchWithTimeout, loadProgramDocument } from '@/lib/program-document';
+import { openDocumentWindow, showDocumentWindowMessage } from '@/lib/print-window';
 
 export type GarmentCategory = 'TOP' | 'BOTTOM' | 'DUPATTA' | 'OTHER' | string;
 
@@ -175,7 +176,8 @@ async function embedImage(source: string, label: string): Promise<string> {
   // 1. Try standard fetch & blob conversion
   try {
     const imageUrl = new URL(source, typeof window !== 'undefined' ? window.location.href : 'http://localhost:3000');
-    const response = await fetch(imageUrl, { credentials: 'omit' });
+    // Same-origin image routes need the signed-in session cookie, so credentials are sent.
+    const response = await fetchWithTimeout(imageUrl, { credentials: 'same-origin' });
     if (response.ok) {
       const image = await response.blob();
       const res = await new Promise<string>((resolve) => {
@@ -475,7 +477,7 @@ export async function downloadWilcomFormHtml(program: any, filterCategory: Garme
  * Open print window for the Wilcom Form
  */
 export function printWilcomForm(program: any, filterCategory: GarmentCategory | 'ALL' = 'ALL') {
-  const printWindow = window.open('', '_blank');
+  const printWindow = openDocumentWindow('Wilcom Form');
   if (printWindow) {
     void (async () => {
       try {
@@ -524,8 +526,8 @@ export function printWilcomForm(program: any, filterCategory: GarmentCategory | 
           setTimeout(waitForImagesAndPrint, 800);
         }
       } catch (error) {
-        printWindow.close();
         const message = error instanceof Error ? error.message : 'Failed to print Wilcom form.';
+        showDocumentWindowMessage(printWindow, 'Wilcom Form', `Could not open the Wilcom form. ${message}`);
         window.alert(`Wilcom form print failed: ${message}`);
       }
     })();

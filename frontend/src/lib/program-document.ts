@@ -1,3 +1,20 @@
+/**
+ * fetch with a time limit, so a stalled request fails with a message instead of leaving a document
+ * window blank forever. The limit stays under the hosting platform's request timeout.
+ */
+export async function fetchWithTimeout(input: string | URL, init: RequestInit = {}, timeoutMs = 25_000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: init.signal ?? controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('The document took too long to load. Check the connection and try again.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function loadProgramDocument(program: any): Promise<any> {
   if (!program || (program.metadataJson !== undefined && program.metadataJson !== null)) {
     return program;
@@ -8,8 +25,9 @@ export async function loadProgramDocument(program: any): Promise<any> {
     return program;
   }
 
-  const response = await fetch(`/api/programs/${encodeURIComponent(identifier)}`, {
+  const response = await fetchWithTimeout(`/api/programs/${encodeURIComponent(identifier)}`, {
     cache: 'no-store',
+    credentials: 'same-origin',
   });
   if (!response.ok) {
     throw new Error(`Unable to load the complete production sheet (${response.status}).`);

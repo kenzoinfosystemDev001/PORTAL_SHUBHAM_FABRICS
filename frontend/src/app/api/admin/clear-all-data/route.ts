@@ -1,136 +1,73 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@shubham/database';
 import bcrypt from 'bcryptjs';
 import { requireUser } from '@/lib/auth/require-user';
-import { randomBytes } from 'crypto';
+import { WIPE_CONFIRM_PHRASE } from '@/lib/wipe-protection-rules.mjs';
+import { protectionErrorResponse, verifyWithLockout } from '@/lib/wipe-protection-server';
+import { advanceWipeJob, createWipeJob, getActiveWipeJob, getWipeJob } from '@/lib/wipe-job-server';
 
 export const dynamic = 'force-dynamic';
 
-/** The phrase the admin types on the Admin page; without it nothing is deleted. */
-const CONFIRM_PHRASE = 'WIPE ALL DATA';
-
-/** Wipes all factory data. Admin only, and only with the typed confirmation phrase (like the other bulk deletes). */
+/**
+ * Wipe All Data, as a background job.
+ *
+ * POST checks, in order: an administrator session, the typed confirmation phrase, the Wipe Protection Password
+ * (with lockout), and the administrator check again. It then queues a job and returns 202. Nothing is deleted in
+ * the POST itself.
+ *
+ * GET (admin only) returns a job's status and advances it by one time-limited slice. The dialog polls it. Without
+ * `jobId`, it returns the active job, if any, so an admin who reopens the dialog can resume progress.
+ *
+ * Nothing is deleted from S3, and the Wipe Protection configuration and WipeSecurityEvent records are kept.
+ */
 export async function POST(request: Request) {
   const { user: authUser, response: authResponse } = await requireUser(request, { admin: true });
   if (!authUser) return authResponse;
   const body = await request.json().catch(() => null);
-  if (body?.confirm !== CONFIRM_PHRASE) {
-    return NextResponse.json({ error: `Type "${CONFIRM_PHRASE}" to confirm wiping all factory data.` }, { status: 400 });
+  if (body?.confirm !== WIPE_CONFIRM_PHRASE) {
+    return NextResponse.json({ error: `Type "${WIPE_CONFIRM_PHRASE}" to confirm wiping all factory data.` }, { status: 400 });
   }
+  const protectionPassword = typeof body?.protectionPassword === 'string' ? body.protectionPassword : '';
+  if (!protectionPassword) {
+    return NextResponse.json({ error: 'Enter the Wipe Protection Password.' }, { status: 400 });
+  }
+  const actor = { id: authUser.id, username: authUser.username };
+
   try {
-    await prisma.$transaction(
-      async (tx) => {
-        // 1. Release all fabric store rolls & clear inventory dependencies
-        await tx.fabricStockLedger.deleteMany({});
-        await tx.fabricStoreRoll.deleteMany({});
-        await tx.fabricRoll.deleteMany({});
-        await tx.fabricBatch.deleteMany({});
+    await verifyWithLockout(actor, 'WIPE_PASSWORD_CHECK', 'Wipe Protection Password', (hash) => bcrypt.compare(protectionPassword, hash));
+  } catch (error) {
+    return protectionErrorResponse(error, 'Could not check the Wipe Protection Password. Nothing was deleted.');
+  }
 
-        // 2. Clear junction tables and child dependencies
-        await tx.cartonBundle.deleteMany({});
-        await tx.bundle.deleteMany({});
-        await tx.carton.deleteMany({});
+  // Authorization is checked again right before the job is queued.
+  const recheck = await requireUser(request, { admin: true });
+  if (!recheck.user) return recheck.response;
 
-        // 3. Clear Production, Quality, Defects, Ledgers
-        await tx.productionTransaction.deleteMany({});
-        await tx.defectLog.deleteMany({});
-        await tx.qualityInspectionParameter.deleteMany({});
-        await tx.qualityInspection.deleteMany({});
-        await tx.defectRecord.deleteMany({});
-        await tx.reworkTransaction.deleteMany({});
-        await tx.recutRequest.deleteMany({});
-        await tx.stockLedgerEntry.deleteMany({});
+  try {
+    const result = await createWipeJob(actor);
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: 'A wipe is already in progress. Open Wipe All Data to see its progress.', jobId: result.activeJobId },
+        { status: 409 },
+      );
+    }
+    return NextResponse.json({ accepted: true, job: result.job, message: 'Wipe accepted. Progress is shown below.' }, { status: 202 });
+  } catch (error) {
+    return protectionErrorResponse(error, 'Could not start the wipe. Nothing was deleted.');
+  }
+}
 
-        // 4. Clear Dyeing Orders
-        await tx.departmentWorkItem.deleteMany({});
-        await tx.dyeingOrder.deleteMany({});
+export async function GET(request: Request) {
+  const { user, response } = await requireUser(request, { admin: true });
+  if (!user) return response;
 
-        // 5. Clear Challans & Events (break genealogy first)
-        await tx.challan.updateMany({ data: { parentChallanId: null } });
-        await tx.challanItem.deleteMany({});
-        await tx.challanEvent.deleteMany({});
-        await tx.challan.deleteMany({});
-
-        // 6. Clear Programs & Specifications
-        await tx.programRouteStep.deleteMany({});
-        await tx.programRoute.deleteMany({});
-        await tx.programBOM.deleteMany({});
-        await tx.programSpecification.deleteMany({});
-        await tx.programSize.deleteMany({});
-        await tx.programColour.deleteMany({});
-        await tx.programFabric.deleteMany({});
-        await tx.program.deleteMany({});
-
-        // 7. Clear Attachments & Audit Logs
-        await tx.attachment.deleteMany({});
-        await tx.auditLog.deleteMany({});
-
-        // 8. Ensure Core RBAC Users & Departments are intact
-        // Core users that have to be recreated get an unguessable PIN; an administrator must set a real one.
-        const unusablePin = await bcrypt.hash(randomBytes(32).toString('hex'), 10);
-
-        const departments = [
-          { code: 'ADMIN', name: 'Administration', sequenceOrder: 0 },
-          { code: 'PROGRAMMING', name: 'Programming Department', sequenceOrder: 1 },
-          { code: 'STORE', name: 'Fabric Store Department', sequenceOrder: 2 },
-          { code: 'DYEING', name: 'Dyeing Department', sequenceOrder: 3 },
-          { code: 'EMBROIDERY', name: 'Embroidery Department', sequenceOrder: 4 },
-          { code: 'QC1', name: 'Dyeing QC', sequenceOrder: 5 },
-          { code: 'FINISHING', name: 'Finishing & Packing', sequenceOrder: 6 },
-        ];
-
-        for (const d of departments) {
-          await tx.department.upsert({
-            where: { code: d.code },
-            update: { name: d.name, sequenceOrder: d.sequenceOrder },
-            create: d,
-          });
-        }
-
-        // Core station accounts. Access comes from the department; users have no roles.
-        const coreUsers = [
-          { username: 'admin', fullName: 'System Administrator', email: 'admin@subhamfabrics.com', dept: 'ADMIN' },
-          { username: 'program', fullName: 'Programming Incharge', email: 'programming@subhamfabrics.com', dept: 'PROGRAMMING' },
-          { username: 'store', fullName: 'Fabric Store Incharge', email: 'store@subhamfabrics.com', dept: 'STORE' },
-          { username: 'dyeing', fullName: 'Dyeing Incharge', email: 'dyeing@subhamfabrics.com', dept: 'DYEING' },
-        ];
-
-        for (const u of coreUsers) {
-          const existing = await tx.user.findFirst({ where: { username: u.username } });
-          if (!existing) {
-            const created = await tx.user.create({
-              data: {
-                username: u.username,
-                fullName: u.fullName,
-                email: u.email,
-                passwordHash: unusablePin,
-                departmentCode: u.dept,
-                isActive: true,
-              },
-            });
-          } else {
-            await tx.user.update({
-              where: { id: existing.id },
-              data: {
-                departmentCode: u.dept,
-                isActive: true,
-              },
-            });
-          }
-        }
-      },
-      { maxWait: 20000, timeout: 60000 }
-    );
-
-    return NextResponse.json({
-      success: true,
-      message: 'All factory data successfully cleared. Database is now in a pristine initial state ready for production.',
-    });
-  } catch (error: any) {
-    console.error('Error clearing factory data:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to clear factory data' },
-      { status: 500 }
-    );
+  const jobId = new URL(request.url).searchParams.get('jobId');
+  try {
+    const job = jobId ? await getWipeJob(jobId) : await getActiveWipeJob();
+    if (!job) return NextResponse.json({ job: null });
+    const advanced = job.status === 'PENDING' || job.status === 'RUNNING' ? await advanceWipeJob(job.id) : job;
+    return NextResponse.json({ job: advanced ?? job });
+  } catch (error) {
+    console.error('Could not read the wipe job:', error instanceof Error ? error.message : 'unknown error');
+    return NextResponse.json({ error: 'Could not read the wipe progress. Check the server log.' }, { status: 500 });
   }
 }
