@@ -3,6 +3,7 @@ import { prisma } from '@shubham/database';
 import { requireUser } from '@/lib/auth/require-user';
 import { userBelongsToDepartment } from '@/lib/auth/department-access';
 import { programSheetInclude, shapeProgramSheet } from '@/lib/program-sheet';
+import { photoUrlFor, stripInlinePhotos } from '@/lib/program-photo-urls.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,11 +54,23 @@ export async function GET(
     const programRow = challan.programId
       ? await prisma.program.findUnique({ where: { id: challan.programId }, include: sheetInclude })
       : null;
-    // metadataJson is kept non-null so the document modals use this sheet instead of refetching it.
+    // Inline (base64) design photos are sent as photo URLs, not data, so the response stays small. Photos are
+    // loaded by /api/programs/:id/photo. metadataJson is kept non-empty so the document modals use this sheet
+    // instead of refetching it.
     const program = programRow
-      ? { ...shapeProgramSheet(programRow, user), metadataJson: programRow.metadataJson ?? '' }
+      ? (() => {
+          const id = programRow.id as string;
+          const slim = {
+            ...programRow,
+            wilcomDesignPhoto: photoUrlFor(id, 'wilcom', programRow.wilcomDesignPhoto, programRow.updatedAt),
+            baseDesignPhoto: photoUrlFor(id, 'base', programRow.baseDesignPhoto, programRow.updatedAt),
+            metadataJson: stripInlinePhotos(programRow.metadataJson, id, programRow.updatedAt),
+          };
+          return shapeProgramSheet(slim, user);
+        })()
       : null;
 
+    // The sheet is sent once: the challan carries it as its program.
     return NextResponse.json({ challan: { ...challan, program }, program });
   } catch (error: any) {
     console.error('Error fetching challan documents:', error);
