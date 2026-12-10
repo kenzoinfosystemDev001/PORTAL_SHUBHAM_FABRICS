@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Loader2, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Loader2, Printer, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import {
   releaseStaged,
   uploadDocumentImages,
@@ -9,6 +9,7 @@ import {
   type StagedImage,
 } from '@/lib/document-images/client';
 import { DocumentImagePicker } from './DocumentImagePicker';
+import { printImage } from '@/lib/document-images/print';
 
 /**
  * Photos and scans attached to one Production Sheet or Challan, shown on the detail page. The server decides who may
@@ -54,6 +55,7 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
   const [viewing, setViewing] = useState<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [busyDelete, setBusyDelete] = useState<string | null>(null);
+  const [printBlocked, setPrintBlocked] = useState<{ url: string; title: string } | null>(null);
   const uploading = useRef(false);
   const stagedRef = useRef<StagedImage[]>([]);
   stagedRef.current = staged;
@@ -101,6 +103,13 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
       setProgress(null);
       await load();
     }
+  };
+
+  const runPrint = (url: string, title: string) => {
+    setPrintBlocked(null);
+    const result = printImage(url, title);
+    if (result === 'blocked') setPrintBlocked({ url, title });
+    if (result === 'failed') setError(`"${title}" could not be opened for printing. Try the Download action instead.`);
   };
 
   const remove = async (image: ImageItem) => {
@@ -208,6 +217,29 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
         </p>
       )}
       {notice && <p className="mt-2 text-sm text-emerald-700">{notice}</p>}
+      {printBlocked && (
+        <div role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">Your browser blocked the print window.</p>
+          <p className="mt-1">
+            Allow pop-ups for this site and try again, or open the image directly and print it from there.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => runPrint(printBlocked.url, printBlocked.title)}
+              className="rounded bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800"
+            >
+              Try printing again
+            </button>
+            <a href={printBlocked.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand-700 underline">
+              Open image in a new tab
+            </a>
+            <button type="button" onClick={() => setPrintBlocked(null)} className="text-xs text-amber-900 underline">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-4">
         {!listing && !loadError && <p className="text-sm text-slate-500">Loading images…</p>}
@@ -232,6 +264,14 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       Download
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => runPrint(image.viewUrl, image.fileName)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline"
+                    >
+                      <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                      Print
+                    </button>
                     {listing?.canDelete && (
                       <button
                         type="button"
@@ -264,6 +304,9 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
               <a href={current.downloadUrl} className="rounded p-2 hover:bg-white/10" aria-label="Download original">
                 <Download className="h-5 w-5" aria-hidden="true" />
               </a>
+              <button type="button" onClick={() => runPrint(current.viewUrl, current.fileName)} className="rounded p-2 hover:bg-white/10" aria-label="Print image">
+                <Printer className="h-5 w-5" aria-hidden="true" />
+              </button>
               {listing?.canDelete && (
                 <button type="button" onClick={() => void remove(current)} className="rounded p-2 hover:bg-white/10" aria-label="Delete image">
                   <Trash2 className="h-5 w-5" aria-hidden="true" />
