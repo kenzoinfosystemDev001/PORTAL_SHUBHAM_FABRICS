@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth/require-user';
 import { apiErrorResponse } from '@/lib/api-errors';
 import { isS3Configured } from '@/lib/s3';
 import {
+  ImageLimitError,
   canUploadToDocument,
   countImages,
   ensureDocumentImageTable,
@@ -13,8 +14,8 @@ import {
 } from '@/lib/document-images/server';
 import {
   DOCUMENT_KINDS,
-  MAX_IMAGES_PER_DOCUMENT,
   MAX_PROXY_IMAGE_BYTES,
+  remainingImageCapacity,
   sniffImageType,
   validateBatch,
   validateNewFile,
@@ -73,8 +74,9 @@ export async function POST(request: Request, { params }: Ctx) {
     }
 
     const row = await storeImageThroughServer(doc, user, { fileName: entry.name, mimeType: entry.type, bytes });
-    return NextResponse.json({ image: publicImage(row), remaining: Math.max(0, MAX_IMAGES_PER_DOCUMENT - existing - 1) });
+    return NextResponse.json({ image: publicImage(row), remaining: remainingImageCapacity(existing + 1) });
   } catch (error) {
+    if (error instanceof ImageLimitError) return NextResponse.json({ error: error.message }, { status: 400 });
     return apiErrorResponse(error, 'The image could not be saved. Try again.', 'Document image upload failed:');
   }
 }

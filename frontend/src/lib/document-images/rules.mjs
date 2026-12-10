@@ -6,8 +6,16 @@
 export const DOCUMENT_KINDS = ['production-sheet', 'challan'];
 export const DOCUMENT_TYPE = { 'production-sheet': 'PRODUCTION_SHEET', challan: 'CHALLAN' };
 
-export const MAX_IMAGES_PER_DOCUMENT = 10;
+/** Most images one Production Sheet or Challan may hold, in total across all uploads. */
+export const MAX_IMAGES_PER_DOCUMENT = 50;
+/** Most images one upload request (one selection) may carry. Several requests may follow until the total is reached. */
 export const MAX_IMAGES_PER_REQUEST = 10;
+
+/** How many more images a document with `existingCount` images can take. Never negative. */
+export function remainingImageCapacity(existingCount) {
+  const count = Number.isFinite(Number(existingCount)) ? Math.max(0, Math.floor(Number(existingCount))) : 0;
+  return Math.max(0, MAX_IMAGES_PER_DOCUMENT - count);
+}
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /**
  * Largest file the server route accepts. Images travel through the app server (see server.ts), and the hosting

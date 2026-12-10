@@ -60,20 +60,33 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
   const stagedRef = useRef<StagedImage[]>([]);
   stagedRef.current = staged;
 
+  // Each load gets a number; only the newest one may update the panel. Without this, a slow response for the
+  // previous document could arrive last and show its images under the current document.
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     try {
       const res = await fetch(`/api/documents/${kind}/${encodeURIComponent(id)}/images`, { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
+      if (seq !== loadSeq.current) return;
       if (!res.ok) throw new Error(data.error || 'The images could not be loaded.');
       setListing(data as Listing);
       setLoadError(null);
     } catch (err) {
+      if (seq !== loadSeq.current) return;
       setLoadError(err instanceof Error ? err.message : 'The images could not be loaded.');
     }
   }, [kind, id]);
 
   useEffect(() => {
+    // Show nothing from the previous document while this one loads.
+    setListing(null);
+    setLoadError(null);
+    setViewing(null);
     void load();
+    return () => {
+      loadSeq.current++;
+    };
   }, [load]);
 
   // Release preview URLs when the panel is left.
@@ -162,6 +175,10 @@ export function DocumentImagesPanel({ kind, id, title }: Props) {
         {listing && (
           <span className="text-xs font-semibold text-slate-500">
             {images.length} of {listing.maxImages} image{images.length === 1 ? '' : 's'}
+            {' · '}
+            {listing.maxImages - images.length > 0
+              ? `${listing.maxImages - images.length} more can be added`
+              : 'limit reached'}
           </span>
         )}
       </div>

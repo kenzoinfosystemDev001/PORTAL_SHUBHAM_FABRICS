@@ -13,6 +13,7 @@ import {
 } from '@/lib/s3';
 import {
   DOCUMENT_TYPE,
+  MAX_IMAGES_PER_DOCUMENT,
   PENDING_TTL_MS,
   UPLOAD_URL_SECONDS,
   downloadName,
@@ -222,6 +223,9 @@ export async function reservePendingImage(
  * Stores one already-checked file: the object goes to S3 first, then the READY row and its audit entry are written in
  * one transaction. If the database write fails, the S3 object is removed so no unreferenced file is left behind.
  */
+/** Thrown when a document is already full. The upload route turns it into a 400 with this message. */
+export class ImageLimitError extends Error {}
+
 export async function storeImageThroughServer(
   doc: DocumentSummary,
   user: AuthenticatedUser,
@@ -233,6 +237,17 @@ export async function storeImageThroughServer(
   await putImage(key, file.bytes, file.mimeType);
   try {
     await prisma.$transaction(async (tx) => {
+      // Serialise uploads to the same document, then count inside the same transaction, so two uploads at once
+      // cannot both pass a count of 49 and push the document past MAX_IMAGES_PER_DOCUMENT.
+      await tx.$queryRawUnsafe(`SELECT pg_advisory_xact_lock(hashtext($1))::text AS "locked"`, `${doc.documentType}:${doc.documentId}`);
+      const counted = await tx.$queryRawUnsafe<{ count: bigint | number }[]>(
+        `SELECT COUNT(*) AS "count" FROM "DocumentImage" WHERE "documentType" = $1 AND "documentId" = $2`,
+        doc.documentType,
+        doc.documentId,
+      );
+      if (Number(counted[0]?.count ?? 0) >= MAX_IMAGES_PER_DOCUMENT) {
+        throw new ImageLimitError(`This document already has ${MAX_IMAGES_PER_DOCUMENT} images, the limit.`);
+      }
       await tx.$executeRawUnsafe(
         `INSERT INTO "DocumentImage" ("id","documentType","documentId","programId","storageKey","originalFileName","mimeType","fileSize","status","uploadedById","createdAt","updatedAt")
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'READY',$9,NOW(),NOW())`,
