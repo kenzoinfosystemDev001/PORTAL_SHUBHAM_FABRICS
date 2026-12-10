@@ -1451,11 +1451,12 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
       releaseStaged(files.filter((_, i) => !failed.has(i)));
       setSheetImages(files.filter((_, i) => failed.has(i)));
       if (outcome.failures.length > 0) {
-        setSheetImageNotice(
-          `The Production Sheet was saved, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
-            .map((f) => f.fileName)
-            .join(', ')}). Save again to retry them.`,
-        );
+        const message = `The Production Sheet was saved, but ${outcome.failures.length} image${outcome.failures.length === 1 ? '' : 's'} could not be saved (${outcome.failures
+          .map((f) => f.fileName)
+          .join(', ')}). Save again to retry them.`;
+        setSheetImageNotice(message);
+        // Also at the top of the form, where the user is looking after submitting.
+        setError(message);
       }
     } catch (err: any) {
       setSheetImageNotice(`The Production Sheet was saved, but the images could not be uploaded: ${err?.message || 'try again'}. Save again to retry.`);

@@ -44,10 +44,22 @@ function encode(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality));
 }
 
-/** Returns the file unchanged when it is small enough, otherwise a JPEG redrawn to fit the upload limit. */
+/**
+ * Returns the file unchanged when it is small enough, otherwise a JPEG redrawn to fit the upload limit. If the
+ * redraw fails but the original already fits the server limit, the original is sent unchanged, so a photo is never
+ * dropped just because this browser could not redraw it.
+ */
 export async function prepareForUpload(file: File): Promise<File> {
   if (file.size <= TARGET_UPLOAD_BYTES) return file;
+  try {
+    return await redrawForUpload(file);
+  } catch (error) {
+    if (file.size <= MAX_PROXY_IMAGE_BYTES) return file;
+    throw error;
+  }
+}
 
+async function redrawForUpload(file: File): Promise<File> {
   const source = await decode(file);
   try {
     const { width, height } = sizeOf(source);
