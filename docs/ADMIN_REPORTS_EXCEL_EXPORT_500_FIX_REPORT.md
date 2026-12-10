@@ -1,5 +1,10 @@
 # Admin Reports: Excel Export HTTP 500 and Browser Fallback
 
+> **Update (merge with the eight Fabric Store reports):** the Fabric Store fallback described here now covers all nine
+> Fabric Store kinds. `fabric-download.ts` and the `/api/admin/reports/data` Fabric Store branch were widened, the data
+> layout changed to one section per report, and the two test files were updated to match (45 tests pass). See
+> docs/ADMIN_FABRIC_STORE_REPORTS_IMPLEMENTATION.md sections 6 and 8. The rest of this report is unchanged.
+
 Status: implemented and verified locally. **Not committed, not pushed, not deployed.** The hosted AWS Amplify
 failure is not confirmed (see section 2).
 

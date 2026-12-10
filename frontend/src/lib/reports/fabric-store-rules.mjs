@@ -73,6 +73,7 @@ export function stockSummaryRows(buckets, inwardRows, filters) {
       const last = lastInward.get(b.key);
       return {
         sNo: index + 1,
+        key: b.key,
         fabricName: b.itemName,
         fabricType: b.fabricType,
         colour: b.colour,

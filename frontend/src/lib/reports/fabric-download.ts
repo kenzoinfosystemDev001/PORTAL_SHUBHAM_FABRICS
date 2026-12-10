@@ -9,7 +9,60 @@
  */
 import { XLSX_CONTENT_TYPE, isRefusal, isSpreadsheetResponse, readJson } from './browser-download.mjs';
 
-export type FabricReportKind = 'fabric-stock' | 'fabric-inward';
+export type FabricReportKind =
+  | 'fabric-stock'
+  | 'fabric-current'
+  | 'fabric-inward'
+  | 'fabric-issue'
+  | 'fabric-sheet'
+  | 'fabric-challan'
+  | 'fabric-defective'
+  | 'fabric-movement'
+  | 'fabric-all';
+
+/** The sections of the report data each kind must carry, and the list in each section that must be an array. */
+export const FABRIC_STORE_SECTIONS: Record<FabricReportKind, Array<[section: string, list: string]>> = {
+  'fabric-stock': [['stock', 'rows']],
+  'fabric-current': [['current', 'rows']],
+  'fabric-inward': [['inward', 'rows']],
+  'fabric-issue': [['issue', 'rows']],
+  'fabric-sheet': [['sheet', 'rows']],
+  'fabric-challan': [['challan', 'lines'], ['challan', 'totals']],
+  'fabric-defective': [['defective', 'rows']],
+  'fabric-movement': [['movement', 'rows']],
+  'fabric-all': [],
+};
+FABRIC_STORE_SECTIONS['fabric-all'] = (Object.keys(FABRIC_STORE_SECTIONS) as FabricReportKind[])
+  .filter((k) => k !== 'fabric-all')
+  .flatMap((k) => FABRIC_STORE_SECTIONS[k]);
+
+/** True when `data` is complete report data for `kind` (every section present, every list an array). */
+export function isCompleteFabricStoreData(data: any, kind?: string): boolean {
+  if (!data || typeof data !== 'object' || !(data.kind in FABRIC_STORE_SECTIONS)) return false;
+  if (kind && data.kind !== kind) return false;
+  return FABRIC_STORE_SECTIONS[data.kind as FabricReportKind].every(([section, list]) => Array.isArray(data[section]?.[list]));
+}
+
+/** Row counts per report, for the audit record and the on-screen summary. `rows` is the sum of them. */
+export function payloadCounts(payload: Record<string, any>) {
+  const counts: Record<string, number> = {};
+  if (payload.stock) counts.stockRows = payload.stock.rows.length;
+  if (payload.current) counts.currentRows = payload.current.rows.length;
+  if (payload.inward) counts.inwardRows = payload.inward.rows.length;
+  if (payload.issue) {
+    counts.issueLines = payload.issue.rows.length;
+    counts.issueChallans = new Set(payload.issue.rows.map((r: any) => r.challanId).filter(Boolean)).size;
+  }
+  if (payload.sheet) counts.sheetFabricRows = payload.sheet.rows.length;
+  if (payload.challan) {
+    counts.challans = payload.challan.totals.length;
+    counts.challanLines = payload.challan.lines.length;
+  }
+  if (payload.defective) counts.defectEvents = payload.defective.rows.length;
+  if (payload.movement) counts.movements = payload.movement.rows.length;
+  counts.rows = Object.values(counts).reduce((s, n) => s + n, 0);
+  return counts;
+}
 
 export interface FabricDownloadDeps {
   /** Resolves to the response, or null when the request could not be made at all. */
@@ -54,7 +107,7 @@ export async function downloadFabricReport(kind: FabricReportKind, query: string
   }
 
   const data = await readJson(dataRes);
-  if (!data || data.kind !== kind || !Array.isArray(data.rows) || typeof data.fileName !== 'string') {
+  if (!isCompleteFabricStoreData(data, kind) || typeof data?.fileName !== 'string') {
     throw new Error('The report data was incomplete, so no file was created. Try again.');
   }
 

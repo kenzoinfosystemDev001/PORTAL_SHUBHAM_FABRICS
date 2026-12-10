@@ -1,4 +1,4 @@
-// Fabric Store workbooks: built, then read back and checked. Run: node --test src/lib/reports/fabric-store-workbook.test.mjs
+// Fabric Store workbooks: built, then read back and checked. Run (Node 22.18+ or 23.6+, which load .ts): node --test src/lib/reports/fabric-store-workbook.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
@@ -22,12 +22,12 @@ function findRow(ws, labelCol, label) {
 const stockRows = [
   {
     sNo: 1, fabricName: 'CHANDERI', fabricType: 'UNDYED', colour: 'KORA', width: '58', unit: 'MTR',
-    totalInward: 10000, totalIssued: 410, balance: 9590, status: 'IN_STOCK', inwardCount: 1,
+    totalInward: 10000, totalIssued: 410, returned: 0, balance: 9590, status: 'IN_STOCK', inwardCount: 1,
     lastInwardDate: '2026-11-03T00:00:00.000Z', lastInwardRecordedAt: '2026-11-03T06:50:05.460Z', lastTransactionAt: '2026-12-10T12:14:40.570Z',
   },
   {
     sNo: 2, fabricName: 'TOWEL', fabricType: 'DYED', colour: 'WHITE', width: '', unit: 'PCS',
-    totalInward: 50, totalIssued: 20, balance: 30, status: 'IN_STOCK', inwardCount: 2,
+    totalInward: 50, totalIssued: 20, returned: 0, balance: 30, status: 'IN_STOCK', inwardCount: 2,
     lastInwardDate: null, lastInwardRecordedAt: null, lastTransactionAt: null,
   },
 ];
@@ -37,12 +37,12 @@ const stockData = (rows, defectiveStockByUnit = { PCS: 3 }) => ({
   fileName: 'Fabric_Stock_Summary_as_of_2026-12-10.xlsx',
   generatedAt: '2026-12-10T12:18:00.000Z',
   filters: { fabric: null, colour: null },
-  rows,
-  defectiveStockByUnit,
+  stock: { rows, defectiveStockByUnit },
 });
 
 test('stock summary: sheet, headings, row values and MTR/PCS totals', async () => {
   const { bytes, counts } = await buildFabricStoreWorkbook(stockData(stockRows));
+  assert.equal(counts.stockRows, 2);
   assert.equal(counts.rows, 2);
   const wb = await readBack(bytes);
   assert.deepEqual(wb.worksheets.map((s) => s.name), ['Stock Summary']);
@@ -52,7 +52,7 @@ test('stock summary: sheet, headings, row values and MTR/PCS totals', async () =
   assert.match(String(ws.getCell(2, 1).value), /Fabric: All/);
   assert.deepEqual(
     ws.getRow(5).values.slice(1),
-    ['S.No', 'Fabric Name', 'Fabric Type', 'Colour', 'Width', 'Unit', 'Total Inward', 'Total Issued', 'Available Balance', 'Status', 'Inward Entries', 'Last Inward Date', 'Last Inward Recorded', 'Last Transaction Date', 'Last Transaction Time'],
+    ['S.No', 'Fabric Name', 'Fabric Type', 'Colour', 'Width(s) on Inward', 'Unit', 'Total Inward', 'Total Issued (net)', 'Returned to Stock', 'Available Stock', 'Status', 'Inward Entries', 'Last Inward Date', 'Last Inward Recorded', 'Last Transaction Date', 'Last Transaction Time'],
   );
 
   const mtr = ws.getRow(6).values;
@@ -61,39 +61,40 @@ test('stock summary: sheet, headings, row values and MTR/PCS totals', async () =
   assert.equal(mtr[6], 'MTR');
   assert.equal(mtr[7], 10000);
   assert.equal(mtr[8], 410);
-  assert.equal(mtr[9], 9590);
-  assert.equal(mtr[10], 'In stock');
+  assert.equal(mtr[9], 0);
+  assert.equal(mtr[10], 9590);
+  assert.equal(mtr[11], 'In stock');
 
-  const totalMtr = findRow(ws, 2, 'Total MTR');
-  const totalPcs = findRow(ws, 2, 'Total PCS');
+  const totalMtr = findRow(ws, 2, 'Available stock (MTR)');
+  const totalPcs = findRow(ws, 2, 'Available stock (PCS)');
   assert.ok(totalMtr && totalPcs, 'both unit totals are present');
-  assert.equal(totalMtr.row.getCell(9).value, 9590, 'MTR balance total');
-  assert.equal(totalPcs.row.getCell(9).value, 30, 'PCS balance total, never added to MTR');
-  assert.equal(totalMtr.row.getCell(7).value, 10000);
-  assert.equal(totalPcs.row.getCell(7).value, 50);
+  assert.equal(totalMtr.row.getCell(10).value, 9590, 'MTR balance total');
+  assert.equal(totalPcs.row.getCell(10).value, 30, 'PCS balance total, never added to MTR');
+  assert.equal(findRow(ws, 2, 'Total inward (MTR)').row.getCell(7).value, 10000);
+  assert.equal(findRow(ws, 2, 'Total inward (PCS)').row.getCell(7).value, 50);
 
-  const defective = findRow(ws, 2, 'Defective PCS');
+  const defective = findRow(ws, 2, 'Store defective shelf (open records, not split by fabric) (PCS)');
   assert.ok(defective, 'store defective block lists PCS');
-  assert.equal(defective.row.getCell(9).value, 3);
+  assert.equal(defective.row.getCell(10).value, 3);
 });
 
 test('stock summary: a date is shown in factory time (UTC+05:30 wall clock)', async () => {
   const { bytes } = await buildFabricStoreWorkbook(stockData(stockRows));
   const ws = (await readBack(bytes)).getWorksheet('Stock Summary');
-  const received = ws.getRow(6).getCell(12).value;
+  const received = ws.getRow(6).getCell(13).value;
   assert.ok(received instanceof Date);
   // 2026-11-03 00:00 UTC is 05:30 on the same date in factory time.
   assert.equal(received.toISOString().slice(0, 10), '2026-11-03');
   assert.equal(received.toISOString().slice(11, 16), '05:30');
 });
 
-test('stock summary: empty report is still a valid workbook with zero totals', async () => {
+test('stock summary: empty report is still a valid workbook that says there is nothing', async () => {
   const { bytes, counts } = await buildFabricStoreWorkbook(stockData([], {}));
   assert.equal(counts.rows, 0);
   const ws = (await readBack(bytes)).getWorksheet('Stock Summary');
-  assert.equal(findRow(ws, 2, 'Total MTR').row.getCell(9).value, 0);
-  assert.equal(findRow(ws, 2, 'Total PCS').row.getCell(9).value, 0);
-  assert.ok(findRow(ws, 2, 'None recorded'));
+  assert.equal(ws.getCell(6, 1).value, 'No records for these filters.');
+  assert.ok(findRow(ws, 2, 'Available stock: none'));
+  assert.ok(findRow(ws, 2, 'Store defective shelf (open records, not split by fabric): none'));
 });
 
 test('stock summary: generatedAt as a Date or as a string gives the same report time', async () => {
@@ -131,8 +132,7 @@ const inwardData = (rows) => ({
   fileName: 'Fabric_Inward_Register_2026-11-01_to_2026-11-30.xlsx',
   generatedAt: '2026-12-10T12:18:00.000Z',
   filters: { fabric: null, colour: null, range: { from: '2026-11-01', to: '2026-11-30' } },
-  rows,
-  defectiveStockByUnit: {},
+  inward: { rows },
 });
 
 test('inward register: headings, uncounted rows listed, totals for counted rows only', async () => {
@@ -141,33 +141,63 @@ test('inward register: headings, uncounted rows listed, totals for counted rows 
   const wb = await readBack(bytes);
   assert.deepEqual(wb.worksheets.map((s) => s.name), ['Inward Register']);
   const ws = wb.getWorksheet('Inward Register');
-  assert.match(String(ws.getCell(2, 1).value), /Received: 2026-11-01 to 2026-11-30/);
-  assert.equal(ws.getRow(5).getCell(16).value, 'Counted in Stock');
+  assert.match(String(ws.getCell(2, 1).value), /Dates: 2026-11-01 to 2026-11-30/);
+  assert.equal(ws.getRow(5).getCell(20).value, 'Counted in Stock');
 
-  assert.equal(ws.getRow(6).getCell(2).value, 'B-1');
-  assert.equal(ws.getRow(6).getCell(16).value, 'Yes');
-  assert.equal(ws.getRow(7).getCell(16).value, 'No', 'uncounted row is listed and marked');
-  assert.equal(ws.getRow(7).getCell(7).value, 'X', 'supplier kept');
+  assert.equal(ws.getRow(6).getCell(3).value, 'B-1');
+  assert.equal(ws.getRow(6).getCell(20).value, 'Yes');
+  assert.equal(ws.getRow(7).getCell(20).value, 'No', 'uncounted row is listed and marked');
+  assert.equal(ws.getRow(7).getCell(8).value, 'X', 'supplier kept');
+  assert.equal(ws.getRow(7).getCell(11).value, '5 KG', 'a unit other than MTR or PCS gets its own column');
 
-  const mtr = findRow(ws, 4, 'Total inward MTR (counted rows)');
-  const pcs = findRow(ws, 4, 'Total inward PCS (counted rows)');
+  const mtr = findRow(ws, 5, 'Total inward, counted rows (MTR)');
+  const pcs = findRow(ws, 5, 'Total inward, counted rows (PCS)');
   assert.equal(mtr.row.getCell(9).value, 10000);
-  assert.equal(pcs.row.getCell(9).value, 50, 'the KG row is excluded, PCS total is separate');
+  assert.equal(pcs.row.getCell(10).value, 50, 'the KG row is excluded, PCS total is separate');
+  assert.equal(findRow(ws, 5, 'Total inward, counted rows (KG)'), null, 'the uncounted KG row has no total');
 });
 
 test('inward register: received date is a date cell; empty range is a valid workbook', async () => {
   const { bytes } = await buildFabricStoreWorkbook(inwardData(inwardRows));
   const ws = (await readBack(bytes)).getWorksheet('Inward Register');
-  const received = ws.getRow(6).getCell(10).value;
+  const received = ws.getRow(6).getCell(12).value;
   assert.ok(received instanceof Date);
   assert.equal(received.toISOString().slice(0, 10), '2026-11-03');
 
   const empty = await buildFabricStoreWorkbook(inwardData([]));
   const emptyWs = (await readBack(empty.bytes)).getWorksheet('Inward Register');
-  assert.equal(findRow(emptyWs, 4, 'Total inward MTR (counted rows)').row.getCell(9).value, 0);
+  assert.ok(findRow(emptyWs, 5, 'Total inward, counted rows: none'));
 });
 
 test('rejects data that does not have the expected shape', async () => {
-  await assert.rejects(buildFabricStoreWorkbook({ kind: 'fabric-stock', rows: 'nope' }), /incomplete/);
+  await assert.rejects(buildFabricStoreWorkbook({ kind: 'fabric-stock', stock: { rows: 'nope' } }), /incomplete/);
+  await assert.rejects(buildFabricStoreWorkbook({ kind: 'fabric-stock' }), /incomplete/);
+  await assert.rejects(buildFabricStoreWorkbook({ kind: 'fabric-all', stock: { rows: [] } }), /incomplete/, 'Download All needs every report');
   await assert.rejects(buildFabricStoreWorkbook({ kind: 'bogus', rows: [] }), /Unknown Fabric Store report/);
+});
+
+test('Download All: one workbook with every report sheet, in order', async () => {
+  const empty = { rows: [] };
+  const { bytes, counts } = await buildFabricStoreWorkbook({
+    kind: 'fabric-all',
+    fileName: 'All_Fabric_Store_Reports_2026-12-01_to_2026-12-10.xlsx',
+    generatedAt: '2026-12-10T12:18:00.000Z',
+    filters: { range: { from: '2026-12-01', to: '2026-12-10' } },
+    stock: { rows: stockRows, defectiveStockByUnit: {} },
+    current: { rows: [], byType: [], openHolds: [], defectiveStockByUnit: {} },
+    inward: { rows: inwardRows },
+    issue: { rows: [], counts: [], sheets: [] },
+    sheet: { rows: [], components: [], issues: [] },
+    challan: { lines: [], totals: [] },
+    defective: { rows: [], summary: { byDepartment: [], byFabric: [], byColour: [], byDate: [], mostFrequent: [] } },
+    movement: { ...empty, totals: { in: {}, out: {} } },
+  });
+  assert.equal(counts.stockRows, 2);
+  assert.equal(counts.inwardRows, 3);
+  assert.equal(counts.rows, 5);
+  const names = (await readBack(bytes)).worksheets.map((s) => s.name);
+  assert.deepEqual(names.slice(0, 3), ['Stock Summary', 'Current Stock', 'Open Holds']);
+  for (const name of ['Inward Register', 'Issue Register', 'Consumption Register', 'Sheet-wise Fabric', 'Challan-wise Fabric', 'Challan Totals', 'Defective Fabric', 'Defect Summary', 'Movement History']) {
+    assert.ok(names.includes(name), name + ' sheet present');
+  }
 });

@@ -5,14 +5,11 @@ import { reportFileName } from '@/lib/reports/report-dates.mjs';
 import { reportCounts } from '@/lib/reports/report-data';
 import type { ReportKind } from '@/lib/reports/report-scope';
 import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
-import { validateRange } from '@/lib/reports/report-dates.mjs';
 import type { AuthenticatedUser } from '@/lib/auth/require-user';
-import type { FabricStoreFilters, FabricStoreReportKind } from '@/lib/reports/fabric-store-workbook';
+import { fabricStoreAuditDetails, fabricStoreFileName, isFabricStoreKind, parseFabricStoreRequest } from '@/lib/reports/fabric-store-request';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-const FABRIC_STORE_KINDS: string[] = ['fabric-stock', 'fabric-inward'];
 
 /**
  * GET /api/admin/reports/data?kind=production|challans|complete&from=YYYY-MM-DD&to=YYYY-MM-DD
@@ -28,8 +25,8 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const rawKind = url.searchParams.get('kind') || '';
-  if (FABRIC_STORE_KINDS.includes(rawKind)) {
-    return fabricStoreData(user, rawKind as FabricStoreReportKind, url);
+  if (isFabricStoreKind(rawKind)) {
+    return fabricStoreData(user, url);
   }
 
   const parsed = parseReportRequest(url, { kind: true });
@@ -67,42 +64,26 @@ export async function GET(request: Request) {
 }
 
 /**
- * Fabric Store data as JSON, for the browser fallback. The same rows, filters and shared stock calculation as the
- * export route. The workbook is built in the browser from this data, so this route does not load ExcelJS.
+ * Fabric Store report data as JSON, for the browser fallback: the same records, filters and shared stock calculation
+ * as /api/admin/reports/export (kind=fabric-stock ... fabric-all). The workbook is built in the browser from this
+ * data, so this route does not load ExcelJS. Recorded in the audit log like the server export.
  */
-async function fabricStoreData(user: AuthenticatedUser, fabricKind: FabricStoreReportKind, url: URL) {
-  const fabric = url.searchParams.get('fabric') || '';
-  const colour = url.searchParams.get('colour') || '';
-
-  let range: { from: string; to: string } | undefined;
-  if (fabricKind === 'fabric-inward') {
-    const checked = validateRange(url.searchParams.get('from') || '', url.searchParams.get('to') || '') as
-      | { from: string; to: string }
-      | { error: string };
-    if ('error' in checked) return badRequest(checked.error);
-    range = checked;
-  }
-
-  const details = {
-    kind: fabricKind,
-    from: range?.from ?? null,
-    to: range?.to ?? null,
-    fabric: fabric || 'ALL',
-    colour: colour || 'ALL',
-    builtIn: 'browser',
-  };
+async function fabricStoreData(user: AuthenticatedUser, url: URL) {
+  const parsed = parseFabricStoreRequest(url);
+  if ('error' in parsed) return badRequest(parsed.error);
+  const { kind, filters } = parsed;
+  const details = { ...fabricStoreAuditDetails(kind, filters), builtIn: 'browser' };
   try {
-    const { loadFabricStoreData } = await import('@/lib/reports/fabric-store-data');
-    const filters: FabricStoreFilters = { fabric: fabric || null, colour: colour || null, ...(range ? { range } : {}) };
-    const data = await loadFabricStoreData(fabricKind, filters);
-    const counts = { rows: data.rows.length };
-    await auditReport(user, 'REPORT_EXPORTED', fabricKind, { ...details, counts });
+    const { loadFabricStorePayload, payloadCounts } = await import('@/lib/reports/fabric-store-data');
+    const payload = await loadFabricStorePayload(kind, filters);
+    const counts = payloadCounts(payload);
+    await auditReport(user, 'REPORT_EXPORTED', kind, { ...details, counts });
     return NextResponse.json(
-      { ...data, counts },
+      { ...payload, counts, fileName: fabricStoreFileName(kind, filters) },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
-    await auditReport(user, 'REPORT_EXPORT_FAILED', fabricKind, details).catch(() => {});
+    await auditReport(user, 'REPORT_EXPORT_FAILED', kind, details).catch(() => {});
     return apiErrorResponse(error, 'The report data could not be loaded. Try again.', 'Fabric Store data failed:');
   }
 }

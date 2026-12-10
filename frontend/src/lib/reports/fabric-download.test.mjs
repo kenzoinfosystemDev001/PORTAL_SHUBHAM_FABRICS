@@ -1,4 +1,4 @@
-// Fallback behaviour for Fabric Store downloads. Run: node --test src/lib/reports/fabric-download.test.mjs
+// Fallback behaviour for Fabric Store downloads. Run (Node 22.18+ or 23.6+, which load .ts): node --test src/lib/reports/fabric-download.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { downloadFabricReport } from './fabric-download.ts';
@@ -16,9 +16,8 @@ const dataPayload = {
   fileName: FILE,
   generatedAt: '2026-12-10T12:18:00.000Z',
   filters: { fabric: null, colour: null },
-  rows: [{ sNo: 1, fabricName: 'CHANDERI', unit: 'MTR', balance: 9590 }],
-  defectiveStockByUnit: {},
-  counts: { rows: 1 },
+  stock: { rows: [{ sNo: 1, fabricName: 'CHANDERI', unit: 'MTR', balance: 9590 }], defectiveStockByUnit: {} },
+  counts: { stockRows: 1, rows: 1 },
 };
 
 /** Routes each URL to a response: `routes(url)` returns a Response, or null for a network error. */
@@ -121,7 +120,7 @@ test('data route unreachable (network error) shows an error and saves nothing', 
 });
 
 test('incomplete data (no rows) is rejected: no workbook is built and nothing is saved', async () => {
-  const broken = { ...dataPayload, rows: undefined };
+  const broken = { ...dataPayload, stock: { defectiveStockByUnit: {} } };
   const h = harness((url) => (url.includes('/reports/export') ? htmlResponse(500) : jsonResponse(200, broken)));
   await assert.rejects(downloadFabricReport('fabric-stock', QUERY, h.deps), /incomplete/);
   assert.equal(h.built.length, 0);
@@ -138,4 +137,15 @@ test('an unnamed server file gets the kind as its name', async () => {
   const h = harness((url) => (url.includes('/reports/export') ? new Response('x', { status: 200, headers: { 'Content-Type': XLSX } }) : null));
   const result = await downloadFabricReport('fabric-inward', QUERY, h.deps);
   assert.equal(result.fileName, 'fabric-inward.xlsx');
+});
+
+test('every Fabric Store report, and Download All, falls back the same way', async () => {
+  const all = { kind: 'fabric-all', fileName: 'All.xlsx', stock: { rows: [] }, current: { rows: [] }, inward: { rows: [] }, issue: { rows: [] }, sheet: { rows: [] }, challan: { lines: [], totals: [] }, defective: { rows: [] }, movement: { rows: [] } };
+  const h = harness((url) => (url.includes('/reports/export') ? htmlResponse(500) : jsonResponse(200, all)));
+  const result = await downloadFabricReport('fabric-all', QUERY, h.deps);
+  assert.deepEqual(result, { fileName: 'All.xlsx', via: 'browser' });
+  const partial = { ...all, movement: undefined };
+  const h2 = harness((url) => (url.includes('/reports/export') ? htmlResponse(500) : jsonResponse(200, partial)));
+  await assert.rejects(downloadFabricReport('fabric-all', QUERY, h2.deps), /incomplete/);
+  assert.equal(h2.saved.length, 0, 'a workbook missing a report is never saved');
 });
