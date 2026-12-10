@@ -57,7 +57,8 @@ export async function lockFabricStock(tx: Tx): Promise<void> {
   await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(${FABRIC_STOCK_LOCK_ID})`);
 }
 
-const storeOutwardChallanWhere: Prisma.ChallanWhereInput = {
+/** Challans that may be Fabric Store outward documents (refined by isStoreOutwardChallan). Also used by the reports. */
+export const storeOutwardChallanWhere: Prisma.ChallanWhereInput = {
   NOT: { toDepartment: { equals: 'STORE', mode: 'insensitive' } },
   OR: [
     { fromDepartment: { contains: 'STORE', mode: 'insensitive' } },
