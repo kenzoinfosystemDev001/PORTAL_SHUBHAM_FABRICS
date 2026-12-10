@@ -295,7 +295,7 @@ export default function ChallanDetailPage() {
     <div className={`min-h-screen bg-neutral-100 ${paddingClass} pb-20`}>
       {/* TOP BAR: back and actions (never printed) */}
       <header className="bg-white border-b border-neutral-200 sticky top-0 z-30 print:hidden">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-2 min-h-[3.5rem] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <button
             onClick={handleBack}
             className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition cursor-pointer"
