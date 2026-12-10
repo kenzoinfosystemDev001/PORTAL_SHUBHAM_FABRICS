@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarRange, Download, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { MES_DEPARTMENTS } from '@/lib/departments';
 import { PRESETS, presetRange, validateRange } from '@/lib/reports/report-dates.mjs';
+import { readJson, saveFile } from '@/lib/reports/browser-download.mjs';
 import type { ReportKind } from '@/lib/reports/report-scope';
 import { FabricStoreReports } from '@/components/reports/FabricStoreReports';
 
@@ -335,28 +336,6 @@ export function ReportPanel({ departmentCode, allowDepartmentChoice = false }: R
 
 const btn =
   'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold text-white bg-brand-700 hover:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed';
-
-/** The JSON body of a response, or null when the server sent something else (such as an HTML error page). */
-async function readJson(res: Response): Promise<Record<string, any> | null> {
-  try {
-    return JSON.parse(await res.text());
-  } catch {
-    return null;
-  }
-}
-
-/** Starts the browser download of `blob` and returns the file name used. */
-function saveFile(blob: Blob, fileName: string): string {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return fileName;
-}
 
 /** Fetches the report records and builds the same workbook as the server, in the browser. */
 async function buildInBrowser(kind: ReportKind, query: string): Promise<string> {

@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { requireUser, type AuthenticatedUser } from '@/lib/auth/require-user';
 import { apiErrorResponse } from '@/lib/api-errors';
-import { factoryDay, reportFileName, validateRange } from '@/lib/reports/report-dates.mjs';
+import { reportFileName, validateRange } from '@/lib/reports/report-dates.mjs';
 import type { ReportKind } from '@/lib/reports/report-scope';
 import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
 import type { ReportScope } from '@/lib/reports/report-data';
-import type { FabricStoreFilters, FabricStoreReportKind } from '@/lib/reports/fabric-store-report';
+import type { FabricStoreFilters, FabricStoreReportKind } from '@/lib/reports/fabric-store-workbook';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -94,15 +94,16 @@ async function fabricStoreExport(user: AuthenticatedUser, fabricKind: FabricStor
     colour: colour || 'ALL',
   };
   try {
-    // ExcelJS is loaded only for Fabric Store downloads, the same way as the other reports.
-    const { buildFabricStoreReport, FABRIC_STORE_REPORT_NAMES } = await import('@/lib/reports/fabric-store-report');
+    // The data is read first, then the workbook is built. ExcelJS is loaded only for Fabric Store downloads,
+    // the same way as the other reports. The browser fallback (/api/admin/reports/data) builds the same workbook.
+    const { loadFabricStoreData } = await import('@/lib/reports/fabric-store-data');
+    const { buildFabricStoreWorkbook } = await import('@/lib/reports/fabric-store-workbook');
     const filters: FabricStoreFilters = { fabric: fabric || null, colour: colour || null, ...(range ? { range } : {}) };
-    const { buffer, counts } = await buildFabricStoreReport(fabricKind, filters);
+    const data = await loadFabricStoreData(fabricKind, filters);
+    const { bytes, counts } = await buildFabricStoreWorkbook(data);
     await auditReport(user, 'REPORT_EXPORTED', fabricKind, { ...details, counts });
-    const fileName = range
-      ? `${FABRIC_STORE_REPORT_NAMES[fabricKind]}_${range.from}_to_${range.to}.xlsx`
-      : `${FABRIC_STORE_REPORT_NAMES[fabricKind]}_as_of_${factoryDay()}.xlsx`;
-    return new NextResponse(new Uint8Array(buffer), {
+    const fileName = data.fileName;
+    return new NextResponse(new Uint8Array(bytes), {
       headers: {
         'Content-Type': XLSX_TYPE,
         'Content-Disposition': `attachment; filename="${fileName}"`,

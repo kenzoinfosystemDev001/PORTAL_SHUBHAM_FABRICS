@@ -41,6 +41,9 @@ __tests__/
 *.spec.*
 # Exception approved for the Fabric Store report rule tests only (see docs/ADMIN_FABRIC_STORE_REPORTS_IMPLEMENTATION.md)
 !frontend/src/lib/reports/fabric-store-rules.test.mjs
+# Exceptions approved for the Fabric Store export fallback tests (see docs/ADMIN_REPORTS_EXCEL_EXPORT_500_FIX_REPORT.md)
+!frontend/src/lib/reports/fabric-download.test.mjs
+!frontend/src/lib/reports/fabric-store-workbook.test.mjs
 example/
 examples/
 *.example.*

@@ -2,14 +2,15 @@
 
 import React, { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
+import { saveFile } from '@/lib/reports/browser-download.mjs';
+import { downloadFabricReport, type FabricReportKind } from '@/lib/reports/fabric-download';
 
 /**
- * Admin Console → Reports → Fabric Store Reports (Phase 1). Two separate Excel downloads: the Stock Summary (current
+ * Admin Console → Reports → Fabric Store Reports. Two separate Excel downloads: the Stock Summary (current
  * balances, the same calculation as All Stock Balance) and the Inward Register (received dates in the range above).
  * The Stock Summary is always as of the time of download; the date range applies to the inward register only.
+ * If the server cannot build a workbook, the browser builds it from the same authorized data.
  */
-
-type FabricStoreKind = 'fabric-stock' | 'fabric-inward';
 
 interface Props {
   /** The date-range query the Reports panel already builds (from, to and the other common filters). */
@@ -19,35 +20,31 @@ interface Props {
 export function FabricStoreReports({ query }: Props) {
   const [fabric, setFabric] = useState('');
   const [colour, setColour] = useState('');
-  const [busy, setBusy] = useState<FabricStoreKind | null>(null);
+  const [busy, setBusy] = useState<FabricReportKind | null>(null);
   const [message, setMessage] = useState<{ text: string; type: 'info' | 'error' } | null>(null);
 
-  const download = async (kind: FabricStoreKind) => {
+  const download = async (kind: FabricReportKind) => {
     if (!query || busy) return;
     setBusy(kind);
     setMessage(null);
     try {
       const params = new URLSearchParams(query);
-      params.set('kind', kind);
+      params.delete('kind');
       if (fabric.trim()) params.set('fabric', fabric.trim());
       if (colour.trim()) params.set('colour', colour.trim());
-      const res = await fetch(`/api/admin/reports/export?${params.toString()}`, { cache: 'no-store' });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'The Excel report could not be created.');
-      }
-      const disposition = res.headers.get('Content-Disposition') || '';
-      const named = /filename="([^"]+)"/.exec(disposition);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = named?.[1] || `${kind}.xlsx`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage({ text: `Downloaded ${link.download}.`, type: 'info' });
+      const result = await downloadFabricReport(kind, params.toString(), {
+        fetch: (url) => fetch(url, { cache: 'no-store' }).catch(() => null),
+        saveFile,
+        buildWorkbook: async (data) => {
+          const { buildFabricStoreWorkbook } = await import('@/lib/reports/fabric-store-workbook');
+          return buildFabricStoreWorkbook(data as Parameters<typeof buildFabricStoreWorkbook>[0]);
+        },
+        warn: (text) => console.warn(text),
+      });
+      setMessage({
+        text: result.via === 'browser' ? `Downloaded ${result.fileName} (built in the browser; the server could not build it).` : `Downloaded ${result.fileName}.`,
+        type: 'info',
+      });
     } catch (err) {
       setMessage({ text: err instanceof Error ? err.message : 'The Excel report could not be created.', type: 'error' });
     } finally {
