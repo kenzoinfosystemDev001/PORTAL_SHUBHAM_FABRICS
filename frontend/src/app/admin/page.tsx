@@ -45,6 +45,7 @@ import { FinishedGoodsPanel } from '@/components/admin/FinishedGoodsPanel';
 import { departmentName } from '@/lib/workflow-views';
 import { departmentDesignation } from '@/lib/departments';
 import { printProductionSheet } from '@/lib/download-production-sheet';
+import { downloadChallansExcel, downloadProductionSheetsExcel } from '@/lib/reports/list-excel';
 import { PasswordInput } from '@/components/common/PasswordInput';
 
 const QUALITY_TAB_KIND = { rejected: 'REJECT', rework: 'REWORK', hold: 'HOLD' } as const;
@@ -257,6 +258,21 @@ export default function AdminConsolePage() {
   const [deleteTarget, setDeleteTarget] = useState<AdminDeleteTarget | null>(null);
   const handleDeleteProgram = (id: string, progNo: string) => setDeleteTarget({ kind: 'program', id, label: progNo });
   const handleDeleteChallan = (id: string, challanNo: string) => setDeleteTarget({ kind: 'challan', id, label: challanNo });
+
+  // "Download Excel" of the Production Sheets or Challans tab: every listed row, built in the browser.
+  const [listExport, setListExport] = useState<{ busy: 'programs' | 'challans' | null; error: string }>({ busy: null, error: '' });
+  const handleListExcel = async (which: 'programs' | 'challans') => {
+    if (listExport.busy) return;
+    setListExport({ busy: which, error: '' });
+    try {
+      if (which === 'programs') await downloadProductionSheetsExcel(programs);
+      else await downloadChallansExcel(challans);
+      setListExport({ busy: null, error: '' });
+    } catch (err: any) {
+      console.error('Admin list Excel download failed', err);
+      setListExport({ busy: null, error: err?.message || 'Could not create the Excel file.' });
+    }
+  };
 
   // Delete ALL Program Sheets (Admin only)
   const handleDeleteAllPrograms = async () => {
@@ -658,6 +674,15 @@ export default function AdminConsolePage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
+                      onClick={() => handleListExcel('programs')}
+                      disabled={programs.length === 0 || listExport.busy !== null}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 disabled:opacity-40 rounded-lg text-xs font-bold shadow-xs transition"
+                      title="Download every Production Sheet in this list as an Excel file"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5" />
+                      <span>{listExport.busy === 'programs' ? 'Preparing…' : `Download Excel (${programs.length})`}</span>
+                    </button>
+                    <button
                       onClick={handleDeleteAllPrograms}
                       disabled={programs.length === 0}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-danger-600 hover:bg-danger-700 disabled:opacity-40 text-white rounded-lg text-xs font-bold shadow-xs transition"
@@ -676,6 +701,9 @@ export default function AdminConsolePage() {
                   </div>
                 </div>
 
+                {listExport.error && listExport.busy === null && (
+                  <p role="alert" className="text-xs text-danger-700">{listExport.error}</p>
+                )}
                 <div className="bg-white rounded-xl border border-neutral-200 shadow-xs overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[720px]">
                     <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-600 uppercase tracking-wider text-[10px]">
@@ -761,6 +789,15 @@ export default function AdminConsolePage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
+                      onClick={() => handleListExcel('challans')}
+                      disabled={challans.length === 0 || listExport.busy !== null}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 disabled:opacity-40 rounded-lg text-xs font-bold shadow-xs transition"
+                      title="Download every Challan in this list, with its lines, as an Excel file"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5" />
+                      <span>{listExport.busy === 'challans' ? 'Preparing…' : `Download Excel (${challans.length})`}</span>
+                    </button>
+                    <button
                       onClick={handleDeleteAllChallans}
                       disabled={challans.length === 0}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-danger-600 hover:bg-danger-700 disabled:opacity-40 text-white rounded-lg text-xs font-bold shadow-xs transition"
@@ -784,6 +821,9 @@ export default function AdminConsolePage() {
                   </div>
                 </div>
 
+                {listExport.error && listExport.busy === null && (
+                  <p role="alert" className="text-xs text-danger-700">{listExport.error}</p>
+                )}
                 <div className="bg-white rounded-xl border border-neutral-200 shadow-xs overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[720px]">
                     <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-600 uppercase tracking-wider text-[10px]">
