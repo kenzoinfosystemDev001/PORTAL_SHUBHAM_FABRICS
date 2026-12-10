@@ -480,22 +480,4 @@ export async function loadFabricStorePayload(kind: FabricStoreReportKind, filter
   return out;
 }
 
-/** Row counts per report, for the audit record and the on-screen summary. */
-export function payloadCounts(payload: Payload) {
-  const counts: Record<string, number> = {};
-  if (payload.stock) counts.stockRows = payload.stock.rows.length;
-  if (payload.current) counts.currentRows = payload.current.rows.length;
-  if (payload.inward) counts.inwardRows = payload.inward.rows.length;
-  if (payload.issue) {
-    counts.issueLines = payload.issue.rows.length;
-    counts.issueChallans = new Set(payload.issue.rows.map((r: any) => r.challanId).filter(Boolean)).size;
-  }
-  if (payload.sheet) counts.sheetFabricRows = payload.sheet.rows.length;
-  if (payload.challan) {
-    counts.challans = payload.challan.totals.length;
-    counts.challanLines = payload.challan.lines.length;
-  }
-  if (payload.defective) counts.defectEvents = payload.defective.rows.length;
-  if (payload.movement) counts.movements = payload.movement.rows.length;
-  return counts;
-}
+export { payloadCounts } from './fabric-download';

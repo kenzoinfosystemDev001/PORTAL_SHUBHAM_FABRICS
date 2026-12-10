@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Loader2, PackageSearch } from 'lucide-react';
+import { readJson, saveFile } from '@/lib/reports/browser-download.mjs';
+import { downloadFabricReport, type FabricReportKind } from '@/lib/reports/fabric-download';
 
 /**
  * Admin Console → Reports → Fabric Store Reports. Eight Excel reports and one workbook with all of them.
@@ -10,20 +12,11 @@ import { Download, Loader2, PackageSearch } from 'lucide-react';
  * fabric filters. The two balance reports (Stock Summary, Current Stock Position) are always as of the download.
  *
  * Each download is built on the server (/api/admin/reports/export). When the server cannot build the file (the hosted
- * server can fail to load ExcelJS), the browser fetches the same records (/api/admin/reports/fabric-store) and builds
- * the identical workbook itself.
+ * server can fail to load ExcelJS), the browser fetches the same records (/api/admin/reports/data) and builds the
+ * identical workbook itself (downloadFabricReport). The counts come from /api/admin/reports/fabric-store.
  */
 
-type FabricStoreKind =
-  | 'fabric-stock'
-  | 'fabric-current'
-  | 'fabric-inward'
-  | 'fabric-issue'
-  | 'fabric-sheet'
-  | 'fabric-challan'
-  | 'fabric-defective'
-  | 'fabric-movement'
-  | 'fabric-all';
+type FabricStoreKind = FabricReportKind;
 
 const REPORTS: Array<{ kind: FabricStoreKind; label: string; count: (c: Record<string, number>) => string }> = [
   { kind: 'fabric-stock', label: 'Fabric Stock Summary', count: (c) => `${c.stockRows ?? 0} fabric rows` },
@@ -107,21 +100,19 @@ export function FabricStoreReports({ query }: Props) {
     setBusy(kind);
     setMessage(null);
     try {
-      let fileName: string;
-      const res = await fetch(`/api/admin/reports/export?${params}&kind=${kind}`, { cache: 'no-store' }).catch(() => null);
-      const isSheet = !!res?.ok && (res.headers.get('Content-Type') || '').includes('spreadsheetml');
-      if (res && isSheet) {
-        const named = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
-        fileName = saveFile(await res.blob(), named?.[1] || `${kind}.xlsx`);
-      } else if (res && res.status >= 400 && res.status < 500) {
-        // A refusal (bad filter, signed out, not an administrator): say why, do not retry.
-        const data = await readJson(res);
-        throw new Error(data?.error || 'The Excel report could not be created.');
-      } else {
-        console.warn(`Fabric Store export: server answered ${res ? `HTTP ${res.status}` : 'with a network error'}; building the file in the browser.`);
-        fileName = await buildInBrowser(kind, params);
-      }
-      setMessage({ text: `Downloaded ${fileName}.`, type: 'info' });
+      const result = await downloadFabricReport(kind, params, {
+        fetch: (url) => fetch(url, { cache: 'no-store' }).catch(() => null),
+        saveFile,
+        buildWorkbook: async (data) => {
+          const { buildFabricStoreWorkbook } = await import('@/lib/reports/fabric-store-workbook');
+          return buildFabricStoreWorkbook(data);
+        },
+        warn: (line) => console.warn(line),
+      });
+      setMessage({
+        text: result.via === 'browser' ? `Downloaded ${result.fileName} (built in the browser; the server could not build it).` : `Downloaded ${result.fileName}.`,
+        type: 'info',
+      });
     } catch (err) {
       setMessage({ text: err instanceof Error ? err.message : 'The Excel report could not be created.', type: 'error' });
     } finally {
@@ -226,38 +217,4 @@ export function FabricStoreReports({ query }: Props) {
       )}
     </section>
   );
-}
-
-/** The JSON body of a response, or null when the server sent something else (such as an HTML error page). */
-async function readJson(res: Response): Promise<Record<string, any> | null> {
-  try {
-    return JSON.parse(await res.text());
-  } catch {
-    return null;
-  }
-}
-
-/** Starts the browser download of `blob` and returns the file name used. */
-function saveFile(blob: Blob, fileName: string): string {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return fileName;
-}
-
-/** Fetches the report records and builds the same workbook as the server, in the browser. */
-async function buildInBrowser(kind: FabricStoreKind, params: string): Promise<string> {
-  const res = await fetch(`/api/admin/reports/fabric-store?${params}&kind=${kind}&purpose=download`, { cache: 'no-store' });
-  const data = await readJson(res);
-  if (!res.ok || !data) {
-    throw new Error(data?.error || `The report data could not be loaded (server answered HTTP ${res.status}). Try again in a minute.`);
-  }
-  const { fabricStoreWorkbookBytes } = await import('@/lib/reports/fabric-store-workbook');
-  const bytes = await fabricStoreWorkbookBytes(data);
-  return saveFile(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), data.fileName || `${kind}.xlsx`);
 }

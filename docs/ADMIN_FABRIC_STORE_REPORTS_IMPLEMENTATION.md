@@ -107,10 +107,11 @@ stock status (in / out). Text filters are case-insensitive partial matches. Each
 
 - `GET /api/admin/reports/export?kind=fabric-…&from&to[&filters]` builds the .xlsx on the server (ExcelJS loaded
   lazily inside the request).
-- `GET /api/admin/reports/fabric-store?kind=…&purpose=summary` returns record counts for the screen (no audit).
-- `GET /api/admin/reports/fabric-store?kind=…&purpose=download` returns the records for the browser to build the file.
+- `GET /api/admin/reports/data?kind=fabric-…&from&to[&filters]` returns the records as JSON for the browser to build
+  the file (the same route the Production and Challan reports use for their fallback). Audited like an export.
+- `GET /api/admin/reports/fabric-store?kind=…` returns record counts for the screen (not an export, no audit).
 
-Both require an Administrator (`requireUser(request, { admin: true })`): 401 without a session, 403 for a
+All three require an Administrator (`requireUser(request, { admin: true })`): 401 without a session, 403 for a
 non-administrator. Requests are validated by `parseFabricStoreRequest` (unknown kind, missing or reversed dates, range
 over 366 days, bad challan number or filter value → 400). Every download (server or browser) is written to the audit
 log as `REPORT_EXPORTED` with the filters and counts, or `REPORT_EXPORT_FAILED`. Responses are `no-store`. No
@@ -119,7 +120,9 @@ credentials or storage URLs are returned.
 **Browser fallback.** The hosted (Amplify) server fails to load ExcelJS and answered with an HTML 500
 ("The Excel report could not be created"). The section now tries the server first; on a 5xx, a network error or a
 non-spreadsheet answer it fetches the JSON records and builds the identical workbook in the browser
-(`fabric-store-workbook.ts`). A 4xx (bad filter, signed out) shows the server's message instead.
+(`fabric-store-workbook.ts`). A 4xx (bad filter, signed out) shows the server's message instead. The logic is the
+shared `downloadFabricReport` (`lib/reports/fabric-download.ts`, from main commit c702edb), widened to all nine kinds.
+It refuses data that is missing any report section (`isCompleteFabricStoreData`), so a partial file is never saved.
 
 ## 7. Files
 
@@ -128,10 +131,14 @@ New:
 - `frontend/src/lib/reports/fabric-store-data.ts`: database loaders and the report payloads (no ExcelJS).
 - `frontend/src/lib/reports/fabric-store-workbook.ts`: the workbook builder, shared by server and browser.
 - `frontend/src/lib/reports/fabric-store-request.ts`: request parsing, file names, audit details.
-- `frontend/src/app/api/admin/reports/fabric-store/route.ts`: JSON counts and records.
+- `frontend/src/app/api/admin/reports/fabric-store/route.ts`: record counts for the screen.
 - `frontend/src/lib/reports/fabric-store-movements.test.mjs`: rule tests.
 
 Changed:
+- `frontend/src/lib/reports/fabric-download.ts` (from c702edb): all nine kinds; completeness check; `payloadCounts`.
+- `frontend/src/app/api/admin/reports/data/route.ts` (Fabric Store branch from c702edb): all nine kinds, shared parser.
+- `frontend/src/lib/reports/fabric-download.test.mjs`, `fabric-store-workbook.test.mjs` (from c702edb): updated to the
+  eight-report data and column layout; each original check kept; Download All checks added.
 - `frontend/src/lib/reports/fabric-store-report.ts`: now a thin server wrapper over data + workbook.
 - `frontend/src/app/api/admin/reports/export/route.ts`: all nine Fabric Store kinds through the shared parser.
 - `frontend/src/components/reports/FabricStoreReports.tsx`: eight reports, Download All, filters, counts, fallback.
@@ -146,7 +153,7 @@ calculation rules, the All Stock Balance route.
 
 | Check | Result |
 | --- | --- |
-| Rule tests (`node --test` both test files) | PASS: 23 of 23 (15 new, 8 Phase 1) |
+| Automated tests (four files, see below) | PASS: 45 of 45 |
 | TypeScript (`tsc --noEmit`) | PASS |
 | Production build (`next build`) | PASS: exit 0 |
 | Server export, all nine kinds | PASS: HTTP 200, valid .xlsx, correct file names |
@@ -159,6 +166,15 @@ Live reconciliation: one bucket (CHANDERI, UNDYED, KORA, MTR). Inward 10,000, is
 Stock Summary, Current Stock and the shared view. The Issue Register totals 410 MTR (challans 13: 320, 456: 60,
 679: 30), equal to the three STORE ledger ISSUE postings, whose balance-after runs 9,680 → 9,620 → 9,590 in the
 Movement History. Challan 13 has eight lines and is counted as one challan.
+
+Tests: `fabric-download.test.mjs` (14), `fabric-store-workbook.test.mjs` (8), `fabric-store-rules.test.mjs` (8),
+`fabric-store-movements.test.mjs` (15). The first two import `.ts` files, so `node --test` needs Node 22.18+ or
+23.6+; on Node 20 they were run after transpiling with the project's TypeScript.
+
+After merging main (c702edb) the checks above were repeated: every kind through `/export` and `/data` (200, same
+counts), 401 for all three routes without a session, Production / Challans / Complete exports and data still 200,
+and in the browser, with `/export` forced to answer an HTML 500, all eight reports, Download All and the existing
+Production Sheets download were built in the browser and saved.
 
 ## 9. Limitations (need a decision or a schema change)
 

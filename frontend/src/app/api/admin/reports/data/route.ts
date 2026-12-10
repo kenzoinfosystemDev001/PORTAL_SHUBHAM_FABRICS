@@ -5,6 +5,8 @@ import { reportFileName } from '@/lib/reports/report-dates.mjs';
 import { reportCounts } from '@/lib/reports/report-data';
 import type { ReportKind } from '@/lib/reports/report-scope';
 import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
+import type { AuthenticatedUser } from '@/lib/auth/require-user';
+import { fabricStoreAuditDetails, fabricStoreFileName, isFabricStoreKind, parseFabricStoreRequest } from '@/lib/reports/fabric-store-request';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -21,7 +23,13 @@ export async function GET(request: Request) {
   const { user, response } = await requireUser(request, { admin: true });
   if (!user) return response;
 
-  const parsed = parseReportRequest(new URL(request.url), { kind: true });
+  const url = new URL(request.url);
+  const rawKind = url.searchParams.get('kind') || '';
+  if (isFabricStoreKind(rawKind)) {
+    return fabricStoreData(user, url);
+  }
+
+  const parsed = parseReportRequest(url, { kind: true });
   if ('error' in parsed) return badRequest(parsed.error);
   const scope = parsed.scope;
   const kind = parsed.kind as ReportKind;
@@ -52,5 +60,30 @@ export async function GET(request: Request) {
   } catch (error) {
     await auditReport(user, 'REPORT_EXPORT_FAILED', kind, details).catch(() => {});
     return apiErrorResponse(error, 'The report data could not be loaded. Try again.', 'Report data failed:');
+  }
+}
+
+/**
+ * Fabric Store report data as JSON, for the browser fallback: the same records, filters and shared stock calculation
+ * as /api/admin/reports/export (kind=fabric-stock ... fabric-all). The workbook is built in the browser from this
+ * data, so this route does not load ExcelJS. Recorded in the audit log like the server export.
+ */
+async function fabricStoreData(user: AuthenticatedUser, url: URL) {
+  const parsed = parseFabricStoreRequest(url);
+  if ('error' in parsed) return badRequest(parsed.error);
+  const { kind, filters } = parsed;
+  const details = { ...fabricStoreAuditDetails(kind, filters), builtIn: 'browser' };
+  try {
+    const { loadFabricStorePayload, payloadCounts } = await import('@/lib/reports/fabric-store-data');
+    const payload = await loadFabricStorePayload(kind, filters);
+    const counts = payloadCounts(payload);
+    await auditReport(user, 'REPORT_EXPORTED', kind, { ...details, counts });
+    return NextResponse.json(
+      { ...payload, counts, fileName: fabricStoreFileName(kind, filters) },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    await auditReport(user, 'REPORT_EXPORT_FAILED', kind, details).catch(() => {});
+    return apiErrorResponse(error, 'The report data could not be loaded. Try again.', 'Fabric Store data failed:');
   }
 }

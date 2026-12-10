@@ -1,5 +1,6 @@
-import * as ExcelJS from 'exceljs';
+import ExcelJS from 'exceljs';
 import { FACTORY_OFFSET_MINUTES } from '@/lib/reports/report-dates.mjs';
+import { FABRIC_STORE_SECTIONS, isCompleteFabricStoreData, payloadCounts } from '@/lib/reports/fabric-download';
 
 /**
  * Excel workbooks of the Admin Fabric Store reports, built from the records loaded by fabric-store-data.ts.
@@ -669,4 +670,16 @@ export function fillFabricStoreWorkbook(wb: ExcelJS.Workbook, payload: any) {
 export async function fabricStoreWorkbookBytes(payload: any): Promise<ArrayBuffer> {
   const wb = fillFabricStoreWorkbook(new ExcelJS.Workbook(), payload);
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
+}
+
+
+/**
+ * Builds the workbook for report data from /api/admin/reports/data or the server loader, after checking that the
+ * data is complete. Returns the bytes and the row counts. Incomplete data is refused, so no partial file is saved.
+ */
+export async function buildFabricStoreWorkbook(data: any): Promise<{ bytes: Uint8Array; counts: Record<string, number> }> {
+  if (!data || !(data.kind in FABRIC_STORE_SECTIONS)) throw new Error(`Unknown Fabric Store report: ${String(data?.kind)}`);
+  if (!isCompleteFabricStoreData(data)) throw new Error('The report data was incomplete, so no file was created.');
+  const bytes = new Uint8Array(await fabricStoreWorkbookBytes(data));
+  return { bytes, counts: payloadCounts(data) };
 }
