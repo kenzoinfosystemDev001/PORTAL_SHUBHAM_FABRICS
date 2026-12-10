@@ -1738,15 +1738,6 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
           </div>
         )}
 
-        {/* Images: saved with the Production Sheet on save */}
-        <section className="bg-white border border-neutral-200 rounded-xl p-4 shadow-xs space-y-3">
-          <div>
-            <h2 className="text-sm font-bold text-neutral-900">Production Sheet Images (optional)</h2>
-          </div>
-          <DocumentImagePicker staged={sheetImages} onChange={setSheetImages} existingCount={0} disabled={loading} />
-          {sheetImageNotice && <p className="text-xs text-amber-700">{sheetImageNotice}</p>}
-        </section>
-
         {/* Error Banner */}
         {error && (
           <div className="p-3.5 bg-danger-50 border border-danger-200 rounded-lg text-danger-800 text-xs flex items-center gap-2">
@@ -2861,6 +2852,15 @@ function CreateProductionSheetForm({ onCreated }: { onCreated: (id: string) => v
                 </div>
               );
             })()}
+        </section>
+
+        {/* Images: saved with the Production Sheet on save. Placed after the notes, remarks and swatches. */}
+        <section className="bg-white border border-neutral-200 rounded-xl p-4 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-neutral-900">Production Sheet Images (optional)</h2>
+          </div>
+          <DocumentImagePicker staged={sheetImages} onChange={setSheetImages} existingCount={0} disabled={loading} mode="camera" />
+          {sheetImageNotice && <p className="text-xs text-amber-700">{sheetImageNotice}</p>}
         </section>
 
 
