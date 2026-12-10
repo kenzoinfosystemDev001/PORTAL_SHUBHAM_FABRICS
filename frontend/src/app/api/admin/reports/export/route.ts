@@ -1,19 +1,24 @@
 import { NextResponse } from 'next/server';
-import { requireUser } from '@/lib/auth/require-user';
+import { requireUser, type AuthenticatedUser } from '@/lib/auth/require-user';
 import { apiErrorResponse } from '@/lib/api-errors';
-import { reportFileName } from '@/lib/reports/report-dates.mjs';
+import { factoryDay, reportFileName, validateRange } from '@/lib/reports/report-dates.mjs';
 import type { ReportKind } from '@/lib/reports/report-scope';
 import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
 import type { ReportScope } from '@/lib/reports/report-data';
+import type { FabricStoreFilters, FabricStoreReportKind } from '@/lib/reports/fabric-store-report';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+const FABRIC_STORE_KINDS: string[] = ['fabric-stock', 'fabric-inward'];
+
 /**
  * GET /api/admin/reports/export?kind=production|challans|complete&from=YYYY-MM-DD&to=YYYY-MM-DD
  *     [&departments=ALL|STORE,QC1][&direction=all|incoming|outgoing]
+ * GET /api/admin/reports/export?kind=fabric-stock[&fabric=][&colour=]
+ * GET /api/admin/reports/export?kind=fabric-inward&from=YYYY-MM-DD&to=YYYY-MM-DD[&fabric=][&colour=]
  *
  * Builds the .xlsx on the server. Administrators only. Every download is written to the audit log with the
  * filters and counts. The export reads the database; it changes nothing.
@@ -22,7 +27,14 @@ export async function GET(request: Request) {
   const { user, response } = await requireUser(request, { admin: true });
   if (!user) return response;
 
-  const parsed = parseReportRequest(new URL(request.url), { kind: true });
+  const url = new URL(request.url);
+  const rawKind = url.searchParams.get('kind') || '';
+  // Fabric Store reports come first: they have their own parameters (the stock summary needs no date range).
+  if (FABRIC_STORE_KINDS.includes(rawKind)) {
+    return fabricStoreExport(user, rawKind as FabricStoreReportKind, url);
+  }
+
+  const parsed = parseReportRequest(url, { kind: true });
   if ('error' in parsed) return badRequest(parsed.error);
   const scope: ReportScope = parsed.scope;
   const kind = parsed.kind as ReportKind;
@@ -56,5 +68,50 @@ export async function GET(request: Request) {
   } catch (error) {
     await auditReport(user, 'REPORT_EXPORT_FAILED', kind, details).catch(() => {});
     return apiErrorResponse(error, 'The Excel report could not be created. Try again.', 'Report export failed:');
+  }
+}
+
+/** Fabric Store workbooks (Phase 1): one workbook per request, each with its own filters. */
+async function fabricStoreExport(user: AuthenticatedUser, fabricKind: FabricStoreReportKind, url: URL) {
+  const fabric = url.searchParams.get('fabric') || '';
+  const colour = url.searchParams.get('colour') || '';
+
+  // The inward register is limited to a received-date range. The stock summary is a current balance, so no range.
+  let range: { from: string; to: string } | undefined;
+  if (fabricKind === 'fabric-inward') {
+    const checked = validateRange(url.searchParams.get('from') || '', url.searchParams.get('to') || '') as
+      | { from: string; to: string }
+      | { error: string };
+    if ('error' in checked) return badRequest(checked.error);
+    range = checked;
+  }
+
+  const details = {
+    kind: fabricKind,
+    from: range?.from ?? null,
+    to: range?.to ?? null,
+    fabric: fabric || 'ALL',
+    colour: colour || 'ALL',
+  };
+  try {
+    // ExcelJS is loaded only for Fabric Store downloads, the same way as the other reports.
+    const { buildFabricStoreReport, FABRIC_STORE_REPORT_NAMES } = await import('@/lib/reports/fabric-store-report');
+    const filters: FabricStoreFilters = { fabric: fabric || null, colour: colour || null, ...(range ? { range } : {}) };
+    const { buffer, counts } = await buildFabricStoreReport(fabricKind, filters);
+    await auditReport(user, 'REPORT_EXPORTED', fabricKind, { ...details, counts });
+    const fileName = range
+      ? `${FABRIC_STORE_REPORT_NAMES[fabricKind]}_${range.from}_to_${range.to}.xlsx`
+      : `${FABRIC_STORE_REPORT_NAMES[fabricKind]}_as_of_${factoryDay()}.xlsx`;
+    return new NextResponse(new Uint8Array(buffer), {
+      headers: {
+        'Content-Type': XLSX_TYPE,
+        'Content-Disposition': `attachment; filename="${fileName}"`,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  } catch (error) {
+    await auditReport(user, 'REPORT_EXPORT_FAILED', fabricKind, details).catch(() => {});
+    return apiErrorResponse(error, 'The Excel report could not be created. Try again.', 'Fabric Store report export failed:');
   }
 }

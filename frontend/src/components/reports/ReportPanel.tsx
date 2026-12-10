@@ -5,6 +5,7 @@ import { CalendarRange, Download, FileSpreadsheet, Loader2 } from 'lucide-react'
 import { MES_DEPARTMENTS } from '@/lib/departments';
 import { PRESETS, presetRange, validateRange } from '@/lib/reports/report-dates.mjs';
 import type { ReportKind } from '@/lib/reports/report-scope';
+import { FabricStoreReports } from '@/components/reports/FabricStoreReports';
 
 type Preset = (typeof PRESETS)[number];
 type Direction = 'all' | 'incoming' | 'outgoing';
@@ -320,6 +321,8 @@ export function ReportPanel({ departmentCode, allowDepartmentChoice = false }: R
           {departmentCode ? 'Complete Department Report (Excel)' : 'Download All Reports (Excel)'}
         </button>
       </div>
+
+      {allowDepartmentChoice && <FabricStoreReports query={query} />}
 
       {message && (
         <p role={message.type === 'error' ? 'alert' : 'status'} className={`text-xs font-medium ${message.type === 'error' ? 'text-danger-700' : 'text-brand-800'}`}>
