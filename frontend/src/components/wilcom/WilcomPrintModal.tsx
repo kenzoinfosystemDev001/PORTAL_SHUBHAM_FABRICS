@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { ModalPortal } from '@/components/common/ModalPortal';
 import { 
   Printer, 
   Download, 
@@ -130,7 +131,8 @@ export function WilcomPrintModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto">
+    <ModalPortal>
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-900/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto">
       <div className="bg-white rounded-2xl shadow-2xl border border-neutral-200 w-full max-w-4xl max-h-[96vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* MODAL HEADER */}
@@ -405,5 +407,6 @@ export function WilcomPrintModal({
         </div>
       )}
     </div>
+    </ModalPortal>
   );
 }
