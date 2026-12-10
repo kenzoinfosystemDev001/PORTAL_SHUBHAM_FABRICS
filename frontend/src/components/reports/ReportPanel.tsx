@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarRange, Download, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { MES_DEPARTMENTS } from '@/lib/departments';
 import { PRESETS, presetRange, validateRange } from '@/lib/reports/report-dates.mjs';
+import type { ReportKind } from '@/lib/reports/report-scope';
 
 type Preset = (typeof PRESETS)[number];
 type Direction = 'all' | 'incoming' | 'outgoing';
@@ -89,9 +90,9 @@ export function ReportPanel({ departmentCode, allowDepartmentChoice = false }: R
     setSummaryError(null);
     fetch(`/api/admin/reports/summary?${query}`, { cache: 'no-store' })
       .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'The summary could not be loaded.');
-        if (active) setSummary(data);
+        const data = await readJson(res);
+        if (!res.ok || !data) throw new Error(data?.error || `The summary could not be loaded (server answered HTTP ${res.status}). Try again in a minute.`);
+        if (active) setSummary(data as unknown as SummaryResponse);
       })
       .catch((err) => {
         if (active) {
@@ -112,23 +113,23 @@ export function ReportPanel({ departmentCode, allowDepartmentChoice = false }: R
     setDownloading(kind);
     setMessage(null);
     try {
-      const res = await fetch(`/api/admin/reports/export?${query}&kind=${kind}`, { cache: 'no-store' });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'The Excel report could not be created.');
+      let fileName: string;
+      const res = await fetch(`/api/admin/reports/export?${query}&kind=${kind}`, { cache: 'no-store' }).catch(() => null);
+      const isSheet = !!res?.ok && (res.headers.get('Content-Type') || '').includes('spreadsheetml');
+      if (res && isSheet) {
+        const named = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+        fileName = saveFile(await res.blob(), named?.[1] || `${kind}_report.xlsx`);
+      } else if (res && res.status >= 400 && res.status < 500) {
+        // A refusal (bad filter, signed out, not an administrator): say why, do not retry.
+        const data = await readJson(res);
+        throw new Error(data?.error || 'The Excel report could not be created.');
+      } else {
+        // The server could not build the file (on the hosted server ExcelJS can fail to load). Fetch the same
+        // records as JSON and build the identical workbook here in the browser.
+        console.warn(`Report export: server answered ${res ? `HTTP ${res.status}` : 'with a network error'}; building the file in the browser.`);
+        fileName = await buildInBrowser(kind, query);
       }
-      const disposition = res.headers.get('Content-Disposition') || '';
-      const named = /filename="([^"]+)"/.exec(disposition);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = named?.[1] || `${kind}_report.xlsx`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage({ text: `Downloaded ${link.download}.`, type: 'info' });
+      setMessage({ text: `Downloaded ${fileName}.`, type: 'info' });
     } catch (err) {
       setMessage({ text: err instanceof Error ? err.message : 'The Excel report could not be created.', type: 'error' });
     } finally {
@@ -331,3 +332,37 @@ export function ReportPanel({ departmentCode, allowDepartmentChoice = false }: R
 
 const btn =
   'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold text-white bg-brand-700 hover:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed';
+
+/** The JSON body of a response, or null when the server sent something else (such as an HTML error page). */
+async function readJson(res: Response): Promise<Record<string, any> | null> {
+  try {
+    return JSON.parse(await res.text());
+  } catch {
+    return null;
+  }
+}
+
+/** Starts the browser download of `blob` and returns the file name used. */
+function saveFile(blob: Blob, fileName: string): string {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return fileName;
+}
+
+/** Fetches the report records and builds the same workbook as the server, in the browser. */
+async function buildInBrowser(kind: ReportKind, query: string): Promise<string> {
+  const res = await fetch(`/api/admin/reports/data?${query}&kind=${kind}`, { cache: 'no-store' });
+  const data = await readJson(res);
+  if (!res.ok || !data) {
+    throw new Error(data?.error || `The report data could not be loaded (server answered HTTP ${res.status}). Try again in a minute.`);
+  }
+  const { buildReportInBrowser } = await import('@/lib/reports/assemble-report');
+  const bytes = await buildReportInBrowser(kind, data.scope, data.sheets, data.challans);
+  return saveFile(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), data.fileName || `${kind}_report.xlsx`);
+}

@@ -1,0 +1,56 @@
+import { NextResponse } from 'next/server';
+import { requireUser } from '@/lib/auth/require-user';
+import { apiErrorResponse } from '@/lib/api-errors';
+import { reportFileName } from '@/lib/reports/report-dates.mjs';
+import { reportCounts } from '@/lib/reports/report-data';
+import type { ReportKind } from '@/lib/reports/report-scope';
+import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+/**
+ * GET /api/admin/reports/data?kind=production|challans|complete&from=YYYY-MM-DD&to=YYYY-MM-DD
+ *     [&departments=ALL|STORE,QC1][&direction=all|incoming|outgoing][&challanNumber=...]
+ *
+ * The records of one report as JSON, for the browser to build the .xlsx itself when /api/admin/reports/export
+ * cannot (the hosted server failed to load ExcelJS). Same filters, same queries, same audit record as the export.
+ * Administrators only. Reads the database; changes nothing. This route does not load ExcelJS.
+ */
+export async function GET(request: Request) {
+  const { user, response } = await requireUser(request, { admin: true });
+  if (!user) return response;
+
+  const parsed = parseReportRequest(new URL(request.url), { kind: true });
+  if ('error' in parsed) return badRequest(parsed.error);
+  const scope = parsed.scope;
+  const kind = parsed.kind as ReportKind;
+  const details = {
+    kind,
+    from: scope.range.from,
+    to: scope.range.to,
+    departments: scope.departments ?? 'ALL',
+    direction: scope.direction,
+    builtIn: 'browser',
+  };
+
+  try {
+    const { counts, sheets, challans } = await reportCounts(scope);
+    await auditReport(user, 'REPORT_EXPORTED', kind, { ...details, counts });
+
+    // The workbook only says whether a design photo is attached, so the image data is not sent.
+    const lightSheets = sheets.map((sheet) => ({
+      ...sheet,
+      baseDesignPhoto: sheet.baseDesignPhoto ? 'attached' : null,
+      wilcomDesignPhoto: sheet.wilcomDesignPhoto ? 'attached' : null,
+    }));
+    const single = scope.departments && scope.departments.length === 1 ? `${scope.departments[0]}_` : '';
+    return NextResponse.json(
+      { kind, scope, counts, fileName: `${single}${reportFileName(kind, scope.range)}`, sheets: lightSheets, challans },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    await auditReport(user, 'REPORT_EXPORT_FAILED', kind, details).catch(() => {});
+    return apiErrorResponse(error, 'The report data could not be loaded. Try again.', 'Report data failed:');
+  }
+}

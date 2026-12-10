@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiErrorResponse } from '@/lib/api-errors';
 import { reportFileName } from '@/lib/reports/report-dates.mjs';
-import { buildReport, type ReportKind } from '@/lib/reports/build-report';
+import type { ReportKind } from '@/lib/reports/report-scope';
 import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
 import type { ReportScope } from '@/lib/reports/report-data';
 
@@ -36,6 +36,9 @@ export async function GET(request: Request) {
   };
 
   try {
+    // ExcelJS is loaded here, not at the top of the file, so a server that cannot load it answers with a JSON
+    // error (and the browser then builds the file from /api/admin/reports/data) instead of a bare HTTP 500.
+    const { buildReport } = await import('@/lib/reports/build-report');
     const { buffer, counts } = await buildReport(kind, scope);
     // The download is recorded before it is sent. If the record cannot be written, nothing is sent.
     await auditReport(user, 'REPORT_EXPORTED', kind, { ...details, counts });

@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@shubham/database';
 import type { AuthenticatedUser } from '@/lib/auth/require-user';
-import { parseDepartments, ReportScopeError, type Direction, type ReportScope } from '@/lib/reports/report-data';
+import { parseDepartments, REPORT_KINDS, ReportScopeError, type Direction, type ReportKind, type ReportScope } from '@/lib/reports/report-scope';
 import { validateRange } from '@/lib/reports/report-dates.mjs';
-import { type ReportKind, REPORT_KINDS } from '@/lib/reports/build-report';
 
 /** Reads and validates the common query: from, to, departments, direction (and kind for exports). */
 export function parseReportRequest(
