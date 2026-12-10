@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ModalPortal } from '@/components/common/ModalPortal';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { inchargeNameOf, userChallanRemarks } from '@/lib/challan-remarks.mjs';
 import { 
   Printer, 
@@ -356,6 +357,13 @@ export function ChallanPrintModal({
               <div>
                 <h2 className="text-sm font-semibold mb-1">Remarks</h2>
                 <p className="text-sm text-neutral-700">{userChallanRemarks(challan.remarks)}</p>
+              </div>
+            )}
+
+            {/* Challan images: the server decides who may see them; hidden in print */}
+            {challan?.id && (
+              <div className="print:hidden">
+                <DocumentImagesPanel kind="challan" id={challan.id} />
               </div>
             )}
 
