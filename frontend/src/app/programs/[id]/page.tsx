@@ -39,7 +39,6 @@ import {
   widthInInches,
 } from '@/lib/download-production-sheet';
 import { WilcomPrintModal } from '@/components/wilcom/WilcomPrintModal';
-import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
 import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { 
   printWilcomForm, 
@@ -320,10 +319,7 @@ export default function ProgramDetailPage() {
             program={program}
             challan={challans?.[0]}
             size="sm"
-            showExcel={false}
           />
-
-          <RecordExcelButton kind="production-sheet" id={program.id} variant="button" />
 
           {/* Always editable, also after challans are issued (to correct mistakes); the sheet keeps its status. */}
           {(isProgrammingUser(currentUser) || isAdminUser(currentUser)) && (

@@ -20,7 +20,6 @@ import {
   downloadWilcomFormHtml, 
   printWilcomForm 
 } from '@/lib/download-wilcom';
-import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
 import { ProductionSheetPrintModal } from '@/components/production-sheet/ProductionSheetPrintModal';
 import { ChallanPrintModal } from '@/components/challan/ChallanPrintModal';
 import { WilcomPrintModal } from '@/components/wilcom/WilcomPrintModal';
@@ -31,8 +30,6 @@ interface DocumentActionButtonsProps {
   size?: 'xs' | 'sm' | 'md';
   showLabels?: boolean;
   className?: string;
-  /** Shows the "Download Excel" icon next to Download and Print. Pages that show their own Excel button turn it off. */
-  showExcel?: boolean;
 }
 
 export function DocumentActionButtons({
@@ -41,7 +38,6 @@ export function DocumentActionButtons({
   size = 'sm',
   showLabels = true,
   className = '',
-  showExcel = true,
 }: DocumentActionButtonsProps) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isChallanOpen, setIsChallanOpen] = useState(false);
@@ -98,7 +94,6 @@ export function DocumentActionButtons({
             >
               <Printer className={iconSize} />
             </button>
-            {showExcel && activeProgram.id && <RecordExcelButton kind="production-sheet" id={activeProgram.id} />}
           </div>
         )}
 
@@ -130,7 +125,6 @@ export function DocumentActionButtons({
             >
               <Printer className={iconSize} />
             </button>
-            {showExcel && activeChallan.id && <RecordExcelButton kind="challan" id={activeChallan.id} />}
           </div>
         )}
 

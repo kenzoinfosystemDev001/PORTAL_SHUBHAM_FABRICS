@@ -29,7 +29,6 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { ReportPanel } from '@/components/reports/ReportPanel';
-import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
 import { WipeAllDataDialog } from '@/components/admin/WipeAllDataDialog';
 import { WipeProtectionPanel } from '@/components/admin/WipeProtectionPanel';
 import { api } from '@/lib/api';
@@ -721,7 +720,6 @@ export default function AdminConsolePage() {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="flex items-center justify-end gap-1.5">
-                                <RecordExcelButton kind="production-sheet" id={p.id} />
                                 <button
                                   onClick={() => printProductionSheet(p)}
                                   className="p-1 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded"
@@ -833,7 +831,6 @@ export default function AdminConsolePage() {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="flex items-center justify-end gap-1.5">
-                                <RecordExcelButton kind="challan" id={c.id} />
                                 <Link
                                   href={`/challans/${c.id}`}
                                   className="p-1 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded"

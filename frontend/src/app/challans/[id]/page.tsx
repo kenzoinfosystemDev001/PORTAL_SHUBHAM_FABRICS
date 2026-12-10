@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { DocumentActionButtons } from '@/components/common/DocumentActionButtons';
 import { ProductionSheetPrintModal } from '@/components/ProductionSheetPrintModal';
-import { RecordExcelButton } from '@/components/reports/RecordExcelButton';
 import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { 
   downloadProductionSheetHtml, 
@@ -316,7 +315,6 @@ export default function ChallanDetailPage() {
                 <span>Edit</span>
               </button>
             )}
-            {challan?.id && <RecordExcelButton kind="challan" id={challan.id} variant="button" />}
             <button
               type="button"
               onClick={() => setShowHistory(true)}
@@ -345,7 +343,7 @@ export default function ChallanDetailPage() {
                 <span>Print Sticker</span>
               </button>
             )}
-            <DocumentActionButtons challan={challan} program={challan.program} size="sm" showExcel={false} />
+            <DocumentActionButtons challan={challan} program={challan.program} size="sm" />
           </div>
         </div>
       </header>
