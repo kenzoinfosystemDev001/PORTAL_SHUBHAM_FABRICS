@@ -25,6 +25,7 @@ import {
 import { api } from '@/lib/api';
 import { DocumentActionButtons } from '@/components/common/DocumentActionButtons';
 import { ProductionSheetPrintModal } from '@/components/ProductionSheetPrintModal';
+import { ProgrammingChallanImages } from '@/components/programming/ProgrammingChallanImages';
 
 import { isAdminUser, isProgrammingUser } from '@/lib/rbac';
 import { formatTotals, totalsByUnit } from '@/lib/challan-units.mjs';
@@ -447,6 +448,8 @@ export default function ProgrammingDashboardPage() {
             </div>
           )}
         </section>
+        {/* CHALLAN IMAGES, grouped by design number */}
+        <ProgrammingChallanImages challans={challans} />
       </main>
 
       {/* Production Sheet Print & Download Modal */}
