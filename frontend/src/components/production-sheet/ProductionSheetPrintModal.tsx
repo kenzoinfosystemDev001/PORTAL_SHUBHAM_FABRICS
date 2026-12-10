@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ModalPortal } from '@/components/common/ModalPortal';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 import { 
   Printer, 
   Download, 
@@ -552,6 +553,13 @@ export function ProductionSheetPrintModal({
             )}
 
           </div>
+
+          {/* Production sheet images: the server decides who may see them; hidden in print */}
+          {program?.id && (
+            <div className="print:hidden mt-4">
+              <DocumentImagesPanel kind="production-sheet" id={program.id} />
+            </div>
+          )}
         </div>
 
       </div>
