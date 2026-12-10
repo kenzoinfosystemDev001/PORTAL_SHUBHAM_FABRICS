@@ -9,6 +9,14 @@ export const DOCUMENT_TYPE = { 'production-sheet': 'PRODUCTION_SHEET', challan: 
 export const MAX_IMAGES_PER_DOCUMENT = 10;
 export const MAX_IMAGES_PER_REQUEST = 10;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/**
+ * Largest file the server route accepts. Images travel through the app server (see server.ts), and the hosting
+ * platform limits request bodies to about 6 MB, so the browser shrinks larger photos before sending them.
+ */
+export const MAX_PROXY_IMAGE_BYTES = 4 * 1024 * 1024;
+/** Browser-side target for photos that are too large: the longest side and the JPEG quality to start from. */
+export const RESIZE_MAX_SIDE_PX = 2400;
+export const RESIZE_START_QUALITY = 0.85;
 /** A signed upload URL is valid for this long; an upload not confirmed within the hour is cleaned up. */
 export const UPLOAD_URL_SECONDS = 15 * 60;
 export const PENDING_TTL_MS = 60 * 60 * 1000;

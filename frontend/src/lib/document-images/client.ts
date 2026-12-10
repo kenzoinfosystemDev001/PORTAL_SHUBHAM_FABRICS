@@ -4,6 +4,7 @@
  */
 
 import { MAX_IMAGE_BYTES, validateBatch, validateNewFile } from './rules.mjs';
+import { prepareForUpload } from './prepare';
 
 export type DocumentImageKind = 'production-sheet' | 'challan';
 
@@ -25,7 +26,7 @@ export interface UploadOutcome {
   failures: UploadFailure[];
 }
 
-export const IMAGE_LIMIT_HINT = `JPG, PNG or WebP, max ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB each.`;
+export const IMAGE_LIMIT_HINT = `JPG, PNG or WebP, up to ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB each. Large photos are resized automatically.`;
 
 /** Checks picked files the same way the server does. Returns previews for the ones that pass. */
 export function stageFiles(picked: File[], existingCount: number): { ok: true; staged: StagedImage[] } | { ok: false; error: string } {
@@ -45,27 +46,38 @@ export function releaseStaged(items: StagedImage[]) {
   items.forEach((s) => URL.revokeObjectURL(s.previewUrl));
 }
 
-/** Sends one file to its signed S3 URL, reporting progress from 0 to 1. */
-function sendToStorage(url: string, file: File, contentType: string, onProgress: (fraction: number) => void): Promise<void> {
+/** Sends one prepared file to the app server, reporting progress from 0 to 1. Resolves once the server has saved it. */
+function sendFile(url: string, file: File, onProgress: (fraction: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('PUT', url);
-    xhr.setRequestHeader('Content-Type', contentType);
+    xhr.open('POST', url);
+    xhr.withCredentials = true;
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(event.loaded / event.total);
     };
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('The file could not be saved to storage. Try again.'));
+    xhr.onload = () => {
+      let body: { error?: string } = {};
+      try {
+        body = JSON.parse(xhr.responseText || '{}');
+      } catch {
+        body = {};
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(body.error || `The image could not be saved (error ${xhr.status}). Try again.`));
+    };
     xhr.onerror = () => reject(new Error('Network error while uploading. Check the connection and try again.'));
-    xhr.send(file);
+    xhr.ontimeout = () => reject(new Error('The upload timed out. Check the connection and try again.'));
+    xhr.timeout = 120_000;
+    const form = new FormData();
+    form.append('file', file, file.name);
+    xhr.send(form);
   });
 }
 
 /**
- * Uploads files to a Production Sheet or Challan that already exists. Reserves one row per file on the server, sends
- * each file to private storage, then asks the server to confirm it. A failure on one file does not stop the others;
- * the failures are returned so the caller can show them and keep those files for a retry.
- * Throws only when the server refuses the whole batch (nothing was stored in that case).
+ * Uploads files to a Production Sheet or Challan that already exists. Each photo is shrunk if it is too large, then
+ * sent through the app server, which stores it privately and writes its row in one step. A failure on one file does
+ * not stop the others; the failures are returned so the caller can show them and keep those files for a retry.
  */
 export async function uploadDocumentImages({
   kind,
@@ -78,30 +90,14 @@ export async function uploadDocumentImages({
   files: File[];
   onProgress?: (percent: number) => void;
 }): Promise<UploadOutcome> {
-  const res = await fetch(`/api/documents/${kind}/${encodeURIComponent(id)}/images`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    cache: 'no-store',
-    body: JSON.stringify({ files: files.map((f) => ({ fileName: f.name, mimeType: f.type, fileSize: f.size })) }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'The images could not be started.');
-  if (!Array.isArray(data.uploads) || data.uploads.length !== files.length) {
-    throw new Error('The server did not return upload addresses for every image. Try again.');
-  }
-
+  const url = `/api/documents/${kind}/${encodeURIComponent(id)}/images/upload`;
   let saved = 0;
   const failures: UploadFailure[] = [];
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
-    const reserved = data.uploads[index];
     try {
-      await sendToStorage(reserved.uploadUrl, file, reserved.contentType, (fraction) =>
-        onProgress?.(Math.round(((index + fraction) / files.length) * 100)),
-      );
-      const confirm = await fetch(`/api/document-images/${reserved.imageId}/confirm`, { method: 'POST', cache: 'no-store' });
-      const confirmed = await confirm.json().catch(() => ({}));
-      if (!confirm.ok) throw new Error(confirmed.error || 'The file could not be saved.');
+      const ready = await prepareForUpload(file);
+      await sendFile(url, ready, (fraction) => onProgress?.(Math.round(((index + fraction) / files.length) * 100)));
       saved++;
     } catch (err) {
       failures.push({ index, fileName: file.name, error: err instanceof Error ? err.message : 'The upload failed. Try again.' });
