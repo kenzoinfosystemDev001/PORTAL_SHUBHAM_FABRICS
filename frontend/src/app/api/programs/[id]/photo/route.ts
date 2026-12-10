@@ -14,13 +14,29 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(request: Request, { params }: Ctx) {
   const { id } = await params;
   const url = new URL(request.url);
-  const kind = url.searchParams.get('kind') === 'base' ? 'base' : 'wilcom';
+  const rawKind = url.searchParams.get('kind');
+  const kind = rawKind === 'base' ? 'base' : rawKind === 'entry' ? 'entry' : 'wilcom';
   try {
-    const program = await prisma.program.findUnique({
-      where: { id },
-      select: kind === 'base' ? { baseDesignPhoto: true } : { wilcomDesignPhoto: true },
-    });
-    const value: string | null | undefined = kind === 'base' ? (program as any)?.baseDesignPhoto : (program as any)?.wilcomDesignPhoto;
+    let value: string | null | undefined;
+    if (kind === 'entry') {
+      // One Wilcom design's artwork, kept inside the sheet's metadata (wilcomEntries[index]).
+      const index = Number(url.searchParams.get('index'));
+      const program = await prisma.program.findUnique({ where: { id }, select: { metadataJson: true } });
+      let parsed: any = null;
+      try {
+        parsed = program?.metadataJson ? JSON.parse(program.metadataJson as string) : null;
+      } catch {
+        parsed = null;
+      }
+      const entry = Number.isInteger(index) && Array.isArray(parsed?.wilcomEntries) ? parsed.wilcomEntries[index] : null;
+      value = entry ? entry.photoUrl || entry.photo || entry.imageUrl || entry.image || null : null;
+    } else {
+      const program = await prisma.program.findUnique({
+        where: { id },
+        select: kind === 'base' ? { baseDesignPhoto: true } : { wilcomDesignPhoto: true },
+      });
+      value = kind === 'base' ? (program as any)?.baseDesignPhoto : (program as any)?.wilcomDesignPhoto;
+    }
     if (!value) return NextResponse.json({ error: 'No photo.' }, { status: 404 });
     const cache = url.searchParams.has('v') ? 'private, max-age=31536000, immutable' : 'private, max-age=60';
     const match = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s.exec(value);

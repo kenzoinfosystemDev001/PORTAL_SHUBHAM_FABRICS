@@ -15,9 +15,18 @@ export function photoUrlFor(id, kind, value, updatedAt) {
   return `/api/programs/${id}/photo?kind=${kind}&v=${version}`;
 }
 
+const ENTRY_PHOTO_KEYS = ['photoUrl', 'photo', 'imageUrl', 'image'];
+
+/** The URL of one Wilcom design's artwork (wilcomEntries[index]), served by /api/programs/:id/photo. */
+export function entryPhotoUrl(id, index, updatedAt) {
+  const version = updatedAt ? new Date(updatedAt).getTime() : 0;
+  return `/api/programs/${id}/photo?kind=entry&index=${index}&v=${version}`;
+}
+
 /**
- * metadataJson with every inline image removed. The Wilcom and base photo keys become photo URLs; any other
- * data: string becomes null. Non-image metadata (sub-styles, grids, notes) is kept exactly as stored.
+ * metadataJson with every inline image removed. The Wilcom and base photo keys become photo URLs; each Wilcom
+ * design's inline artwork becomes its own photo URL (so the Wilcom modal still shows it); any other data: string
+ * becomes null. Non-image metadata (sub-styles, grids, notes) is kept exactly as stored.
  * Returns '' when there is no metadata or it is not valid JSON.
  */
 export function stripInlinePhotos(metadataJson, id, updatedAt) {
@@ -27,6 +36,19 @@ export function stripInlinePhotos(metadataJson, id, updatedAt) {
     parsed = typeof metadataJson === 'string' ? JSON.parse(metadataJson) : metadataJson;
   } catch {
     return '';
+  }
+  if (parsed && Array.isArray(parsed.wilcomEntries)) {
+    parsed = {
+      ...parsed,
+      wilcomEntries: parsed.wilcomEntries.map((entry, index) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const out = { ...entry };
+        for (const key of ENTRY_PHOTO_KEYS) {
+          if (typeof out[key] === 'string' && out[key].startsWith('data:')) out[key] = entryPhotoUrl(id, index, updatedAt);
+        }
+        return out;
+      }),
+    };
   }
   const walk = (value, key) => {
     if (typeof value === 'string') {
