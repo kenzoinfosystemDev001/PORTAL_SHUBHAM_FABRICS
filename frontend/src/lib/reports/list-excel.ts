@@ -65,15 +65,26 @@ export function downloadProductionSheetsExcel(programs: any[], fileName = `Produ
 /** Challans as /api/challans lists them: one tab with a row per challan, one with a row per challan line. */
 export function downloadChallansExcel(challans: any[], fileName = `Challans_${today()}.xlsx`) {
   const sheetNo = (c: any) => text(c.program?.programSerialNo || c.program?.programNumber);
-  const rows = challans.map((c) => ({
+  const design = (c: any) => text(c.program?.designNumber || c.program?.designName);
+  // Every challan of one Production Sheet together, oldest first, then the next sheet (sheet numbers in natural order).
+  const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  const time = (c: any) => new Date(c.createdAt || c.issuedDate || 0).getTime() || 0;
+  const ordered = [...challans].sort(
+    (a, b) =>
+      natural(sheetNo(a), sheetNo(b)) ||
+      natural(text(a.programId), text(b.programId)) ||
+      time(a) - time(b) ||
+      natural(text(a.challanNumber), text(b.challanNumber)),
+  );
+  const rows = ordered.map((c) => ({
+    'Production Sheet No': sheetNo(c),
+    'Design No': design(c),
     'Challan No': text(c.challanNumber),
     Date: dateOf(c.issuedDate || c.createdAt),
     Type: text(c.challanType),
     'From Department': text(c.fromDeptRel?.name || c.fromDepartment),
     'To Department': text(c.toDeptRel?.name || c.toDepartment),
-    'Production Sheet No': sheetNo(c),
     'Client / Buyer': text(c.program?.clientName || c.program?.buyerName),
-    Design: text(c.program?.designNumber || c.program?.designName),
     Style: text(c.program?.mainStyle || c.program?.styleCode),
     Status: text(c.status),
     Priority: text(c.priority),
@@ -89,12 +100,13 @@ export function downloadChallansExcel(challans: any[], fileName = `Challans_${to
     'Created By': text(c.createdBy?.fullName || c.createdBy?.username),
     Remarks: text(c.remarks),
   }));
-  const lines = challans.flatMap((c) =>
+  const lines = ordered.flatMap((c) =>
     (Array.isArray(c.items) ? c.items : []).map((it: any) => ({
+      'Production Sheet No': text(it.program?.programSerialNo || it.program?.programNumber) || sheetNo(c),
+      'Design No': design(c),
       'Challan No': text(c.challanNumber),
       'From Department': text(c.fromDeptRel?.name || c.fromDepartment),
       'To Department': text(c.toDeptRel?.name || c.toDepartment),
-      'Production Sheet No': text(it.program?.programSerialNo || it.program?.programNumber) || sheetNo(c),
       Item: text(it.itemDescription),
       'Fabric Code': text(it.fabricCode),
       Colour: text(it.colour),
@@ -113,7 +125,7 @@ export function downloadChallansExcel(challans: any[], fileName = `Challans_${to
     })),
   );
   return writeBook(fileName, [
-    { name: 'Challans', rows, widths: [12, 12, 18, 18, 18, 18, 22, 14, 16, 12, 10, 10, 10, 10, 10, 12, 7, 14, 12, 18, 18, 30] },
-    { name: 'Challan Lines', rows: lines, widths: [12, 18, 18, 18, 28, 14, 16, 12, 16, 8, 10, 10, 10, 10, 10, 8, 10, 12, 30] },
+    { name: 'Challans', rows, widths: [18, 16, 12, 12, 18, 18, 18, 22, 16, 12, 10, 10, 10, 10, 10, 12, 7, 14, 12, 18, 18, 30] },
+    { name: 'Challan Lines', rows: lines, widths: [18, 16, 12, 18, 18, 28, 14, 16, 12, 16, 8, 10, 10, 10, 10, 10, 8, 10, 12, 30] },
   ]);
 }

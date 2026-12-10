@@ -29,7 +29,8 @@ import { sheetParts, codesFor, type ChallanRecord, type ReportScope, type SheetR
 const COMPANY = 'Shubham Fabrics India Pvt. Ltd.';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HEADER_FILL = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFDCE6F2' } };
-const TITLE_FONT = { bold: true, size: 13, color: { argb: 'FF1F3864' } };
+const GROUP_FILL = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFF2F2F2' } };
+const TITLE_FONT ={ bold: true, size: 13, color: { argb: 'FF1F3864' } };
 
 type Kind = 'text' | 'wrap' | 'date' | 'qty' | 'int' | 'bool' | 'quantity';
 interface Column {
@@ -90,6 +91,8 @@ function addSheet(
   columns: Column[],
   rows: unknown[][],
   emptyMessage = 'No records in this date range.',
+  /** Rows to shade, so that one Production Sheet's challans stand apart from the next sheet's. */
+  shaded?: boolean[],
 ) {
   const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 3 }] });
   ws.columns = columns.map((c) => ({ width: c.width }));
@@ -113,14 +116,16 @@ function addSheet(
   header.height = 30;
 
   const body = rows.length > 0 ? rows : [[emptyMessage]];
-  body.forEach((values) => {
+  body.forEach((values, index) => {
     const row = ws.addRow(values);
+    const shade = rows.length > 0 && shaded?.[index] === true;
     columns.forEach((c, i) => {
       const cell = row.getCell(i + 1);
       const kind = c.kindFor ? c.kindFor(values) : c.kind;
       const fmt = NUM_FORMAT[kind || 'text'];
       if (fmt) cell.numFmt = fmt;
       cell.alignment = { vertical: 'top', wrapText: c.kind === 'wrap' };
+      if (shade) cell.fill = GROUP_FILL;
     });
   });
   if (rows.length === 0) {
@@ -158,9 +163,18 @@ function specSheet(
   derived: Derived[],
   entries: Entry[],
   emptyMessage?: string,
+  options: {
+    /** Derived columns placed before the schema fields (e.g. Production Sheet No and Design No). */
+    leading?: Derived[];
+    /** Rows of the same group are shaded alike, alternating from one group to the next. */
+    groupOf?: (entry: Entry) => string;
+  } = {},
 ) {
-  const uomIndex = fields.findIndex((f) => f.field === 'uom');
+  const leading = options.leading ?? [];
+  const fieldIndex = fields.findIndex((f) => f.field === 'uom');
+  const uomIndex = fieldIndex >= 0 ? leading.length + fieldIndex : -1;
   const columns: Column[] = [
+    ...leading.map((d) => ({ header: d.header, width: d.width ?? DEFAULT_WIDTH[d.kind ?? 'text'], kind: d.kind ?? 'text' })),
     ...fields.map((f) => ({
       header: f.header,
       width: DEFAULT_WIDTH[f.kind] ?? 16,
@@ -170,10 +184,22 @@ function specSheet(
     ...derived.map((d) => ({ header: d.header, width: d.width ?? DEFAULT_WIDTH[d.kind ?? 'text'], kind: d.kind ?? 'text' })),
   ];
   const rows = entries.map(({ row, ctx }) => [
+    ...leading.map((d) => cellValue(d.kind ?? 'text', d.get(row, ctx))),
     ...fields.map((f) => cellValue(f.kind, row[f.field])),
     ...derived.map((d) => cellValue(d.kind ?? 'text', d.get(row, ctx))),
   ]);
-  return addSheet(wb, name, title, subtitle, columns, rows, emptyMessage);
+  let shaded: boolean[] | undefined;
+  if (options.groupOf) {
+    let previous: string | null = null;
+    let shade = true;
+    shaded = entries.map((entry) => {
+      const group = options.groupOf!(entry);
+      if (group !== previous) shade = !shade;
+      previous = group;
+      return shade;
+    });
+  }
+  return addSheet(wb, name, title, subtitle, columns, rows, emptyMessage, shaded);
 }
 
 const personName = (p: { fullName?: string | null; username?: string | null } | null | undefined) =>
@@ -397,14 +423,38 @@ export function productionChildSheets(wb: ExcelJS.Workbook, sheets: SheetRecord[
 const challanQty = (challan: ChallanRecord, unit: 'MTR' | 'PCS') =>
   challan.items.filter((i) => i.uom === unit).reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
 
+const natural = (a: string | null | undefined, b: string | null | undefined) =>
+  String(a ?? '').localeCompare(String(b ?? ''), undefined, { numeric: true, sensitivity: 'base' });
+
+/**
+ * Challans grouped by Production Sheet: every challan of one sheet together, in the order they were made, then the
+ * next sheet's challans. Sheets follow their sheet number (1, 2, 10, not 1, 10, 2).
+ */
+export function challansBySheet(challans: ChallanRecord[]): ChallanRecord[] {
+  return [...challans].sort(
+    (a, b) =>
+      natural(a.program?.programNumber, b.program?.programNumber) ||
+      natural(a.programId, b.programId) ||
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() ||
+      natural(a.challanNumber, b.challanNumber),
+  );
+}
+
+const sheetGroup = (challan: ChallanRecord) => challan.programId ?? challan.program?.programNumber ?? '';
+
+/** The first columns of the challan sheets, so the Production Sheet and its design are read before the challan. */
+const sheetLead = (pick: (row: any, ctx: any) => ChallanRecord): Derived[] => [
+  { header: 'Production Sheet No', width: 18, get: (r, c) => pick(r, c).program?.programNumber ?? null },
+  { header: 'Design No', width: 16, get: (r, c) => pick(r, c).program?.designNumber ?? null },
+];
+
 /** Every challan header field, one row per challan, plus the readable names and totals. */
 export function challanSummarySheet(wb: ExcelJS.Workbook, name: string, title: string, challans: ChallanRecord[], scope: ReportScope, deptLabel: string) {
   const known = new Set(['MTR', 'PCS']);
+  const ordered = challansBySheet(challans);
   const derived: Derived[] = [
     { header: 'Parent Challan No', width: 16, get: (c) => c.parentChallan?.challanNumber ?? null },
-    { header: 'Production Sheet No', width: 18, get: (c) => c.program.programNumber },
     { header: 'Serial No', width: 12, get: (c) => c.program.programSerialNo },
-    { header: 'Design No', width: 14, get: (c) => c.program.designNumber },
     { header: 'Delivery Date (Sheet)', width: 14, kind: 'date', get: (c) => c.program.deliveryDate },
     { header: 'Created By', width: 20, get: (c) => personName(c.createdBy) },
     { header: 'Issued By', width: 20, get: (c) => personName(c.issuedBy) },
@@ -424,25 +474,29 @@ export function challanSummarySheet(wb: ExcelJS.Workbook, name: string, title: s
     scopeLine(scope, deptLabel, DATE_FIELDS.challans),
     CHALLAN_FIELDS,
     derived,
-    challans.map((row) => ({ row })),
+    ordered.map((row) => ({ row })),
+    undefined,
+    { leading: sheetLead((c) => c), groupOf: ({ row }) => sheetGroup(row) },
   );
 }
 
 /** Every challan item field, one row per item. The parent challan number and the challan's header facts sit beside it. */
 export function challanItemSheet(wb: ExcelJS.Workbook, challans: ChallanRecord[], scope: ReportScope, deptLabel: string) {
-  const derived: Derived[] = [
+  const leading: Derived[] = [
+    ...sheetLead((_i, c) => c.challan),
     { header: 'Challan No', width: 16, get: (_i, c) => c.challan.challanNumber },
     { header: 'Line No', width: 8, kind: 'int', get: (_i, c) => c.index + 1 },
+  ];
+  const derived: Derived[] = [
     { header: 'From Department', width: 16, get: (_i, c) => c.challan.fromDepartment },
     { header: 'To Department', width: 16, get: (_i, c) => c.challan.toDepartment },
     { header: 'Challan Status', width: 13, get: (_i, c) => c.challan.status },
     { header: 'Challan Date (Created At)', width: 13, kind: 'date', get: (_i, c) => c.challan.createdAt },
     { header: 'Production Sheet No (line)', width: 18, get: (i, c) => i.program?.programNumber ?? c.challan.program.programNumber },
     { header: 'Serial No', width: 12, get: (_i, c) => c.challan.program.programSerialNo },
-    { header: 'Design No', width: 14, get: (_i, c) => c.challan.program.designNumber },
     { header: 'Delivery Date (Sheet)', width: 14, kind: 'date', get: (_i, c) => c.challan.program.deliveryDate },
   ];
-  const entries: Entry[] = challans.flatMap((challan) => challan.items.map((row, index) => ({ row, ctx: { challan, index } })));
+  const entries: Entry[] = challansBySheet(challans).flatMap((challan) => challan.items.map((row, index) => ({ row, ctx: { challan, index } })));
   return specSheet(
     wb,
     'Challan Item Details',
@@ -451,6 +505,8 @@ export function challanItemSheet(wb: ExcelJS.Workbook, challans: ChallanRecord[]
     CHALLAN_ITEM_FIELDS,
     derived,
     entries,
+    undefined,
+    { leading, groupOf: ({ ctx }) => sheetGroup(ctx.challan) },
   );
 }
 
@@ -462,6 +518,7 @@ export function challanDepartmentSheets(
   deptLabel: string,
   options: { skipEmpty?: boolean } = {},
 ) {
+  challans = challansBySheet(challans);
   const subtitle = scopeLine(scope, deptLabel, DATE_FIELDS.challans);
   // Single-record exports leave out sheets with no records, so no empty sheets are created.
   const skip = (count: number) => options.skipEmpty === true && count === 0;
@@ -469,6 +526,7 @@ export function challanDepartmentSheets(
   const challanRef: Derived[] = [
     { header: 'Challan No', width: 16, get: (_r, c) => c.challan.challanNumber },
     { header: 'Production Sheet No', width: 18, get: (_r, c) => c.challan.program.programNumber },
+    { header: 'Design No', width: 16, get: (_r, c) => c.challan.program.designNumber },
   ];
   const inspections = challans.flatMap((challan) =>
     challan.inspections.map((row) => ({ row, ctx: { challan } })),
@@ -515,6 +573,7 @@ export function challanDepartmentSheets(
     [
       { header: 'Challan No', width: 16, get: (_r, c) => c.challan.challanNumber },
       { header: 'Challan Role', width: 14, get: (_r, c) => c.role },
+      { header: 'Design No', width: 16, get: (_r, c) => c.challan.program.designNumber },
     ],
     [...dyeingEntries.values()],
     'No dyeing orders linked to these challans.',
@@ -548,6 +607,7 @@ export function challanDepartmentSheets(
     DEFECT_FIELDS,
     [
       { header: 'Challan No', width: 16, get: (_r, c) => c.challan.challanNumber },
+      { header: 'Design No', width: 16, get: (_r, c) => c.challan.program.designNumber },
       { header: 'Detected By', width: 20, get: (r) => personName(r.detectedBy) },
     ],
     challans.flatMap((challan) => challan.defects.map((row) => ({ row, ctx: { challan } }))),
