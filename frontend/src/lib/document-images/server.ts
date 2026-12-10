@@ -8,6 +8,7 @@ import {
   headImage,
   isS3Configured,
   presignedPutUrl,
+  putImage,
   readImageHead,
 } from '@/lib/s3';
 import {
@@ -24,14 +25,16 @@ import {
  *
  * - One image is stored once in a private S3 bucket and linked to its document by the document's unique ID. Nothing
  *   is copied per department: every department that may view the document sees the same image.
- * - Uploads go straight from the browser to S3 with a short-lived signed PUT URL, so the image never passes through
- *   the app server (hosted serverless requests have a size limit). The server then checks the stored object's size
- *   and real file type before the image is marked READY. A failed or abandoned upload is removed from S3 and the table.
+ * - Uploads go through the app server (POST /api/documents/:kind/:id/images/upload): the server checks the file's
+ *   real type and size, writes it to S3 with its own IAM credentials, and records the row and audit entry in one
+ *   step. The browser never talks to S3, so no bucket CORS rule is needed. The earlier signed-PUT routes (reserve and
+ *   confirm) are no longer called by the app; they remain only so an upload started before this change can still be
+ *   finished. A failed or abandoned signed upload is removed from S3 and the table.
  * - Viewing and downloading use short-lived signed GET URLs issued only after the access check.
- * - Access follows the document: a Production Sheet is visible to Programming and to every department involved in it
- *   (its creator, the challans' senders and receivers, and departments holding its work lines); a Challan is visible to
- *   its sender, its receiver and Programming. Administrators see everything. Upload: Programming for sheets, the
- *   sending department for challans, and administrators. Delete: administrators only.
+ * - Access follows the document. A Production Sheet is visible to every signed-in user who can open the sheet (the
+ *   sheet's own read rule). A Challan is visible only to its sending and receiving departments; downstream departments
+ *   do not inherit access. Administrators see everything. Upload: Programming for sheets, the sending department for
+ *   challans, and administrators. Delete: administrators only.
  *
  * The table is created with IF NOT EXISTS the first time it is used (same approach as the fabric photos), and the
  * same statements are in manual-migrations/20261209_document_images.sql.
@@ -213,6 +216,51 @@ export async function reservePendingImage(
   );
   const uploadUrl = await presignedPutUrl(key, file.mimeType, UPLOAD_URL_SECONDS);
   return { imageId: id, uploadUrl, contentType: file.mimeType };
+}
+
+/**
+ * Stores one already-checked file: the object goes to S3 first, then the READY row and its audit entry are written in
+ * one transaction. If the database write fails, the S3 object is removed so no unreferenced file is left behind.
+ */
+export async function storeImageThroughServer(
+  doc: DocumentSummary,
+  user: AuthenticatedUser,
+  file: { fileName: string; mimeType: string; bytes: Uint8Array },
+): Promise<ImageRow> {
+  const id = randomUUID();
+  const key = objectKey(doc.kind, doc.documentId, file.mimeType, randomUUID());
+  const fileName = downloadName(file.fileName, file.mimeType);
+  await putImage(key, file.bytes, file.mimeType);
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe(
+        `INSERT INTO "DocumentImage" ("id","documentType","documentId","programId","storageKey","originalFileName","mimeType","fileSize","status","uploadedById","createdAt","updatedAt")
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'READY',$9,NOW(),NOW())`,
+        id,
+        doc.documentType,
+        doc.documentId,
+        doc.programId,
+        key,
+        fileName,
+        file.mimeType,
+        file.bytes.length,
+        user.id,
+      );
+      await writeAuditLog(tx as any, {
+        actorId: user.id,
+        action: 'DOCUMENT_IMAGE_UPLOADED',
+        entity: doc.documentType,
+        entityId: doc.documentId,
+        after: { imageId: id, fileName, mimeType: file.mimeType, fileSize: file.bytes.length },
+      });
+    });
+  } catch (error) {
+    await deleteImage(key).catch(() => undefined);
+    throw error;
+  }
+  const row = await getImageRow(id);
+  if (!row) throw new Error('The image was stored but could not be read back.');
+  return row;
 }
 
 /** Removes a pending or rejected image: the row first, then its S3 object (best effort). */
