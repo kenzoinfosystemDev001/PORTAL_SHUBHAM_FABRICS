@@ -22,6 +22,7 @@ import {
 } from '@/lib/download-wilcom';
 import { FileText } from 'lucide-react';
 import { useProgramDocument } from '@/hooks/useProgramDocument';
+import { DocumentImagesPanel } from '@/components/documents/DocumentImagesPanel';
 
 interface WilcomPrintModalProps {
   program?: any;
@@ -377,6 +378,13 @@ export function WilcomPrintModal({
               </div>
             )}
           </div>
+
+          {/* Production sheet images: the server decides who may see them; hidden in print */}
+          {program?.id && (
+            <div className="print:hidden mt-4">
+              <DocumentImagesPanel kind="production-sheet" id={program.id} />
+            </div>
+          )}
         </div>
 
       </div>
