@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiErrorResponse } from '@/lib/api-errors';
 import { DATE_FIELDS } from '@/lib/reports/report-dates.mjs';
-import { reportCounts } from '@/lib/reports/build-report';
+import { reportCounts } from '@/lib/reports/report-data';
 import { auditReport, badRequest, parseReportRequest } from '@/lib/reports/report-request';
 
 export const dynamic = 'force-dynamic';

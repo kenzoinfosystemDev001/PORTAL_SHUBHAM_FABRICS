@@ -1,5 +1,5 @@
 import * as ExcelJS from 'exceljs';
-import { DEPARTMENT_ACCESS, type DepartmentKey } from '@/lib/auth/department-access';
+import { DEPARTMENT_ACCESS, type DepartmentKey } from '@/lib/auth/department-map';
 import { DATE_FIELDS, FACTORY_OFFSET_MINUTES } from '@/lib/reports/report-dates.mjs';
 import {
   CHALLAN_FIELDS,
@@ -18,7 +18,7 @@ import {
   QC_INSPECTION_FIELDS,
   QC_PARAMETER_FIELDS,
 } from '@/lib/reports/report-fields.mjs';
-import { sheetParts, codesFor, type ChallanRecord, type ReportScope, type SheetRecord } from '@/lib/reports/report-data';
+import { sheetParts, codesFor, type ChallanRecord, type ReportScope, type SheetRecord } from '@/lib/reports/report-scope';
 
 /**
  * Builds the Production & Challan Excel workbooks with ExcelJS. Source values are written exactly as stored:
