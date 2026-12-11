@@ -31,6 +31,7 @@ import { GarmentTag } from '@/components/recutting/RecuttingUi';
 import { FabricPhotos } from '@/components/workflow/FabricPhotos';
 import { newSubmissionKey } from '@/components/challan/ChallanNumberField';
 import { HoldSection } from '@/components/hold/HoldSection';
+import { useLineUnit } from '@/components/workflow/LineUnit';
 
 const WORKING = 'RECEIVED,IN_PROGRESS,COMPLETED,READY_FOR_TRANSFER,PARTIALLY_TRANSFERRED';
 
@@ -317,6 +318,10 @@ function ProcessEditor({
   const [error, setError] = useState<string | null>(null);
   const [correcting, setCorrecting] = useState(false);
   const [reason, setReason] = useState('');
+  // The line's unit (MTR | PCS): it can be corrected only while nothing is recorded on the line; never converted.
+  const lineUnit = useLineUnit(flow, item, onSaved);
+  const correctedFrom = lineUnit.correctedFrom;
+  const pcsStep = lineUnit.step;
 
   const received = receivedBasis(item);
   const other = item.fabricProcessingStatus === 'DYED' ? 'UNDYED' : 'DYED';
@@ -331,6 +336,8 @@ function ProcessEditor({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...(partlySent ? {} : { status }),
+          // The unit these figures were entered in; refused if the line's unit changed meanwhile.
+          uom: item.uom,
           processedQuantity: processed || '0',
           ...(flow.production ? { takenQuantity: taken || '0', defectQuantity: defect || '0', defectReason } : {}),
           expectedCompletionDate: expected || null,
@@ -393,7 +400,11 @@ function ProcessEditor({
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <div><dt className="text-xs text-neutral-500">Colour</dt><dd className="font-semibold">{item.colour || '—'}</dd></div>
             <div><dt className="text-xs text-neutral-500">Received from</dt><dd className="font-semibold">{departmentName(item.sourceDepartment)}</dd></div>
-            <div><dt className="text-xs text-neutral-500">Total received</dt><dd className="font-semibold tabular-nums">{fmtQty(received, item.uom)}</dd></div>
+            <div>
+              <dt className="text-xs text-neutral-500">Total received</dt>
+              <dd className="font-semibold tabular-nums">{fmtQty(received, item.uom)}</dd>
+              {correctedFrom && <dd className="text-[11px] text-neutral-500">Issued as {correctedFrom}; unit corrected</dd>}
+            </div>
             {/* HOLD stays visible but is never available for processing or transfer until released. */}
             <div>
               <dt className="text-xs text-neutral-500">On HOLD</dt>
@@ -474,12 +485,12 @@ function ProcessEditor({
                         type="number"
                         min={0}
                         max={received}
-                        step="any"
+                        step={pcsStep}
                         value={taken}
                         onChange={(e) => setTaken(e.target.value)}
                         className={`${FIELD} text-right tabular-nums`}
                       />
-                      <span className="text-xs text-neutral-500">{item.uom}</span>
+                      {lineUnit.picker}
                     </div>
                   </label>
                   <label className="block">
@@ -488,12 +499,12 @@ function ProcessEditor({
                       <input
                         type="number"
                         min={item.defectQuantity || 0}
-                        step="any"
+                        step={pcsStep}
                         value={defect}
                         onChange={(e) => setDefect(e.target.value)}
                         className={`${FIELD} text-right tabular-nums`}
                       />
-                      <span className="text-xs text-neutral-500">{item.uom}</span>
+                      {lineUnit.display}
                     </div>
                   </label>
                   {newDefect > 0 && (
@@ -505,6 +516,8 @@ function ProcessEditor({
                 </div>
               )}
 
+              {lineUnit.confirm}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="text-xs font-semibold text-neutral-600">{flow.production ? 'Completed, good (total)' : 'Processed quantity (total)'}</span>
@@ -513,12 +526,12 @@ function ProcessEditor({
                       type="number"
                       min={item.transferredQuantity || 0}
                       max={received}
-                      step="any"
+                      step={pcsStep}
                       value={processed}
                       onChange={(e) => setProcessed(e.target.value)}
                       className={`${FIELD} text-right tabular-nums`}
                     />
-                    <span className="text-xs text-neutral-500">{item.uom}</span>
+                    {flow.production ? lineUnit.display : lineUnit.picker}
                   </div>
                 </label>
                 <label className="block">

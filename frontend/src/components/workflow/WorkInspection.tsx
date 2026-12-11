@@ -31,6 +31,8 @@ import { departmentName, transferPath, workPath, type WorkflowView } from '@/lib
 import { GarmentTag } from '@/components/recutting/RecuttingUi';
 import { FabricPhotos } from '@/components/workflow/FabricPhotos';
 import { HoldSection } from '@/components/hold/HoldSection';
+import { useLineUnit } from '@/components/workflow/LineUnit';
+import { UnitSwitch } from '@/components/common/UnitSwitch';
 
 const HELD = 'RECEIVED,IN_PROGRESS,COMPLETED,PARTIALLY_TRANSFERRED';
 const FILTERS = [
@@ -211,20 +213,24 @@ function InspectionContent({ flow }: { flow: WorkflowView }) {
   );
 }
 
-function QtyInput({ label, value, onChange, uom, tone }: { label: string; value: string; onChange: (v: string) => void; uom: string; tone?: string }) {
+function QtyInput({ label, value, onChange, unit, step, tone }: { label: string; value: string; onChange: (v: string) => void; unit: React.ReactNode; step: number | 'any'; tone?: string }) {
   return (
-    <label className="block">
-      <span className={`text-xs font-semibold ${tone || 'text-neutral-600'}`}>{label}</span>
-      <div className="mt-1 flex items-center gap-1.5">
-        <input type="number" min="0" step="any" value={value} onChange={(e) => onChange(e.target.value)} className={`${FIELD} text-right tabular-nums`} />
-        <span className="text-xs text-neutral-500">{uom}</span>
-      </div>
-    </label>
+    <div className="block">
+      <label className={`text-xs font-semibold ${tone || 'text-neutral-600'}`}>
+        {label}
+        <div className="mt-1 flex items-center gap-1.5">
+          <input type="number" min="0" step={step} value={value} onChange={(e) => onChange(e.target.value)} className={`${FIELD} min-w-0 text-right tabular-nums`} />
+          {unit}
+        </div>
+      </label>
+    </div>
   );
 }
 
 function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView; item: any; onClose: () => void; onSaved: (item: any, message: string) => void }) {
   const open = availableToProcess(item);
+  // Every quantity on the line is in its one unit; it can be corrected only before anything is inspected.
+  const lineUnit = useLineUnit(flow, item, onSaved);
   const [inspected, setInspected] = useState('');
   const [pass, setPass] = useState('');
   const [reject, setReject] = useState('');
@@ -266,6 +272,7 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           idempotencyKey: submissionKey,
+          uom: item.uom, // refused if the line's unit changed meanwhile
           inspectedQuantity: inspected,
           passQuantity: pass,
           rejectQuantity: reject,
@@ -372,8 +379,8 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
           ) : (
             <fieldset className="space-y-4">
               <legend className="text-xs font-semibold text-neutral-600 mb-2">New inspection</legend>
-              <div className="grid grid-cols-2 gap-4">
-                <QtyInput label="Inspected quantity" value={inspected} onChange={setInspected} uom={item.uom} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <QtyInput label="Inspected quantity" value={inspected} onChange={setInspected} unit={lineUnit.picker} step={lineUnit.step} />
                 <div className="flex items-end">
                   <p className={`text-xs font-semibold ${inspected === '' ? 'text-neutral-500' : balanced && !over ? 'text-brand-800' : 'text-danger-700'}`}>
                     Allocated {fmtQty(sum, item.uom)} of {fmtQty(n(inspected), item.uom)}
@@ -381,10 +388,11 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <QtyInput label="Pass" value={pass} onChange={setPass} uom={item.uom} tone="text-brand-800" />
-                <QtyInput label="Reject" value={reject} onChange={setReject} uom={item.uom} tone="text-danger-700" />
-                <QtyInput label="Rework" value={rework} onChange={setRework} uom={item.uom} />
+              {lineUnit.confirm}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <QtyInput label="Pass" value={pass} onChange={setPass} unit={lineUnit.display} step={lineUnit.step} tone="text-brand-800" />
+                <QtyInput label="Reject" value={reject} onChange={setReject} unit={lineUnit.display} step={lineUnit.step} tone="text-danger-700" />
+                <QtyInput label="Rework" value={rework} onChange={setRework} unit={lineUnit.display} step={lineUnit.step} />
               </div>
               {n(reject) > 0 && (
                 <label className="block">
@@ -532,10 +540,14 @@ function InspectionBatchEditor({ flow, batch, onCancel, onSaved }: { flow: Workf
     }
   };
 
+  // A recorded batch keeps the line's unit; pieces are whole.
   const qty = (label: string, value: string, set: (v: string) => void) => (
     <label className="block">
       <span className="text-[11px] font-semibold text-neutral-600">{label}</span>
-      <input type="number" min="0" step="any" value={value} onChange={(e) => set(e.target.value)} className={`${FIELD} mt-0.5 text-right tabular-nums`} />
+      <div className="mt-0.5 flex items-center gap-1.5">
+        <input type="number" min="0" step={String(batch.uom).toUpperCase() === 'PCS' ? 1 : 'any'} value={value} onChange={(e) => set(e.target.value)} className={`${FIELD} min-w-0 text-right tabular-nums`} />
+        <UnitSwitch value={batch.uom} locked lockedReason="A recorded inspection keeps the unit it was recorded in." />
+      </div>
     </label>
   );
 

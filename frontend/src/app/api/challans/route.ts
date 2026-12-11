@@ -442,6 +442,9 @@ export async function POST(request: Request) {
       if (!Number.isFinite(qty) || qty <= 0) {
         return NextResponse.json({ error: `Item ${index + 1}: enter a quantity greater than zero.` }, { status: 400 });
       }
+      if (itemUnits[index] === 'PCS' && !Number.isInteger(Math.round(qty * 1000) / 1000)) {
+        return NextResponse.json({ error: `Item ${index + 1}: pieces (PCS) must be a whole number.` }, { status: 400 });
+      }
       try {
         extrasOfItem(item, index);
       } catch (e: any) {

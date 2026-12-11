@@ -738,6 +738,7 @@ export const recuttingHandlers = {
   getItem,
   updateItem: generic.updateItem,
   correctFabricStatus: generic.correctFabricStatus,
+  correctUnit: generic.correctUnit,
   createAllocations,
   updateAllocation,
   cancelAllocation,

@@ -289,12 +289,14 @@ function IssueChallanContent() {
         priority,
         status: 'ISSUED',
         issuedDate: challanDate,
-        fabricIn: singleUnit ? tracking.fabricIn : undefined,
+        // The tracking figures are the sheet's pieces; they are sent only when they are in the lines' unit. Otherwise
+        // the challan's totals come from its lines, each in its own unit (pieces are never stored as metres).
+        fabricIn: singleUnit && tracking.fabricUnit === singleUnit ? tracking.fabricIn : undefined,
         defectivePieces: tracking.defectivePieces,
-        defectiveUnit: tracking.defectivePieces > 0 ? tracking.fabricUnit : undefined,
+        defectiveUnit: tracking.defectivePieces > 0 ? tracking.fabricUnit : undefined, // the unit the defective count was entered in
         defectiveShelfLocation: tracking.defectiveShelfLocation,
         defectReason: tracking.defectReason,
-        fabricOut: singleUnit ? tracking.fabricOut : undefined,
+        fabricOut: singleUnit && tracking.fabricUnit === singleUnit ? tracking.fabricOut : undefined,
         fabricUnit: singleUnit || undefined,
         detectedFromDepartment: 'PROGRAMMING',
         // Only what the user typed; design, serial, dates and quantities are saved in their own fields.

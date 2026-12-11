@@ -74,6 +74,12 @@ export function qc1LineQuantities(items, body) {
     for (const [name, v] of [['Inspected', row.inspected], ['Passed', row.passed], ['Shrinkage', row.shrinkage], ['Rework', row.rework], ['Hold', row.hold]]) {
       if (!Number.isFinite(v) || v < 0) return { ok: false, error: `${label}: ${name} quantity cannot be negative.` };
     }
+    // Pieces are counted whole; recording exactly what an older fractional line received is allowed.
+    if (unit === 'PCS') {
+      for (const [name, v] of [['Inspected', row.inspected], ['Passed', row.passed], ['Shrinkage', row.shrinkage], ['Rework', row.rework], ['Hold', row.hold]]) {
+        if (!Number.isInteger(round(v)) && Number.isInteger(round(item.quantity))) return { ok: false, error: `${label}: ${name} quantity must be a whole number of pieces (PCS).` };
+      }
+    }
     const outcomes = round(row.passed + row.shrinkage + row.rework + row.hold);
     if (row.inspected <= 0 && outcomes <= 0) continue; // this line is not part of this inspection
     if (row.inspected <= 0) return { ok: false, error: `${label}: Quantity Inspected must be greater than 0.` };

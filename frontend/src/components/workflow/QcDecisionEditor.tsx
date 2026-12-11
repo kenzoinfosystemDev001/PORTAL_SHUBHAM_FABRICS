@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { BTN_PRIMARY, BTN_QUIET, FIELD, Notice, fetchJson, fmtDate, fmtQty } from '@/components/workflow/WorkflowUi';
 import { HOLD_REASONS } from '@/lib/holds.mjs';
 import type { WorkflowView } from '@/lib/workflow-views';
+import { UnitSwitch } from '@/components/common/UnitSwitch';
 
 // Change a QC decision (POST <api>/items/:id/decision): the recorded option is shown ticked; untick it, tick the
 // correct one (REJECT, REWORK or HOLD), enter how much of the quantity changes and why, confirm, and the server moves
@@ -132,8 +133,8 @@ export function QcDecisionEditor({
         <label className="block">
           <span className="text-[11px] font-semibold text-neutral-600">Affected quantity (up to {fmtQty(max, item.uom)})</span>
           <div className="mt-0.5 flex items-center gap-1.5">
-            <input type="number" min="0" max={max} step="any" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${FIELD} text-right tabular-nums`} />
-            <span className="text-xs text-neutral-500">{item.uom}</span>
+            <input type="number" min="0" max={max} step={String(item.uom).toUpperCase() === 'PCS' ? 1 : 'any'} value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${FIELD} min-w-0 text-right tabular-nums`} />
+            <UnitSwitch value={item.uom} locked lockedReason="A recorded decision keeps the line's unit." />
           </div>
         </label>
       )}

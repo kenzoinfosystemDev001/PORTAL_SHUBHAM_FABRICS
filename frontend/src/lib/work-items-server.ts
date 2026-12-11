@@ -34,6 +34,7 @@ import { MIXED_UNIT, secondUnitOf } from '@/lib/challan-units.mjs';
 import { STITCHED_CLOTHES_UNIT } from '@/lib/material-type.mjs';
 import { stitchedAvailable, validateStitchedOutputEntry, validateStitchedTransferLines } from '@/lib/stitched-clothes.mjs';
 import { passUnitCheck } from '@/lib/legacy-metre.mjs';
+import { departmentAllowsUnitCorrection, unitCorrectionAllowedFor, unitCorrectionCheck, unitMismatchError } from '@/lib/unit-correction.mjs';
 import { legacyMetreStatuses, withLegacyMetre } from '@/lib/legacy-metre-server';
 import { lineExtrasOf, lineExtrasWriter } from '@/lib/challan-item-average';
 import { routeQcDecisions } from '@/lib/rework-routing-server';
@@ -581,7 +582,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
         const line = byId.get(item.id);
         if (!line) throw new WorkRequestError(`Enter the received quantity for line ${index + 1} (${nameOf(item)}).`);
         // Every department refuses more than was dispatched unless its config opts out (strictReceipt: false).
-        const parsed = parseReceivedQuantity(line.receivedQuantity, item.expectedQuantity, { allowExcess: cfg.strictReceipt === false });
+        const parsed = parseReceivedQuantity(line.receivedQuantity, item.expectedQuantity, { allowExcess: cfg.strictReceipt === false, unit: item.uom });
         if (!parsed.ok) throw new WorkRequestError(`Line ${index + 1} (${nameOf(item)}): ${parsed.error} (${item.uom})`);
         const received = parsed.received;
         if (cfg.garmentStock && item.uom !== INVENTORY_UNIT && !legacy.get(item.id)?.eligible) {
@@ -725,6 +726,8 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       const item = await prisma.departmentWorkItem.findFirst({ where: { id, ...dept } });
       if (!item) throw new WorkRequestError('Work item not found.', 404);
       if (cfg.qc || cfg.allocation) return NextResponse.json({ data: await updateQcNotes(item, body, user.id) });
+      const mismatch = unitMismatchError(item, body?.uom);
+      if (mismatch) throw new WorkRequestError(mismatch, 409);
       // Production departments also record what was taken in and what was found defective.
       const production = cfg.production ? validateProductionUpdate(item, body) : null;
       if (production && !production.ok) throw new WorkRequestError(production.error);
@@ -742,8 +745,9 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       }
       const now = new Date();
       const saved = await prisma.$transaction(async (tx) => {
+        // The unit too: figures read in one unit are never saved after the line changed to the other.
         const res = await tx.departmentWorkItem.updateMany({
-          where: { id, updatedAt: item.updatedAt },
+          where: { id, updatedAt: item.updatedAt, uom: item.uom },
           data: {
             status: check.status,
             processedQuantity: check.processedQuantity,
@@ -926,6 +930,54 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       return NextResponse.json({ data: saved });
     }, 'Failed to correct the fabric status.');
 
+  /**
+   * PATCH items/:id/unit  { uom: MTR|PCS, reason? } — the line's unit, while nothing has been recorded on it
+   * (lib/unit-correction.mjs). The quantities keep their numbers; nothing is converted. Audited. Asking for the unit
+   * the line already has returns it unchanged, so a repeated request is harmless.
+   */
+  const correctUnit = (request: Request, id: string) =>
+    guarded(request, cfg, async (user) => {
+      if (!departmentAllowsUnitCorrection(cfg) || !unitCorrectionAllowedFor(cfg.code)) {
+        throw new WorkRequestError(`${cfg.label} lines keep the unit they were received in.`, 409);
+      }
+      const body = await request.json().catch(() => ({}));
+      const next = String(body?.uom ?? '').trim().toUpperCase();
+      const reason = textOf(body?.reason, 300);
+      const found = await prisma.departmentWorkItem.findFirst({ where: { id, ...dept }, select: { id: true } });
+      if (!found) throw new WorkRequestError('Work item not found.', 404);
+      const saved = await prisma.$transaction(async (tx) => {
+        // Lock the line first (as a HOLD does), then read it: a HOLD, save, inspection or allocation made at the same
+        // moment either finishes first and is seen here, or waits and then fails its own guard on the changed line.
+        await tx.departmentWorkItem.update({ where: { id }, data: { updatedAt: new Date() } });
+        const item = await tx.departmentWorkItem.findUniqueOrThrow({ where: { id }, include: { transfers: { select: { id: true } }, inspections: { select: { id: true } }, allocations: { select: { id: true } } } });
+        const [holds, stitchedOutputs, downstream] = await Promise.all([
+          tx.departmentHold.count({ where: { sourceType: 'WORK_ITEM', sourceId: id } }),
+          tx.stitchedOutputRecord.count({ where: { workItemId: id } }),
+          tx.departmentWorkItem.count({ where: { sourceWorkItemId: id } }),
+        ]);
+        const check = unitCorrectionCheck(item, { next, extra: { holds, stitchedOutputs, downstream } });
+        if (!check.ok) throw new WorkRequestError(check.error, check.code === 'UNIT' || check.code === 'WHOLE' ? 400 : 409);
+        if (check.to === check.from) return { item: null, changed: false };
+        const res = await tx.departmentWorkItem.updateMany({ where: { id, uom: check.from, status: 'RECEIVED' }, data: { uom: check.to! } });
+        if (res.count !== 1) throw new WorkRequestError('This line was changed by someone else. Refresh and try again.', 409);
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            action: `${cfg.code}_UNIT_CORRECTED`,
+            entity: 'DepartmentWorkItem',
+            entityId: id,
+            beforeState: JSON.stringify({ itemNumber: item.itemNumber, uom: check.from, expectedQuantity: item.expectedQuantity, receivedQuantity: item.receivedQuantity, inboundChallanItemId: item.inboundChallanItemId }),
+            afterState: JSON.stringify({ uom: check.to, expectedQuantity: item.expectedQuantity, receivedQuantity: item.receivedQuantity, reason, converted: false }),
+          },
+        });
+        return { item, changed: true };
+      }, TX);
+      const data = (await withLegacyMetre([await prisma.departmentWorkItem.findUniqueOrThrow({ where: { id }, include: WORK_ITEM_INCLUDE })]))[0];
+      if (!saved.changed) return NextResponse.json({ data, unchanged: true });
+      const qty = saved.item!.receivedQuantity ?? saved.item!.expectedQuantity;
+      return NextResponse.json({ data, message: `${saved.item!.itemNumber}: unit corrected from ${saved.item!.uom} to ${data.uom}; ${qty} ${data.uom} (not converted).` });
+    }, 'Failed to correct the unit.');
+
   const INSPECT_ENDPOINT = `${cfg.code}_INSPECTION`;
 
   /**
@@ -950,6 +1002,8 @@ export function workflowHandlers(cfg: WorkflowConfig) {
 
       const item = await prisma.departmentWorkItem.findFirst({ where: { id, ...dept } });
       if (!item) throw new WorkRequestError('Work item not found.', 404);
+      const mismatch = unitMismatchError(item, body?.uom);
+      if (mismatch) throw new WorkRequestError(mismatch, 409);
       const check = validateInspection(item, body);
       if (!check.ok) throw new WorkRequestError(check.error);
       const checkpoints = cfg.qc.checkpoints ? validateCheckpoints(cfg.qc.checkpoints, body.checkpoints, check) : null;
@@ -975,7 +1029,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
           const status = qcStatusOf({ ...after, ...routed });
           // The guard on the inspected total means two inspectors can never count the same quantity.
           const res = await tx.departmentWorkItem.updateMany({
-            where: { id, processedQuantity: item.processedQuantity, updatedAt: item.updatedAt },
+            where: { id, processedQuantity: item.processedQuantity, updatedAt: item.updatedAt, uom: item.uom },
             data: {
               processedQuantity: after.processedQuantity,
               passedQuantity: after.passedQuantity,
@@ -1764,6 +1818,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
     getItem,
     updateItem,
     correctFabricStatus,
+    correctUnit,
     recordStitchedOutput,
     inspectItem,
     editInspection,

@@ -109,6 +109,10 @@ export function validateHold(line, input) {
   const outstanding = outstandingOf(line);
   if (outstanding <= 0) return { ok: false, error: 'Nothing of this line is left in the department to hold.' };
   if (round(quantity) > outstanding) return { ok: false, error: `Only ${outstanding} ${line.unit} of this line is left in the department.` };
+  // Pieces are held whole; holding exactly what is left of an older fractional line is allowed.
+  if (line.unit === 'PCS' && !Number.isInteger(round(quantity)) && round(quantity) !== round(outstanding)) {
+    return { ok: false, error: 'HOLD quantity must be a whole number of pieces (PCS).' };
+  }
   return { ok: true, reason, reasonOther, remarks: text(input?.remarks, 1000), quantity: round(quantity) };
 }
 
@@ -123,5 +127,8 @@ export function validateRelease(hold, remaining, input) {
   const quantity = raw === undefined || raw === null || raw === '' ? remaining : Number(raw);
   if (!Number.isFinite(quantity) || quantity <= 0) return { ok: false, error: 'Enter a release quantity greater than zero.' };
   if (round(quantity) > round(remaining)) return { ok: false, error: `Only ${round(remaining)} ${hold.unit} is on HOLD.` };
+  if (String(hold.unit || '').toUpperCase() === 'PCS' && !Number.isInteger(round(quantity)) && round(quantity) !== round(remaining)) {
+    return { ok: false, error: 'Release quantity must be a whole number of pieces (PCS).' };
+  }
   return { ok: true, quantity: round(quantity), remarks: text(input?.remarks, 1000) };
 }

@@ -3,7 +3,7 @@
 // or framework imports. Quantity flow per line: received -> allocated (line unit) -> cut (cut unit,
 // never converted automatically) -> transferred to Stitching.
 
-import { heldOf, holdNote, receivedBasis } from './work-items.mjs';
+import { heldOf, holdNote, receivedBasis, wholePiecesError } from './work-items.mjs';
 import { headerUnitOf, unitOf } from './challan-units.mjs';
 import { checkSourceSelection, distinct } from './challan-sheets.mjs';
 
@@ -124,6 +124,10 @@ export function validateAllocationRows(item, existing, rows) {
     if (!CUT_UNITS.includes(/** @type {any} */ (cutUom))) return { ok: false, error: `${n}: choose the unit (MTR or PCS) for the cut quantity.` };
     const rawCut = row.cutQuantity === undefined || row.cutQuantity === null || row.cutQuantity === '' ? 0 : Number(row.cutQuantity);
     if (!Number.isFinite(rawCut) || rawCut < 0) return { ok: false, error: `${n}: cut quantity must be zero or more.` };
+    const wholeAllocated = wholePiecesError(item.uom, allocatedQuantity, `${n}: allocated quantity`, [unallocated(item, existing)]);
+    if (wholeAllocated) return { ok: false, error: wholeAllocated };
+    const wholeCut = wholePiecesError(cutUom, rawCut, `${n}: cut quantity`);
+    if (wholeCut) return { ok: false, error: wholeCut };
     if (cutUom === item.uom && round(rawCut) > round(allocatedQuantity)) {
       return { ok: false, error: `${n}: cut quantity cannot exceed the allocated ${round(allocatedQuantity)} ${item.uom}.` };
     }
@@ -155,6 +159,8 @@ export function validateCut(allocation, cutQuantity) {
   if (!Number.isFinite(cut) || cut < 0) return { ok: false, error: 'Cut quantity must be zero or more.' };
   const sent = round(allocation.transferredQuantity);
   if (round(cut) < sent) return { ok: false, error: `${sent} ${allocation.cutUom} has already gone to Stitching; the cut quantity cannot be lower.` };
+  const whole = wholePiecesError(allocation.cutUom, cut, 'Cut quantity', [allocation.cutQuantity]);
+  if (whole) return { ok: false, error: whole };
   if (allocation.cutUom === allocation.allocatedUom && round(cut) > round(allocation.allocatedQuantity)) {
     return { ok: false, error: `Cut quantity cannot exceed the allocated ${round(allocation.allocatedQuantity)} ${allocation.allocatedUom}.` };
   }
@@ -220,6 +226,8 @@ export function validateStitchingLines(lines, allocationsById, sourceChallanIds 
     const quantity = Number(line.quantity);
     if (!Number.isFinite(quantity) || quantity <= 0) return { ok: false, error: `Line ${n}: enter a quantity greater than zero.` };
     const ready = readyForStitching(a);
+    const whole = wholePiecesError(unit, quantity, `Line ${n}: quantity`, unit === a.cutUom ? [ready] : []);
+    if (whole) return { ok: false, error: whole };
     if (ready <= 0) return { ok: false, error: `Line ${n}: nothing of ${a.allocationNumber} is cut and not yet issued.` };
     if (unit === a.cutUom && round(quantity) > ready) return { ok: false, error: `Line ${n}: only ${ready} ${a.cutUom} of ${a.allocationNumber} is cut and not yet issued.` };
     if (unit !== a.cutUom && round(quantity) > maxConverted(ready, a.cutUom, unit)) {

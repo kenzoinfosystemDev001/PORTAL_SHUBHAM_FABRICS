@@ -111,12 +111,33 @@ export function workStages(process, next) {
 const round = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 
 /**
+ * Pieces are whole: a PCS quantity entered now must be a whole number. A figure equal to one already allowed (the
+ * value saved before, or exactly what is left on a line that holds a fraction from earlier records) is accepted, so
+ * older lines can still be finished. MTR may have decimals.
+ * @param {string | null | undefined} unit
+ * @param {number} value
+ * @param {string} label
+ * @param {Array<number | null | undefined>} [allowed]
+ * @returns {string | null} the error, or null
+ */
+export function wholePiecesError(unit, value, label, allowed = []) {
+  if (String(unit || '').toUpperCase() !== 'PCS') return null;
+  const v = round(value);
+  if (Number.isInteger(v)) return null;
+  if (allowed.some((a) => a !== null && a !== undefined && round(a) === v)) return null;
+  return `${label} must be a whole number of pieces (PCS).`;
+}
+
+/**
  * A received quantity as entered on a receipt line. Blank is an error (never read as 0, which would close
  * the line and lose the sender's quantity); more than was dispatched is refused unless `allowExcess`.
  * Shortages are always accepted: the receipt records them.
+ * @param {unknown} raw
+ * @param {number} dispatched
+ * @param {{ allowExcess?: boolean, unit?: string | null }} [options] unit: PCS receipts must be whole pieces
  * @returns {{ ok: true, received: number } | { ok: false, error: string }}
  */
-export function parseReceivedQuantity(raw, dispatched, { allowExcess = false } = {}) {
+export function parseReceivedQuantity(raw, dispatched, { allowExcess = false, unit = null } = {}) {
   if (raw === undefined || raw === null || String(raw).trim() === '') return { ok: false, error: 'Enter the received quantity.' };
   const qty = Number(raw);
   if (!Number.isFinite(qty) || qty < 0) return { ok: false, error: 'Received quantity must be zero or more.' };
@@ -124,6 +145,8 @@ export function parseReceivedQuantity(raw, dispatched, { allowExcess = false } =
   if (!allowExcess && received > round(dispatched)) {
     return { ok: false, error: `Received ${received} is more than the ${round(dispatched)} dispatched.` };
   }
+  const whole = wholePiecesError(unit, received, 'Received quantity', [dispatched]);
+  if (whole) return { ok: false, error: whole };
   return { ok: true, received };
 }
 
@@ -265,6 +288,11 @@ export function validateInspection(item, input) {
         : `Only ${open} ${item.uom} is still uninspected.`,
     };
   }
+  // Pieces are counted whole; finishing exactly what is left of an older fractional line is allowed.
+  for (const [label, v] of /** @type {Array<[string, number]>} */ ([['Inspected quantity', inspected], ['PASS quantity', pass], ['REJECT quantity', reject], ['REWORK quantity', rework]])) {
+    const whole = Number.isInteger(round(open)) ? wholePiecesError(item.uom, v, label) : null;
+    if (whole) return { ok: false, error: whole };
+  }
   const sum = round(pass + reject + rework);
   if (sum !== round(inspected)) {
     return { ok: false, error: `PASS + REJECT + REWORK (${sum}) must equal the inspected quantity (${round(inspected)} ${item.uom}).` };
@@ -340,6 +368,8 @@ export function validateWorkUpdate(item, input) {
     const parsed = Number(input.processedQuantity);
     if (!Number.isFinite(parsed) || parsed < 0) return { ok: false, error: 'Processed quantity must be zero or more.' };
     processed = round(parsed);
+    const whole = wholePiecesError(item.uom, processed, 'Processed quantity', [item.processedQuantity, receivedBasis(item)]);
+    if (whole) return { ok: false, error: whole };
   }
   if (processed > received) return { ok: false, error: `Processed quantity cannot exceed the received ${received} ${item.uom}.` };
   // Held quantity is never processed: more processed than before may not reach into the HOLD.
@@ -393,6 +423,10 @@ export function validateProductionUpdate(item, input) {
   if (!Number.isFinite(taken) || taken < 0) return { ok: false, error: 'Quantity taken into production must be zero or more.' };
   if (!Number.isFinite(defect) || defect < 0) return { ok: false, error: 'Defective quantity must be zero or more.' };
   const received = receivedBasis(item);
+  const wholeTaken = wholePiecesError(item.uom, taken, 'Quantity taken into production', [item.takenQuantity, received]);
+  if (wholeTaken) return { ok: false, error: wholeTaken };
+  const wholeDefect = wholePiecesError(item.uom, defect, 'Defective quantity', [item.defectQuantity]);
+  if (wholeDefect) return { ok: false, error: wholeDefect };
   if (round(taken) > received) return { ok: false, error: `Quantity taken into production cannot exceed the received ${received} ${item.uom}.` };
   const takeLimit = round(received - heldOf(item));
   if (round(taken) > round(item.takenQuantity) && round(taken) > takeLimit) {
@@ -444,6 +478,8 @@ export function validateTransferLines(lines, itemsById, departmentCode, kind = '
     const quantity = Number(line.quantity);
     if (!Number.isFinite(quantity) || quantity <= 0) return { ok: false, error: `Line ${n}: enter a quantity greater than zero.` };
     const available = availableFor(item, kind);
+    const whole = wholePiecesError(item.uom, quantity, `Line ${n}: quantity of ${item.fabricName}`, [available]);
+    if (whole) return { ok: false, error: whole };
     const total = round((sent.get(line.workItemId) || 0) + quantity);
     sent.set(line.workItemId, total);
     if (total > available) {
