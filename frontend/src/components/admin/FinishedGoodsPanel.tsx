@@ -396,6 +396,21 @@ export function FinishedGoodsPanel({ onOpenSheets }: { onOpenSheets?: (count: nu
         </div>
       )}
 
+      {/* Legacy metre garments: held in their own unit, never added to the PCS figures above. */}
+      {overview?.ownUnit?.lines > 0 && (
+        <div className="px-3 py-2.5 rounded-xl border border-neutral-200 bg-white text-xs text-neutral-700">
+          <p className="font-semibold text-neutral-900">
+            {overview.ownUnit.lines} legacy record{overview.ownUnit.lines === 1 ? '' : 's'} held in metres, not counted in PCS:{' '}
+            {Object.entries(overview.ownUnit.byUnit as Record<string, { received: number }>)
+              .map(([u, v]) => `${(Number(v.received) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${u}`)
+              .join(' · ')}
+          </p>
+          <p className="mt-0.5">
+            {(overview.ownUnit.records || []).map((r: any) => `${r.itemNumber} (${r.garment}, ${r.program?.programSerialNo || r.program?.programNumber || '—'}, ${r.received} ${r.uom})`).join('; ')}
+          </p>
+        </div>
+      )}
+
       <section className="bg-white border border-neutral-200 rounded-2xl shadow-xs overflow-hidden">
         <div className="px-4 pt-3 border-b border-neutral-200 overflow-x-auto">
           <div className="flex gap-1 w-max" role="tablist" aria-label="Inventory views">

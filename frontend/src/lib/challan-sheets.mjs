@@ -88,8 +88,10 @@ export function challanSheetRefs(challan) {
  * @template T
  * @param {ReadonlyArray<T & { inboundChallanId?: string | null, inboundChallan?: any, programId?: string | null, program?: any, uom?: string }>} records
  * @param {(record: T) => number} available
+ * @param {(record: any) => string} [unitOf] unit the available quantity is counted in (default: the line's own uom;
+ *   Stitched Clothes challans pass PCS, because what moves is stitched garments, not the cut quantity)
  */
-export function incomingChallanOptions(records, available) {
+export function incomingChallanOptions(records, available, unitOf = (record) => record.uom) {
   const groups = new Map();
   for (const record of records || []) {
     const id = record.inboundChallanId || NO_INCOMING_CHALLAN;
@@ -100,7 +102,7 @@ export function incomingChallanOptions(records, available) {
     }
     group.lines.push(record);
     if (record.programId && !group.sheets.has(record.programId)) group.sheets.set(record.programId, record.program || { id: record.programId });
-    addTotals(group.available, totalsByUnit([{ quantity: available(record), uom: record.uom }]));
+    addTotals(group.available, totalsByUnit([{ quantity: available(record), uom: unitOf(record) }]));
   }
   const when = (g) => new Date(g.challan?.issuedDate || g.challan?.createdAt || 0).getTime();
   return Array.from(groups.values())

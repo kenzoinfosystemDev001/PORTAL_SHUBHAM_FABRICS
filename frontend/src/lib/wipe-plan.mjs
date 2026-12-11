@@ -40,7 +40,8 @@ export const WIPE_PLAN = [
   },
   {
     label: 'Dyeing orders and department work',
-    tables: ['departmentWorkItem', 'dyeingOrder'],
+    // Stitched output records reference their work item and program, so they are deleted first.
+    tables: ['stitchedOutputRecord', 'departmentWorkItem', 'dyeingOrder'],
   },
   {
     label: 'Challans',

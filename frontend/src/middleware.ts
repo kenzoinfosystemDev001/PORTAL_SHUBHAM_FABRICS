@@ -19,6 +19,26 @@ const PUBLIC_API_PATHS = new Set([
   '/api/branding/login-background',
 ]);
 const PUBLIC_PAGE_PATHS = new Set(['/login']);
+// Sign-in fields (app/login/LoginScreen.tsx). They never belong in a URL; a page request that carries them (an old
+// link or bookmark from before the form posted) is redirected without them before anything renders, so the page
+// never echoes them back and the address bar and history keep only the clean URL.
+const CREDENTIAL_PARAMS = ['mes-station-id', 'mes-station-pin', 'password', 'pin'];
+
+function withoutCredentials(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  let found = false;
+  for (const name of CREDENTIAL_PARAMS) {
+    if (url.searchParams.has(name)) {
+      url.searchParams.delete(name);
+      found = true;
+    }
+  }
+  if (!found) return null;
+  const response = NextResponse.redirect(url, 303);
+  response.headers.set('Cache-Control', 'no-store');
+  response.headers.set('Referrer-Policy', 'no-referrer');
+  return response;
+}
 
 function forwardWithIdentity(request: NextRequest, claims: SessionClaims | null) {
   const headers = new Headers(request.headers);
@@ -38,7 +58,12 @@ export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isApi = pathname === '/api' || pathname.startsWith('/api/');
 
-  if (isApi ? PUBLIC_API_PATHS.has(pathname) : PUBLIC_PAGE_PATHS.has(pathname)) {
+  if (!isApi) {
+    const scrubbed = withoutCredentials(request);
+    if (scrubbed) return scrubbed;
+  }
+
+  if (isApi ?PUBLIC_API_PATHS.has(pathname) : PUBLIC_PAGE_PATHS.has(pathname)) {
     return forwardWithIdentity(request, null);
   }
 

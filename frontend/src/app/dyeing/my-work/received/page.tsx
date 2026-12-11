@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DeleteRecordButton } from '@/components/common/DeleteRecordDialog';
+import { RowActionStack, ROW_DELETE_CLASS, ROW_PRIMARY_CLASS } from '@/components/common/RowActions';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, Search } from 'lucide-react';
 import { DepartmentStockView } from '@/components/DepartmentStockView';
@@ -171,22 +172,23 @@ function ReceivedFabricContent() {
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(availableForQc(o), o.uom)}</td>
                       <td className="py-3 px-3"><StatusBadge status={o.status} /></td>
                       <td className="py-3 px-3 text-xs whitespace-nowrap"><DeadlineText program={o.program} /></td>
-                      <td className="py-3 px-3 text-right">
-                        <Link
-                          href={`/dyeing/my-work/process?orderId=${o.id}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900 whitespace-nowrap"
-                        >
-                          <span>{o.status === 'RECEIVED' ? 'Start' : 'Continue'}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                        {/* A receipt entered by mistake goes back to Awaiting Receipt, only while nothing was done with it. */}
-                        <DeleteRecordButton
-                          target={{ kind: 'RECEIPT_DYEING_ORDER', id: o.id, label: o.orderNumber }}
-                          onDeleted={(m) => {
-                            setNotice(m);
-                            load();
-                          }}
-                        />
+                      <td className="py-3 px-3 text-right align-middle">
+                        <RowActionStack>
+                          <Link href={`/dyeing/my-work/process?orderId=${o.id}`} className={ROW_PRIMARY_CLASS}>
+                            <span>{o.status === 'RECEIVED' ? 'Start' : 'Continue'}</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                          {/* A receipt entered by mistake goes back to Awaiting Receipt, only while nothing was done with it. */}
+                          <DeleteRecordButton
+                            className={ROW_DELETE_CLASS}
+                            text="Delete"
+                            target={{ kind: 'RECEIPT_DYEING_ORDER', id: o.id, label: o.orderNumber }}
+                            onDeleted={(m) => {
+                              setNotice(m);
+                              load();
+                            }}
+                          />
+                        </RowActionStack>
                       </td>
                     </tr>
                   ))}

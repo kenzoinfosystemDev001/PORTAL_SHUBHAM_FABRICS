@@ -157,7 +157,13 @@ async function setup() {
   });
   console.log('✓ Stitching user ready: stitching');
 
-  // 8. Finishing Department & User
+  // 8. Finishing Department & User. The department must exist: Finishing work lines and challans reference it.
+  // Created when missing; an existing Finishing department is left exactly as it is.
+  await prisma.department.upsert({
+    where: { code: 'FINISHING' },
+    update: {},
+    create: { code: 'FINISHING', name: 'Finishing Department', sequenceOrder: 12, description: 'Garment finishing after stitching' },
+  });
 
   const finishingUser = await upsertUser({
     where: { username: 'finishing' },

@@ -27,6 +27,36 @@ const dept = { departmentCode: cfg.code };
 // The earlier Packing module's finished-goods ledger, shown as history only.
 const LEGACY_LEDGER_DEPARTMENT = 'FINISHED_GOODS';
 const MAX_ROWS = 2000;
+/** Finished garments counted in pieces: the only records in PCS totals and the only ones that can be packed. */
+const isPieces = (item: { uom?: string | null }) => item.uom === INVENTORY_UNIT;
+/** Status of a record kept in another unit (see toRecord). */
+const OWN_UNIT_STATUS = 'OWN_UNIT';
+
+/** Records kept in another unit, per unit (never added to pieces): lines, and quantity received. */
+function ownUnitSummary(items: any[]) {
+  const records = items.filter((i) => i.status !== 'AWAITING_RECEIPT' && !isPieces(i));
+  const byUnit: Record<string, { lines: number; received: number }> = {};
+  for (const i of records) {
+    const u = String(i.uom || 'UNKNOWN');
+    byUnit[u] = byUnit[u] || { lines: 0, received: 0 };
+    byUnit[u].lines += 1;
+    byUnit[u].received = Math.round((byUnit[u].received + stockOf(i).received) * 1000) / 1000;
+  }
+  return {
+    lines: records.length,
+    byUnit,
+    records: records.slice(0, 50).map((i) => ({
+      id: i.id,
+      itemNumber: i.itemNumber,
+      garment: garmentLabel(i),
+      uom: i.uom,
+      received: stockOf(i).received,
+      program: i.program,
+      challanNumber: i.inboundChallan?.challanNumber || null,
+      receivedAt: i.receivedAt,
+    })),
+  };
+}
 
 const RECORD_INCLUDE = {
   program: { select: PROGRAM_SELECT },
@@ -92,12 +122,15 @@ function toRecord(item: any, imageOf: ImageMap) {
     colour: item.colour,
     garment: garmentLabel(item),
     uom: item.uom,
+    // Packing counts pieces. A record kept in another unit (a legacy metre line, lib/legacy-metre.mjs) is held and
+    // traced in that unit, is never packed in pieces and is never added to a PCS figure.
+    packable: isPieces(item),
     dispatchedQuantity: item.expectedQuantity,
     priority: item.priority,
     receivedAt: item.receivedAt,
     receivedBy: item.receivedBy,
     receiptRemarks: item.receiptRemarks,
-    status: inventoryStatus(item),
+    status: isPieces(item) ? inventoryStatus(item) : OWN_UNIT_STATUS,
     stock: stockOf(item),
     latestPackingDate: latest?.packingDate || null,
     lastActivityAt: activity.length ? new Date(Math.max(...activity)) : null,
@@ -201,6 +234,8 @@ function challanView(c: any, imageOf: ImageMap) {
       colour: w.colour,
       garment: garmentLabel(w),
       uom: w.uom,
+      // Lines in another unit: whether the server proved them legacy metre lines (lib/legacy-metre.mjs).
+      legacyMetre: w.legacyMetre,
       dispatchedQuantity: w.expectedQuantity,
       receivedQuantity: w.status === 'AWAITING_RECEIPT' ? null : w.receivedQuantity ?? w.expectedQuantity,
       receiptRemarks: w.receiptRemarks,
@@ -279,8 +314,9 @@ export const listRecords = (request: Request) =>
     const imageOf = await imagesFor(rows.map((r) => r.programId));
     let records = rows.map((r) => toRecord(r, imageOf));
     const status = p.get('status');
-    if (status === 'OPEN') records = records.filter((r) => r.stock.remaining > 0);
-    else if (status === 'AVAILABLE') records = records.filter((r) => r.stock.available > 0);
+    // Packing lists hold pieces only; a record in another unit is listed under its own status.
+    if (status === 'OPEN') records = records.filter((r) => r.packable && r.stock.remaining > 0);
+    else if (status === 'AVAILABLE') records = records.filter((r) => r.packable && r.stock.available > 0);
     else if (status) records = records.filter((r) => r.status === status);
     const sort = p.get('sort') || 'received_desc';
     const by: Record<string, (a: any, b: any) => number> = {
@@ -568,7 +604,8 @@ export const dashboard = (request: Request) =>
     ]);
     const imageOf = await imagesFor(items.map((i) => i.programId));
     const sum = (list: number[]) => list.reduce((s, q) => s + q, 0);
-    const held = items.filter((i) => i.status !== 'AWAITING_RECEIPT');
+    // Every figure below is in pieces: records kept in another unit are reported apart (ownUnit), never added in.
+    const held = items.filter((i) => i.status !== 'AWAITING_RECEIPT' && isPieces(i));
     const stocks = held.map((i) => stockOf(i));
     const views = allocations.map((a) => allocationView(a, imageOf));
     const open = views.filter((a) => a.open > 0);
@@ -605,6 +642,7 @@ export const dashboard = (request: Request) =>
           .slice(0, 10),
         recentReceipts: receipts,
         recentPacking: packingEntries,
+        ownUnit: ownUnitSummary(items),
       },
     });
   }, 'Failed to load the Inventory dashboard.');
@@ -687,11 +725,13 @@ export async function adminInventory(request: Request) {
     await syncWorkItems(cfg);
     const p = new URL(request.url).searchParams;
     const view = p.get('view') || 'overview';
-    const items = await prisma.departmentWorkItem.findMany({
+    const allItems = await prisma.departmentWorkItem.findMany({
       where: { ...dept, status: { not: 'AWAITING_RECEIPT' } },
       include: RECORD_INCLUDE,
       orderBy: { receivedAt: 'desc' },
     });
+    // Every PCS figure and row below is pieces only; records kept in another unit are reported apart (ownUnit).
+    const items = allItems.filter(isPieces);
 
     if (view === 'counts') {
       const open = new Set(items.filter((i) => stockOf(i).remaining > 0).map((i) => i.programId));
@@ -760,7 +800,7 @@ export async function adminInventory(request: Request) {
         orderBy: { createdAt: 'desc' },
         take: 200,
       }),
-      prisma.stockLedgerEntry.findMany({ where: { departmentCode: cfg.code, entryType: LEDGER.RECEIPT, createdAt: { gte: dayAgo } }, select: { quantity: true } }),
+      prisma.stockLedgerEntry.findMany({ where: { departmentCode: cfg.code, entryType: LEDGER.RECEIPT, uom: INVENTORY_UNIT, createdAt: { gte: dayAgo } }, select: { quantity: true } }),
     ]);
 
     const sum = (list: number[]) => list.reduce((s, q) => s + q, 0);
@@ -893,6 +933,7 @@ export async function adminInventory(request: Request) {
       },
       alerts,
       sheets: sheetRows,
+      ownUnit: ownUnitSummary(allItems),
       today: todayEntries.map((e) => ({ ...e, reference: e.referenceId ? packingNames.get(e.referenceId) || null : null })),
     });
   } catch (error) {

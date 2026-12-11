@@ -58,6 +58,16 @@ export interface WorkflowView {
   inspectionTitle?: string;
   /** Only this unit may be sent to `next` (Final QC -> Inventory: PCS); other lines are listed as blocked. */
   passUnit?: string;
+  /** What `next` receives, in the blocked-line notice (e.g. "stitched garments"). */
+  passNoun?: string;
+  /** Material the screens name this work by: Cutting Pieces or Stitched Clothes (lib/material-type.mjs). */
+  materialLabel?: string;
+  /** Stitching: garments are recorded in PCS (stitched output), and the outgoing challan carries those pieces. */
+  stitchedOutput?: boolean;
+  /** Stitched clothes screens: fabric columns (fabric, colour, dyed / undyed) are hidden; garments are named by type. */
+  stitchedClothes?: boolean;
+  /** Title of the issue-challan action, when not "Issue Challan to <next>". */
+  issueLabel?: string;
 }
 
 export type ProductionCard = 'pendingInward' | 'received' | 'pending' | 'inProgress' | 'partial' | 'completed' | 'ready' | 'issued' | 'alerts' | 'overdue';
@@ -145,6 +155,12 @@ export const STITCHING_FLOW: WorkflowView = {
   material: true,
   production: true,
   noStockTab: true,
+  // Receives Cutting Pieces (MTR or PCS, as cut). Sends Stitched Clothes: completed garments in PCS only.
+  materialLabel: 'Cutting Pieces',
+  passUnit: 'PCS',
+  passNoun: 'stitched garments',
+  stitchedOutput: true,
+  issueLabel: 'Create Stitched Clothes Challan',
 };
 
 export const FINISHING_FLOW: WorkflowView = {
@@ -159,6 +175,10 @@ export const FINISHING_FLOW: WorkflowView = {
   finishedGoods: true,
   noStockTab: true,
   processTitle: 'Finishing Process',
+  materialLabel: 'Stitched Clothes',
+  passUnit: 'PCS',
+  passNoun: 'finished garments',
+  stitchedClothes: true,
   cards: ['pendingInward', 'received', 'pending', 'inProgress', 'partial', 'ready', 'issued', 'alerts', 'overdue'],
 };
 
@@ -175,6 +195,10 @@ export const STEAM_PRESS_FLOW: WorkflowView = {
   noStockTab: true,
   dispatchWords: true,
   processTitle: 'Steam Press Processing',
+  materialLabel: 'Stitched Clothes',
+  passUnit: 'PCS',
+  passNoun: 'finished garments',
+  stitchedClothes: true,
   outgoingPage: true,
   defectivePage: true,
   cards: ['pendingInward', 'received', 'pending', 'inProgress', 'partial', 'completed', 'ready', 'issued', 'overdue'],

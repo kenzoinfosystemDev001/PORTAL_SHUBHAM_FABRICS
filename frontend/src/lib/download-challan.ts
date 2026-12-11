@@ -28,6 +28,35 @@ export interface PrintedGarment {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+/**
+ * Stitched Clothes challans (lib/material-type.mjs): garment-wise totals in PCS, TOP / BOTTOM / DUPATTA / OTHER.
+ * Only PCS lines are added. A historical line still in metres is listed as not counted, never converted.
+ * Other challans print nothing here.
+ */
+function stitchedClothesTotalsHtml(challan: any): string {
+  if (challan.challanType !== 'STITCHING_TO_FINISHING' && challan.challanType !== 'FINISHING_TO_STEAM_PRESS') return '';
+  const cats = ['TOP', 'BOTTOM', 'DUPATTA', 'OTHERS'];
+  const sums = new Map<string, number>(cats.map((c) => [c, 0]));
+  let metreLines = 0;
+  for (const i of Array.isArray(challan.items) ? challan.items : []) {
+    if (i.uom !== 'PCS') {
+      metreLines += 1;
+      continue;
+    }
+    const c = String(i.garmentCategory || '').trim().toUpperCase();
+    const key = cats.includes(c) ? c : 'OTHERS';
+    sums.set(key, (sums.get(key) || 0) + (Number(i.quantity) || 0));
+  }
+  const total = Array.from(sums.values()).reduce((a, b) => a + b, 0);
+  const cell = 'padding:4px 8px;border:1px solid #d1d5db;text-align:right;';
+  return `
+      <div class="section-title">Garment totals (PCS)</div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px;">
+        <tr>${cats.map((c) => `<th style="${cell}text-align:left;">${c}</th>`).join('')}<th style="${cell}text-align:left;">Total</th></tr>
+        <tr>${cats.map((c) => `<td style="${cell}">${sums.get(c)} PCS</td>`).join('')}<td style="${cell}font-weight:700;">${total} PCS</td></tr>
+      </table>${metreLines > 0 ? `<p style="font-size:11px;color:#6b7280;margin:-6px 0 12px;">${metreLines} line${metreLines === 1 ? '' : 's'} recorded in MTR (historical) not counted here.</p>` : ''}`;
+}
+
 export interface ChallanItem {
   id?: string;
   itemDescription?: string;
@@ -113,6 +142,10 @@ export function generateChallanHtml(challan: any): string {
   } else if (fromDept === 'RECUTTING' && toDept === 'STITCHING') {
     voucherTitle = 'RECUTTING TO STITCHING CATEGORY / STYLE CHALLAN';
   }
+  // Stitched clothes (lib/material-type.mjs): garments carried on from Stitching and Finishing, counted in PCS.
+  // Keyed on the challan type, so a historical challan keeps its own lines and units under the new heading.
+  if (challan.challanType === 'STITCHING_TO_FINISHING') voucherTitle = 'STITCHED CLOTHES CHALLAN · STITCHING → FINISHING';
+  if (challan.challanType === 'FINISHING_TO_STEAM_PRESS') voucherTitle = 'STITCHED CLOTHES CHALLAN · FINISHING → STEAM PRESS';
 
   // Items
   const items: ChallanItem[] = Array.isArray(challan.items) ? challan.items : [];
@@ -334,6 +367,7 @@ export function generateChallanHtml(challan: any): string {
 
     ${userChallanRemarks(challan.remarks) ? `
     <div class="section">
+      ${stitchedClothesTotalsHtml(challan)}
       <div class="section-title">Remarks</div>
       <div class="muted">${esc(userChallanRemarks(challan.remarks))}</div>
     </div>` : ''}

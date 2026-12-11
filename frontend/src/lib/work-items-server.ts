@@ -29,8 +29,12 @@ import {
 } from '@/lib/work-items.mjs';
 import { INVENTORY_UNIT, LEDGER, garmentLabel } from '@/lib/inventory.mjs';
 import { garmentName } from '@/lib/finished-garments.mjs';
-import { ITEMS_WITH_SHEET, lineSheetId } from '@/lib/challan-sheets.mjs';
+import { ITEMS_WITH_SHEET, checkSourceSelection, distinct, lineSheetId } from '@/lib/challan-sheets.mjs';
 import { MIXED_UNIT, secondUnitOf } from '@/lib/challan-units.mjs';
+import { STITCHED_CLOTHES_UNIT } from '@/lib/material-type.mjs';
+import { stitchedAvailable, validateStitchedOutputEntry, validateStitchedTransferLines } from '@/lib/stitched-clothes.mjs';
+import { passUnitCheck } from '@/lib/legacy-metre.mjs';
+import { legacyMetreStatuses, withLegacyMetre } from '@/lib/legacy-metre-server';
 import { lineExtrasOf, lineExtrasWriter } from '@/lib/challan-item-average';
 import { routeQcDecisions } from '@/lib/rework-routing-server';
 
@@ -46,6 +50,13 @@ export interface WorkflowConfig {
   next?: { code: string; label: string; challanType: string };
   /** Only this unit may be sent to `next` (Final QC -> Inventory: finished garments in PCS). */
   passUnit?: string;
+  /** What `next` receives, named in the refusal when a line is in another unit (e.g. "stitched garments"). */
+  passNoun?: string;
+  /**
+   * Stitching: garments are counted in PCS. Output is recorded as stitched pieces (StitchedOutputRecord), and the
+   * Stitched Clothes challan to `next` carries those pieces, never the metre or piece quantity the line was received in.
+   */
+  stitchedOutput?: boolean;
   /** Recutting: lines are allocated to garment categories/styles, and challans are issued per allocation (lib/recutting-server). */
   allocation?: boolean;
   /** Production (Stitching): work is taken onto the floor, and defective quantity is kept apart from good. */
@@ -151,6 +162,10 @@ export const WORKFLOWS = {
     inbound: [{ from: 'RECUTTING', challanType: 'RECUTTING_TO_STITCHING' }],
     // Finishing takes every challan addressed to FINISHING.
     next: { code: 'FINISHING', label: 'Finishing', challanType: 'STITCHING_TO_FINISHING' },
+    // Stitched clothes: only completed garments in PCS go to Finishing. Cutting pieces in MTR never do.
+    passUnit: STITCHED_CLOTHES_UNIT,
+    passNoun: 'stitched garments',
+    stitchedOutput: true,
     production: true,
   },
   FINISHING: {
@@ -162,6 +177,8 @@ export const WORKFLOWS = {
     inbound: [{ from: 'STITCHING', challanType: 'STITCHING_TO_FINISHING' }],
     // Steam Press takes every challan addressed to STEAM_PRESS (Final QC follows Steam Press).
     next: { code: 'STEAM_PRESS', label: 'Steam Press', challanType: 'FINISHING_TO_STEAM_PRESS' },
+    passUnit: STITCHED_CLOTHES_UNIT,
+    passNoun: 'finished garments',
     production: true,
     finishedGoods: true,
   },
@@ -176,6 +193,9 @@ export const WORKFLOWS = {
       { from: 'FINAL_CHECK', challanType: 'REWORK_RETURN' },
     ],
     next: { code: 'FINAL_CHECK', label: 'Final QC', challanType: 'STEAM_PRESS_TO_FINAL_CHECK' },
+    // Pressed garments go to Final QC in PCS; only proven legacy metre lines may go in MTR (lib/legacy-metre.mjs).
+    passUnit: STITCHED_CLOTHES_UNIT,
+    passNoun: 'finished garments',
     production: true,
     finishedGoods: true,
   },
@@ -297,8 +317,8 @@ export const LINES_WITH_SHEET = ITEMS_WITH_SHEET;
 export const WORK_ITEM_INCLUDE = {
   program: { select: PROGRAM_SELECT },
   inboundChallan: {
-    // items: the fabric width of each incoming line (shown and kept when the line is issued onward).
-    select: { id: true, challanNumber: true, challanType: true, fromDepartment: true, status: true, issuedDate: true, receivedDate: true, items: { select: { id: true, width: true } } },
+    // items: the fabric width of each incoming line (shown and kept when the line is issued onward), and its unit.
+    select: { id: true, challanNumber: true, challanType: true, fromDepartment: true, status: true, issuedDate: true, receivedDate: true, items: { select: { id: true, width: true, uom: true } } },
   },
   transfers: {
     orderBy: { createdAt: 'asc' as const },
@@ -457,6 +477,27 @@ async function updateQcNotes(item: { id: string; updatedAt: Date }, body: any, a
   }, TX);
 }
 
+/** What a line can give onward for this kind: stitched garments (PCS) for Stitching, otherwise the workflow's own balance. */
+function transferAvailable(cfg: WorkflowConfig, item: any, kind: TransferKind): number {
+  return cfg.stitchedOutput && kind === 'PASS' ? stitchedAvailable(item) : availableFor(item, kind);
+}
+
+/** The unit a line leaves in: stitched garments are always PCS. */
+function transferUom(cfg: WorkflowConfig, item: { uom: string }): string {
+  return cfg.stitchedOutput ? 'PCS' : item.uom;
+}
+
+/** Checks a Stitched Clothes challan's lines (PCS) and its source challans, in place of the metre-based check. */
+function stitchedTransferCheck(lines: Array<{ workItemId: string; quantity: unknown }>, byId: Map<string, any>, sourceIds: unknown[]) {
+  const sized = validateStitchedTransferLines(lines, byId);
+  if (!sized.ok) return sized;
+  const items = lines.map((l) => byId.get(l.workItemId));
+  const source = checkSourceSelection(sourceIds, items.map((i) => ({ label: i.fabricName || i.itemNumber, inboundChallanId: i.inboundChallanId })));
+  if (!source.ok) return source;
+  const programIds = distinct(items.map((i) => i.programId));
+  return { ok: true as const, unit: STITCHED_CLOTHES_UNIT, programId: programIds[0], programIds, sourceChallanIds: source.ids };
+}
+
 /** All API handlers for one department workflow. */
 export function workflowHandlers(cfg: WorkflowConfig) {
   const dept = { departmentCode: cfg.code };
@@ -494,7 +535,10 @@ export function workflowHandlers(cfg: WorkflowConfig) {
         orderBy: [{ issuedDate: 'desc' }, { createdAt: 'desc' }],
         take: 200,
       });
-      return NextResponse.json({ data });
+      // Lines in another unit on the legacy route carry their proven legacy status (no extra reads for PCS lines).
+      const statuses = await legacyMetreStatuses(data.flatMap((c) => c.workItemsInbound));
+      const annotated = statuses.size === 0 ? data : data.map((c) => ({ ...c, workItemsInbound: c.workItemsInbound.map((w) => (statuses.has(w.id) ? { ...w, legacyMetre: statuses.get(w.id) } : w)) }));
+      return NextResponse.json({ data: annotated });
     }, 'Failed to load incoming challans.');
 
   /**
@@ -515,7 +559,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
           items: { select: { id: true, unitQuantity: true, unitQuantityUom: true, uom: true } },
           workItemsInbound: {
             where: dept,
-            select: { id: true, itemNumber: true, status: true, expectedQuantity: true, uom: true, fabricName: true, programId: true, garmentCategory: true, styleRef: true, colour: true, inboundChallanItemId: true },
+            select: { id: true, itemNumber: true, status: true, expectedQuantity: true, uom: true, fabricName: true, programId: true, garmentCategory: true, styleRef: true, colour: true, inboundChallanItemId: true, departmentCode: true, origin: true, reworkSourceItemId: true, inboundChallanId: true },
           },
         },
       });
@@ -531,6 +575,8 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       }
       // Finished garments are named by what they are; everywhere else by their fabric.
       const nameOf = (item: (typeof pending)[number]) => (cfg.garmentStock ? garmentLabel(item) : item.fabricName);
+      // Finished-garment stock takes PCS, and proven legacy metre lines in their own unit (lib/legacy-metre.mjs).
+      const legacy = cfg.garmentStock ? await legacyMetreStatuses(pending.filter((i) => i.uom !== INVENTORY_UNIT)) : new Map();
       const receipts = pending.map((item, index) => {
         const line = byId.get(item.id);
         if (!line) throw new WorkRequestError(`Enter the received quantity for line ${index + 1} (${nameOf(item)}).`);
@@ -538,10 +584,13 @@ export function workflowHandlers(cfg: WorkflowConfig) {
         const parsed = parseReceivedQuantity(line.receivedQuantity, item.expectedQuantity, { allowExcess: cfg.strictReceipt === false });
         if (!parsed.ok) throw new WorkRequestError(`Line ${index + 1} (${nameOf(item)}): ${parsed.error} (${item.uom})`);
         const received = parsed.received;
-        if (cfg.garmentStock && item.uom !== INVENTORY_UNIT) {
-          throw new WorkRequestError(`Line ${index + 1} (${nameOf(item)}) is in ${item.uom}; ${cfg.label} receives finished garments in pieces only.`);
+        if (cfg.garmentStock && item.uom !== INVENTORY_UNIT && !legacy.get(item.id)?.eligible) {
+          const why = legacy.get(item.id)?.reason;
+          throw new WorkRequestError(
+            `Line ${index + 1} (${nameOf(item)}) is in ${item.uom}; ${cfg.label} receives finished garments in pieces only.${why ? ` It is not a proven legacy line: ${why} Ask an administrator to review ${item.itemNumber}.` : ''}`,
+          );
         }
-        if (cfg.garmentStock && !Number.isInteger(received)) throw new WorkRequestError(`Line ${index + 1}: received quantity must be a whole number of pieces.`);
+        if (cfg.garmentStock && item.uom === INVENTORY_UNIT && !Number.isInteger(received)) throw new WorkRequestError(`Line ${index + 1}: received quantity must be a whole number of pieces.`);
         const diff = round(received - item.expectedQuantity);
         const second = secondReceipt(challan.items.find((l) => l.id === item.inboundChallanItemId), line.receivedUnitQuantity, `Line ${index + 1} (${nameOf(item)})`, cfg.strictReceipt !== false);
         const note = textOf(line.remarks, 300);
@@ -649,7 +698,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       if (stage) data = data.filter((i) => (cfg.qc ? qcStageEntries(i).some((e: { key: string }) => e.key === stage) : workStageOf(i) === stage));
       if (p.get('ready') === '1') data = data.filter((i) => readyToTransfer(i) > 0);
       const kind = p.get('available');
-      if (kind) data = data.filter((i) => availableFor(i, kind) > 0);
+      if (kind) data = data.filter((i) => transferAvailable(cfg, i, kind as TransferKind) > 0);
       // QC: lines with any quantity of this outcome (e.g. Passed Items), whether or not it has left.
       const outcome = p.get('outcome');
       if (outcome === 'PASS') data = data.filter((i) => i.passedQuantity > 0);
@@ -659,14 +708,14 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       if (inspection === 'pending') data = data.filter((i) => i.status !== 'AWAITING_RECEIPT' && i.processedQuantity <= 0 && availableToProcess(i) > 0);
       if (inspection === 'progress') data = data.filter((i) => i.processedQuantity > 0 && availableToProcess(i) > 0);
       if (inspection === 'open') data = data.filter((i) => i.status !== 'AWAITING_RECEIPT' && availableToProcess(i) > 0);
-      return NextResponse.json({ data });
+      return NextResponse.json({ data: await withLegacyMetre(data) });
     }, 'Failed to load work items.');
 
   const getItem = (request: Request, id: string) =>
     guarded(request, cfg, async () => {
       const item = await prisma.departmentWorkItem.findFirst({ where: { id, ...dept }, include: WORK_ITEM_INCLUDE });
       if (!item) throw new WorkRequestError('Work item not found.', 404);
-      return NextResponse.json({ data: item });
+      return NextResponse.json({ data: (await withLegacyMetre([item]))[0] });
     }, 'Failed to load the work item.');
 
   /** PATCH items/:id  { status?, processedQuantity?, expectedCompletionDate?, remarks? } */
@@ -775,6 +824,77 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       }, TX);
       return NextResponse.json({ data: saved });
     }, 'Failed to update the work item.');
+
+  /**
+   * POST items/:id/stitched-output  { quantity (whole PCS), remarks?, idempotencyKey? } — Stitching only.
+   * Appends one StitchedOutputRecord and raises the line's stitchedPieces. The cut quantity (uom, receivedQuantity)
+   * is never changed. A repeated idempotencyKey returns the first result instead of recording again.
+   */
+  const recordStitchedOutput = (request: Request, id: string) =>
+    guarded(request, cfg, async (user) => {
+      if (!cfg.stitchedOutput) throw new WorkRequestError(`${cfg.label} does not record stitched output.`, 404);
+      const body = await request.json().catch(() => ({}));
+      const key = typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim() ? `STITCHED_OUTPUT:${user.id}:${body.idempotencyKey.trim().slice(0, 128)}` : null;
+      if (key) {
+        const earlier = await prisma.stitchedOutputRecord.findUnique({ where: { idempotencyKey: key } });
+        if (earlier) {
+          return NextResponse.json({ data: await prisma.departmentWorkItem.findUnique({ where: { id: earlier.workItemId }, include: WORK_ITEM_INCLUDE }), replayed: true });
+        }
+      }
+      const item = await prisma.departmentWorkItem.findFirst({ where: { id, ...dept } });
+      if (!item) throw new WorkRequestError('Work item not found.', 404);
+      const check = validateStitchedOutputEntry(item, body.quantity);
+      if (!check.ok) throw new WorkRequestError(check.error);
+      const remarks = textOf(body.remarks, 300);
+      const now = new Date();
+      const saved = await prisma.$transaction(async (tx) => {
+        // Compare-and-swap on the counter and HOLD this check was made against: a concurrent entry or HOLD fails here.
+        const res = await tx.departmentWorkItem.updateMany({
+          where: { id, stitchedPieces: item.stitchedPieces, heldQuantity: item.heldQuantity },
+          data: { stitchedPieces: check.cumulative, startedAt: item.startedAt ?? now, ...(item.status === 'RECEIVED' ? { status: 'IN_PROGRESS' } : {}) },
+        });
+        if (res.count !== 1) throw new WorkRequestError('This line was changed by someone else. Refresh and try again.', 409);
+        await tx.stitchedOutputRecord.create({
+          data: {
+            workItemId: id,
+            programId: item.programId,
+            garmentCategory: item.garmentCategory,
+            styleRef: item.styleRef,
+            quantityPcs: check.quantity,
+            cumulativePcs: check.cumulative,
+            remarks,
+            idempotencyKey: key,
+            recordedById: user.id,
+          },
+        });
+        await tx.productionTransaction.create({
+          data: {
+            programId: item.programId,
+            challanId: item.inboundChallanId,
+            departmentCode: cfg.code,
+            operationName: `${cfg.code}_STITCHED_OUTPUT`,
+            operatorId: user.id,
+            inputQuantity: check.quantity,
+            goodQuantity: check.quantity,
+            balanceQuantity: Math.max(0, round(check.cumulative)),
+            unitOfMeasure: 'PCS',
+            notes: `${item.itemNumber}: ${check.quantity} PCS stitched (total ${check.cumulative} PCS). Received ${receivedBasis(item)} ${item.uom}, not converted.`,
+          },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            action: `${cfg.code}_STITCHED_OUTPUT`,
+            entity: 'DepartmentWorkItem',
+            entityId: id,
+            beforeState: JSON.stringify({ stitchedPieces: item.stitchedPieces }),
+            afterState: JSON.stringify({ stitchedPieces: check.cumulative, added: check.quantity, garmentCategory: item.garmentCategory, styleRef: item.styleRef }),
+          },
+        });
+        return tx.departmentWorkItem.findUnique({ where: { id }, include: WORK_ITEM_INCLUDE });
+      }, TX);
+      return NextResponse.json({ data: saved }, { status: 201 });
+    }, 'Failed to record the stitched output.');
 
   /** PATCH items/:id/fabric-status  { fabricProcessingStatus: DYED|UNDYED, reason } — administrators only, audited. */
   const correctFabricStatus = (request: Request, id: string) =>
@@ -1055,7 +1175,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
         const items = await prisma.departmentWorkItem.findMany({
           where: { id: { in: lines.map((l) => l.workItemId) }, ...dept },
           include: {
-            inboundChallan: { select: { challanNumber: true } },
+            inboundChallan: { select: { challanNumber: true, challanType: true } },
             inspections: { select: { rejectReason: true, reworkReason: true } },
             sourceAllocation: { select: { allocationNumber: true } },
           },
@@ -1070,15 +1190,35 @@ export function workflowHandlers(cfg: WorkflowConfig) {
           });
         }
         // The selected incoming challans are required: a line of any other challan is refused.
-        const check = validateTransferLines(lines, byId, cfg.code, kind, Array.isArray(body.sourceChallanIds) ? body.sourceChallanIds : []);
+        const sourceIds = Array.isArray(body.sourceChallanIds) ? body.sourceChallanIds : [];
+        const check = cfg.stitchedOutput ? stitchedTransferCheck(lines, byId, sourceIds) : validateTransferLines(lines, byId, cfg.code, kind, sourceIds);
         if (!check.ok) throw new WorkRequestError(check.error);
+        // Incoming challan line of each work line: its fabric width, and its unit for the legacy metre rule.
+        const sourceLines = new Map(
+          (await prisma.challanItem.findMany({ where: { id: { in: items.map((i) => i.inboundChallanItemId) } }, select: { id: true, width: true, uom: true } })).map((i) => [i.id, i]),
+        );
         if (kind === 'PASS' && cfg.passUnit && check.unit !== cfg.passUnit) {
-          throw new WorkRequestError(`${to.label} receives finished garments in ${cfg.passUnit} only. Record these garments in pieces before sending them; meters are never converted.`);
+          // Legacy metre garments (lines Stitching sent in MTR before stitched PCS were recorded) finish in MTR,
+          // unconverted. Each line must be proven legacy from its recorded transfer history (lib/legacy-metre.mjs).
+          const lineItems = lines.map((l) => byId.get(l.workItemId)).filter((i): i is NonNullable<typeof i> => Boolean(i));
+          const statuses = await legacyMetreStatuses(lineItems);
+          const legacyFlags = lines.map((l) => Boolean(statuses.get(l.workItemId)?.eligible));
+          const unitRule = passUnitCheck(check.unit, cfg.passUnit, legacyFlags);
+          if (!unitRule.ok) {
+            // Name a line in another unit that could not be proven legacy, so it can be sent for Admin review.
+            const unproven = lineItems.find((i) => i.uom !== cfg.passUnit && !statuses.get(i.id)?.eligible);
+            const detail = unproven ? ` ${unproven.itemNumber} (${unproven.uom}) is not a proven legacy line: ${statuses.get(unproven.id)?.reason || 'not on the legacy route'} Ask an administrator to review it.` : '';
+            throw new WorkRequestError(
+              unitRule.reason === 'MIXED_LEGACY'
+                ? `Legacy lines recorded in metres must go on their own challan; they cannot travel with ${cfg.passUnit} lines or lines in another unit.${detail}`
+                : `${to.label} receives ${cfg.passNoun || 'finished garments'} in ${cfg.passUnit} only; meters are never converted into pieces.${detail}`,
+            );
+          }
         }
         // Reasons recorded at inspection travel with REJECT and REWORK lines.
         const reasonsOf = (item: (typeof items)[number]) =>
           Array.from(new Set(item.inspections.map((x) => (kind === 'REJECT' ? x.rejectReason : x.reworkReason)).filter(Boolean))).join('; ');
-        const counter = kind === 'REJECT' ? 'rejectSentQuantity' : kind === 'REWORK' ? 'reworkSentQuantity' : 'transferredQuantity';
+        const counter = cfg.stitchedOutput ? 'stitchedSentPieces' : kind === 'REJECT' ? 'rejectSentQuantity' : kind === 'REWORK' ? 'reworkSentQuantity' : 'transferredQuantity';
         await assertChallanNumbersAvailable(prisma, cfg.code, [{ value: challanNumber }]);
         const issuedDate = body.issuedDate ? new Date(String(body.issuedDate)) : new Date();
         // Optional; the existing options only. Blank keeps the line's own priority.
@@ -1086,9 +1226,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
         if (priority && !['LOW', 'NORMAL', 'HIGH', 'URGENT'].includes(priority)) throw new WorkRequestError('Choose a valid priority.');
         if (Number.isNaN(issuedDate.getTime())) throw new WorkRequestError('Challan date is not a valid date.');
         // Fabric width of each line's incoming line: kept unless the request names another width.
-        const sourceWidths = new Map(
-          (await prisma.challanItem.findMany({ where: { id: { in: items.map((i) => i.inboundChallanItemId) } }, select: { id: true, width: true } })).map((i) => [i.id, i.width]),
-        );
+        const sourceWidths = new Map(Array.from(sourceLines.values()).map((i) => [i.id, i.width]));
         const prepared = lines.map((l, index) => {
           const item = byId.get(l.workItemId)!;
           const extras = lineExtrasOf(l, index, (m) => new WorkRequestError(m), sourceWidths.get(item.inboundChallanItemId) ?? null);
@@ -1154,7 +1292,8 @@ export function workflowHandlers(cfg: WorkflowConfig) {
               },
               data: {
                 [counter]: after,
-                status: cfg.qc ? qcStatusOf(updated) : statusAfterTransfer(was, after),
+                // Stitched garments leave on their own PCS counter: the line's processing status does not change.
+                status: cfg.qc ? qcStatusOf(updated) : cfg.stitchedOutput ? was.status : statusAfterTransfer(was, after),
                 lastTransferredAt: now,
               },
             });
@@ -1173,9 +1312,9 @@ export function workflowHandlers(cfg: WorkflowConfig) {
                 styleRef: p.item.styleRef,
                 programId: p.item.programId,
                 sourceChallanItemId: p.item.inboundChallanItemId,
-                unitType: p.item.uom === 'PCS' ? 'PCS' : 'ROLL',
+                unitType: transferUom(cfg, p.item) === 'PCS' ? 'PCS' : 'ROLL',
                 quantity: p.quantity,
-                uom: p.item.uom,
+                uom: transferUom(cfg, p.item),
                 ...extrasOf(p.extras),
                 // "Status:" keeps the convention the stock rules already read.
                 remarks: [
@@ -1191,7 +1330,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
               },
             });
             await tx.departmentWorkTransfer.create({
-              data: { workItemId: p.item.id, challanId: challan.id, challanItemId: ci.id, quantity: p.quantity, uom: p.item.uom, fabricProcessingStatus: p.item.fabricProcessingStatus, kind, createdById: user.id },
+              data: { workItemId: p.item.id, challanId: challan.id, challanItemId: ci.id, quantity: p.quantity, uom: transferUom(cfg, p.item), fabricProcessingStatus: p.item.fabricProcessingStatus, kind, createdById: user.id },
             });
             await tx.productionTransaction.create({
               data: {
@@ -1206,9 +1345,9 @@ export function workflowHandlers(cfg: WorkflowConfig) {
                 reworkQuantity: kind === 'REWORK' ? p.quantity : 0,
                 rejectReason: kind === 'REJECT' ? p.reason || null : null,
                 reworkReason: kind === 'REWORK' ? p.reason || null : null,
-                balanceQuantity: availableFor(updated, kind),
-                unitOfMeasure: p.item.uom,
-                notes: `${p.item.itemNumber}: ${p.quantity} ${p.item.uom} to ${to.label} on ${challanNumber}`,
+                balanceQuantity: transferAvailable(cfg, updated, kind),
+                unitOfMeasure: transferUom(cfg, p.item),
+                notes: `${p.item.itemNumber}: ${p.quantity} ${transferUom(cfg, p.item)} to ${to.label} on ${challanNumber}`,
               },
             });
           }
@@ -1625,6 +1764,7 @@ export function workflowHandlers(cfg: WorkflowConfig) {
     getItem,
     updateItem,
     correctFabricStatus,
+    recordStitchedOutput,
     inspectItem,
     editInspection,
     listTransferChallans,

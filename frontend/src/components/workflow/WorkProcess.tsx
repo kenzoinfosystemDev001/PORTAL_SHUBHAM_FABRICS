@@ -29,6 +29,7 @@ import { isAdminUser } from '@/lib/rbac';
 import { departmentName, type WorkflowView } from '@/lib/workflow-views';
 import { GarmentTag } from '@/components/recutting/RecuttingUi';
 import { FabricPhotos } from '@/components/workflow/FabricPhotos';
+import { newSubmissionKey } from '@/components/challan/ChallanNumberField';
 import { HoldSection } from '@/components/hold/HoldSection';
 
 const WORKING = 'RECEIVED,IN_PROGRESS,COMPLETED,READY_FOR_TRANSFER,PARTIALLY_TRANSFERRED';
@@ -158,8 +159,8 @@ function ProcessContent({ flow }: { flow: WorkflowView }) {
                   <th className="py-3 px-3">Colour</th>
                   <th className="py-3 px-3">Dyed / Undyed</th>
                   <th className="py-3 px-3 text-right">Received</th>
-                  <th className="py-3 px-3 text-right">{flow.production ? 'Completed' : 'Processed'}</th>
-                  <th className="py-3 px-3 text-right">Transferred</th>
+                  <th className="py-3 px-3 text-right">{flow.stitchedOutput ? 'Stitched (PCS)' : flow.production ? 'Completed' : 'Processed'}</th>
+                  <th className="py-3 px-3 text-right">{flow.stitchedOutput ? 'Sent (PCS)' : 'Transferred'}</th>
                   <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-3">Priority</th>
                   <th className="py-3 px-3">Expected / Deadline</th>
@@ -182,8 +183,8 @@ function ProcessContent({ flow }: { flow: WorkflowView }) {
                     <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
                     <td className="py-3 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
                     <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(i), i.uom)}</td>
-                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(i.processedQuantity, i.uom)}</td>
-                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(i.transferredQuantity, i.uom)}</td>
+                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{flow.stitchedOutput ? fmtQty(i.stitchedPieces, 'PCS') : fmtQty(i.processedQuantity, i.uom)}</td>
+                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{flow.stitchedOutput ? fmtQty(i.stitchedSentPieces, 'PCS') : fmtQty(i.transferredQuantity, i.uom)}</td>
                     <td className="py-3 px-3"><WorkStatusBadge status={i.status} next={flow.next} qc={Boolean(flow.qc)} dispatch={flow.dispatchWords} label={partlyDone(i) ? 'Partially Completed' : undefined} /></td>
                     <td className="py-3 px-3"><PriorityBadge priority={i.priority} /></td>
                     <td className="py-3 px-3 text-xs whitespace-nowrap">
@@ -221,6 +222,64 @@ function ProcessContent({ flow }: { flow: WorkflowView }) {
         />
       )}
     </div>
+  );
+}
+
+/**
+ * Stitching: records garments actually stitched, in PCS, against the line. The cut quantity above it is never changed.
+ * Each entry is its own record; the submission key makes a double click or a retry record the entry only once.
+ */
+function StitchedOutputPanel({ flow, item, onSaved }: { flow: WorkflowView; item: any; onSaved: (item: any, message: string) => void }) {
+  const [quantity, setQuantity] = useState('');
+  const [remarks, setRemarks] = useState('');
+  const [submissionKey, setSubmissionKey] = useState(newSubmissionKey);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const stitched = Number(item.stitchedPieces) || 0;
+  const sent = Number(item.stitchedSentPieces) || 0;
+
+  const record = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const body = await fetchJson(`${flow.api}/items/${item.id}/stitched-output`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity, remarks, idempotencyKey: submissionKey }),
+      });
+      setSubmissionKey(newSubmissionKey());
+      onSaved(body.data, `${quantity} PCS stitched recorded for ${item.itemNumber}.`);
+    } catch (err: any) {
+      // The same key is kept, so a retry of this entry cannot record it twice.
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="px-5 py-4 border-b border-neutral-200 space-y-3" aria-label="Stitched garments">
+      <div className="flex items-baseline justify-between gap-3">
+        <h4 className="text-xs font-bold text-neutral-900">Stitched garments (PCS)</h4>
+        <span className="text-[11px] text-neutral-500 tabular-nums">
+          Stitched {fmtQty(stitched, 'PCS')} · Sent {fmtQty(sent, 'PCS')} · Available {fmtQty(Math.max(0, stitched - sent), 'PCS')}
+        </span>
+      </div>
+      <p className="text-[11px] text-neutral-500">Received as {fmtQty(receivedBasis(item), item.uom)}. Stitched garments are counted in pieces; that cutting quantity is not converted.</p>
+      {error && <p role="alert" className="text-xs font-semibold text-danger-700">{error}</p>}
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] gap-2 items-end">
+        <label className="block">
+          <span className="text-xs font-semibold text-neutral-600">Stitched now (PCS)</span>
+          <input type="number" min={1} step={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${FIELD} mt-1 text-right tabular-nums`} />
+        </label>
+        <label className="block">
+          <span className="text-xs font-semibold text-neutral-600">Remarks</span>
+          <input value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={300} className={`${FIELD} mt-1`} />
+        </label>
+        <button type="button" onClick={record} disabled={saving || !quantity} className="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:opacity-50 whitespace-nowrap">
+          {saving ? 'Recording…' : 'Record stitched PCS'}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -325,6 +384,9 @@ function ProcessEditor({
           </button>
         </div>
 
+        {/* Under the line it belongs to: garments stitched are recorded here, apart from the cut quantity below. */}
+        {flow.stitchedOutput && <StitchedOutputPanel flow={flow} item={item} onSaved={onSaved} />}
+
         <div className="p-5 space-y-5 flex-1">
           {error && <Notice kind="error">{error}</Notice>}
 
@@ -357,8 +419,21 @@ function ProcessEditor({
               <div><dt className="text-xs text-neutral-500">Still available for processing</dt><dd className="font-semibold tabular-nums">{fmtQty(availableToProcess(item), item.uom)}</dd></div>
             )}
             <div><dt className="text-xs text-neutral-500">Available (not on HOLD)</dt><dd className="font-semibold tabular-nums">{fmtQty(freeQuantity(item), item.uom)}</dd></div>
-            <div><dt className="text-xs text-neutral-500">Transferred to {flow.next}</dt><dd className="font-semibold tabular-nums">{fmtQty(item.transferredQuantity, item.uom)}</dd></div>
-            <div><dt className="text-xs text-neutral-500">Ready for {flow.next}</dt><dd className="font-semibold tabular-nums">{fmtQty(readyToTransfer(item), item.uom)}</dd></div>
+            {flow.stitchedOutput ? (
+              // Only stitched garments (PCS) go to the next department; the cut quantity is shown as what it is.
+              <>
+                <div><dt className="text-xs text-neutral-500">Stitched sent to {flow.next}</dt><dd className="font-semibold tabular-nums">{fmtQty(item.stitchedSentPieces || 0, 'PCS')}</dd></div>
+                <div><dt className="text-xs text-neutral-500">Cut quantity completed</dt><dd className="font-semibold tabular-nums">{fmtQty(readyToTransfer(item), item.uom)}</dd></div>
+                {item.transferredQuantity > 0 && (
+                  <div><dt className="text-xs text-neutral-500">Sent to {flow.next} before stitched PCS (history)</dt><dd className="font-semibold tabular-nums">{fmtQty(item.transferredQuantity, item.uom)}</dd></div>
+                )}
+              </>
+            ) : (
+              <>
+                <div><dt className="text-xs text-neutral-500">Transferred to {flow.next}</dt><dd className="font-semibold tabular-nums">{fmtQty(item.transferredQuantity, item.uom)}</dd></div>
+                <div><dt className="text-xs text-neutral-500">Ready for {flow.next}</dt><dd className="font-semibold tabular-nums">{fmtQty(readyToTransfer(item), item.uom)}</dd></div>
+              </>
+            )}
             <div><dt className="text-xs text-neutral-500">Started</dt><dd>{fmtDate(item.startedAt, true)}</dd></div>
             <div><dt className="text-xs text-neutral-500">Completed</dt><dd>{fmtDate(item.completedAt, true)}</dd></div>
           </dl>

@@ -19,6 +19,8 @@ applications:
             # Next.js server. Writing them to .env.production makes them available at
             # runtime (route handlers, middleware). This file is never committed.
             - env | grep -E '^(DATABASE_URL|AUTH_SECRET|SKIP_AUTO_MIGRATION|JWT_SECRET|AUTH_SESSION_HOURS|CRON_SECRET|CLOUDINARY_|S3_|NEXT_PUBLIC_API_URL|FACTORY_TIME_ZONE)' >> .env.production || true
+            # Always, whatever the console says: the deployed app never applies database migrations at startup.
+            - echo 'SKIP_AUTO_MIGRATIONS=1' >> .env.production
             # "npm run build" runs the "prebuild" script first (builds the shared packages and
             # generates the Prisma client). Builds never change the database, and
             # SKIP_AUTO_MIGRATIONS=1 stops the running app from applying migrations at startup.

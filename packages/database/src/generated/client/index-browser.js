@@ -1158,6 +1158,8 @@ exports.Prisma.DepartmentWorkItemScalarFieldEnum = {
   rejectSentQuantity: 'rejectSentQuantity',
   reworkSentQuantity: 'reworkSentQuantity',
   heldQuantity: 'heldQuantity',
+  stitchedPieces: 'stitchedPieces',
+  stitchedSentPieces: 'stitchedSentPieces',
   receivedAt: 'receivedAt',
   receivedById: 'receivedById',
   receiptRemarks: 'receiptRemarks',
@@ -1182,6 +1184,20 @@ exports.Prisma.DepartmentWorkTransferScalarFieldEnum = {
   allocationId: 'allocationId',
   createdById: 'createdById',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.StitchedOutputRecordScalarFieldEnum = {
+  id: 'id',
+  workItemId: 'workItemId',
+  programId: 'programId',
+  garmentCategory: 'garmentCategory',
+  styleRef: 'styleRef',
+  quantityPcs: 'quantityPcs',
+  cumulativePcs: 'cumulativePcs',
+  remarks: 'remarks',
+  idempotencyKey: 'idempotencyKey',
+  recordedById: 'recordedById',
+  recordedAt: 'recordedAt'
 };
 
 exports.Prisma.WorkItemAllocationScalarFieldEnum = {
@@ -1423,6 +1439,8 @@ exports.Prisma.FabricPhotoScalarFieldEnum = {
   departmentCode: 'departmentCode',
   fabricName: 'fabricName',
   colour: 'colour',
+  storageProvider: 'storageProvider',
+  storageKey: 'storageKey',
   imageData: 'imageData',
   mimeType: 'mimeType',
   fileName: 'fileName',
@@ -1670,6 +1688,7 @@ exports.Prisma.ModelName = {
   DyeingQcTransfer: 'DyeingQcTransfer',
   DepartmentWorkItem: 'DepartmentWorkItem',
   DepartmentWorkTransfer: 'DepartmentWorkTransfer',
+  StitchedOutputRecord: 'StitchedOutputRecord',
   WorkItemAllocation: 'WorkItemAllocation',
   WorkItemInspection: 'WorkItemInspection',
   FabricInward: 'FabricInward',

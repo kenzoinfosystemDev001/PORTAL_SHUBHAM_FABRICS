@@ -1,6 +1,7 @@
 import * as ExcelJS from 'exceljs';
 import { DEPARTMENT_ACCESS, type DepartmentKey } from '@/lib/auth/department-map';
 import { DATE_FIELDS, FACTORY_OFFSET_MINUTES } from '@/lib/reports/report-dates.mjs';
+import { MATERIAL_TYPE, materialLabel, materialTypeOf } from '@/lib/material-type.mjs';
 import {
   CHALLAN_FIELDS,
   CHALLAN_ITEM_FIELDS,
@@ -448,6 +449,19 @@ const sheetLead = (pick: (row: any, ctx: any) => ChallanRecord): Derived[] => [
   { header: 'Design No', width: 16, get: (r, c) => pick(r, c).program?.designNumber ?? null },
 ];
 
+/** Stitched Clothes challans only: PCS by garment type, e.g. "TOP 25 · BOTTOM 20 · DUPATTA 18 · OTHERS 5". Cutting pieces get none. */
+const garmentPcsText = (challan: ChallanRecord): string | null => {
+  if (materialTypeOf(challan.challanType) !== MATERIAL_TYPE.STITCHED_CLOTHES) return null;
+  const sums = new Map<string, number>([['TOP', 0], ['BOTTOM', 0], ['DUPATTA', 0], ['OTHERS', 0]]);
+  for (const i of challan.items) {
+    if (i.uom !== 'PCS') continue; // a historical metre line is never added to pieces
+    const c = String(i.garmentCategory || '').trim().toUpperCase();
+    const key = sums.has(c) ? c : 'OTHERS';
+    sums.set(key, (sums.get(key) || 0) + (Number(i.quantity) || 0));
+  }
+  return Array.from(sums, ([k, v]) => `${k} ${v}`).join(' · ');
+};
+
 /** Every challan header field, one row per challan, plus the readable names and totals. */
 export function challanSummarySheet(wb: ExcelJS.Workbook, name: string, title: string, challans: ChallanRecord[], scope: ReportScope, deptLabel: string) {
   const known = new Set(['MTR', 'PCS']);
@@ -460,7 +474,9 @@ export function challanSummarySheet(wb: ExcelJS.Workbook, name: string, title: s
     { header: 'Issued By', width: 20, get: (c) => personName(c.issuedBy) },
     { header: 'Received By', width: 20, get: (c) => personName(c.receivedBy) },
     { header: 'Approved By', width: 20, get: (c) => personName(c.approvedBy) },
+    { header: 'Material', width: 16, get: (c) => materialLabel(materialTypeOf(c.challanType)) || null },
     { header: 'Item Lines', width: 10, kind: 'int', get: (c) => c.items.length },
+    { header: 'Garments (PCS, by type)', width: 36, get: (c) => garmentPcsText(c) },
     { header: 'Total MTR', width: 13, kind: 'qty', get: (c) => challanQty(c, 'MTR') },
     { header: 'Total PCS', width: 13, kind: 'int', get: (c) => challanQty(c, 'PCS') },
     { header: 'Other Units', width: 16, get: (c: ChallanRecord) => [...new Set(c.items.map((i) => i.uom).filter((u: string) => !known.has(u)))].join(', ') || null },

@@ -10,6 +10,10 @@ export async function applyPendingMigrations() {
   // AWS Amplify sets SKIP_AUTO_MIGRATIONS=1 (see amplify.yml): deploys never change the database;
   // migrations are applied by hand with `node scripts/apply-appearance-migrations.js`.
   if (process.env.SKIP_AUTO_MIGRATIONS === '1') return;
+  // Never on AWS hosting, even if SKIP_AUTO_MIGRATIONS were missing from the Amplify console: Amplify's server
+  // runtime is AWS Lambda, and a deploy must never change the production database. (Its upload is .next only, so
+  // the script is not there either; this keeps that true if the upload ever changes.)
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.AWS_EXECUTION_ENV) return;
 
   // The web app runs from apps/web; the script is in the repository's scripts folder.
   let dir = process.cwd();

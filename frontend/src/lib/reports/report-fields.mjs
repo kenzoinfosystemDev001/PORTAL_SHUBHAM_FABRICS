@@ -356,6 +356,8 @@ export const WORK_ITEM_FIELDS = [
   { field: 'rejectSentQuantity', header: 'Rejects Sent', kind: 'qty' },
   { field: 'reworkSentQuantity', header: 'Rework Sent', kind: 'qty' },
   { field: 'heldQuantity', header: 'Held Quantity', kind: 'qty' },
+  { field: 'stitchedPieces', header: 'Stitched Garments (PCS)', kind: 'int' },
+  { field: 'stitchedSentPieces', header: 'Stitched Sent Onward (PCS)', kind: 'int' },
   { field: 'receivedAt', header: 'Received At', kind: 'date' },
   { field: 'receivedById', header: 'Received By ID', kind: 'text' },
   { field: 'receiptRemarks', header: 'Receipt Remarks', kind: 'wrap' },

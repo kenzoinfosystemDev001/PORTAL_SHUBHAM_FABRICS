@@ -13,7 +13,18 @@ export type DeleteRecordKind = 'CHALLAN' | 'RECEIPT_WORK_ITEM' | 'RECEIPT_DYEING
 export type DeleteRecordTarget = { kind: DeleteRecordKind; id: string; label: string };
 
 /** Small trash button that opens the dialog; `onDeleted` reloads the screen. */
-export function DeleteRecordButton({ target, onDeleted, text }: { target: DeleteRecordTarget; onDeleted: (message: string) => void; text?: string }) {
+export function DeleteRecordButton({
+  target,
+  onDeleted,
+  text,
+  className,
+}: {
+  target: DeleteRecordTarget;
+  onDeleted: (message: string) => void;
+  text?: string;
+  /** Replaces the default small trash look (e.g. ROW_DELETE_CLASS in a stacked Actions column). */
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -22,7 +33,7 @@ export function DeleteRecordButton({ target, onDeleted, text }: { target: Delete
         onClick={() => setOpen(true)}
         title={text || 'Delete'}
         aria-label={`${text || 'Delete'} ${target.label}`}
-        className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-semibold text-danger-700 hover:bg-danger-50"
+        className={className ?? 'inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-semibold text-danger-700 hover:bg-danger-50'}
       >
         <Trash2 className="w-3.5 h-3.5" />
         {text && <span>{text}</span>}

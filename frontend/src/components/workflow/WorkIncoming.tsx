@@ -28,6 +28,7 @@ import {
 import { departmentName, type WorkflowView } from '@/lib/workflow-views';
 import { GarmentTag } from '@/components/recutting/RecuttingUi';
 import { averageText, lineQuantitiesByUnit, linesTotalsMtrPcs, unitQuantityText } from '@/lib/challan-units.mjs';
+import { garmentTotals } from '@/lib/stitched-clothes.mjs';
 import { ReceiptLinesTable, initialReceiptValues, receiptUnits, receivedByUnit, type ReceiptRow, type ReceiptValues } from '@/components/challan/ReceiptLines';
 
 type View = 'pending' | 'received' | 'all';
@@ -56,6 +57,50 @@ function MtrPcsTotals({ lines }: { lines: any[] }) {
       {fmtQty(t.MTR, 'MTR')}
       <span className="block">{fmtQty(t.PCS, 'PCS')}</span>
     </span>
+  );
+}
+
+/**
+ * Stitched clothes: garment-wise totals in PCS across the challans on screen, always TOP, BOTTOM, DUPATTA and OTHER.
+ * Expected is what the challans carry; received is what has arrived; completed is what the department has finished;
+ * pending is received less completed. Lines recorded in metres (sent before stitched output was counted in PCS) are
+ * left out of every PCS figure and named underneath, in their own unit.
+ */
+export function GarmentTotalsStrip({ items }: { items: any[] }) {
+  const { rows, total, notCounted } = garmentTotals(items);
+  const metreText = Object.entries(notCounted.byUnit as Record<string, number>).map(([u, q]) => fmtQty(q, u)).join(' · ');
+  return (
+    <div className="px-4 sm:px-6 py-3 border-b border-neutral-200 overflow-x-auto" aria-label="Garment totals in pieces">
+      <table className="w-full text-left text-xs min-w-[480px]">
+        <thead className="text-neutral-500">
+          <tr>
+            <th className="py-1.5 pr-3 font-semibold">Stitched garments (PCS)</th>
+            <th className="py-1.5 px-3 text-right font-semibold">Lines</th>
+            <th className="py-1.5 px-3 text-right font-semibold">Expected</th>
+            <th className="py-1.5 px-3 text-right font-semibold">Received</th>
+            <th className="py-1.5 px-3 text-right font-semibold">Completed</th>
+            <th className="py-1.5 pl-3 text-right font-semibold">Pending</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...rows, { category: 'Total', ...total }].map((r) => (
+            <tr key={r.category} className={`border-t border-neutral-200 tabular-nums ${r.category === 'Total' ? 'font-bold text-neutral-900' : 'text-neutral-800'}`}>
+              <td className="py-1.5 pr-3">{r.category}</td>
+              <td className="py-1.5 px-3 text-right">{r.lines}</td>
+              <td className="py-1.5 px-3 text-right">{fmtQty(r.expected, 'PCS')}</td>
+              <td className="py-1.5 px-3 text-right">{fmtQty(r.received, 'PCS')}</td>
+              <td className="py-1.5 px-3 text-right">{fmtQty(r.completed, 'PCS')}</td>
+              <td className="py-1.5 pl-3 text-right">{fmtQty(r.pending, 'PCS')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {notCounted.lines > 0 && (
+        <p className="mt-2 text-xs text-neutral-600">
+          {notCounted.lines} {notCounted.lines === 1 ? 'line is' : 'lines are'} recorded in metres ({metreText}) and {notCounted.lines === 1 ? 'is' : 'are'} not counted as garments above. Metres are never converted to pieces.
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -147,6 +192,7 @@ export function WorkIncoming({ flow }: { flow: WorkflowView }) {
             </>
           }
         >
+          {flow.stitchedClothes && challans.length > 0 && <GarmentTotalsStrip items={challans.flatMap((c) => c.workItemsInbound || [])} />}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className={THEAD}>
@@ -157,7 +203,7 @@ export function WorkIncoming({ flow }: { flow: WorkflowView }) {
                   <th className="py-3 px-3">From</th>
                   <th className="py-3 px-3">Production Sheet</th>
                   <th className="py-3 px-3">Design</th>
-                  <th className="py-3 px-3">Dyed / Undyed</th>
+                  {!flow.stitchedClothes && <th className="py-3 px-3">Dyed / Undyed</th>}
                   <th className="py-3 px-3">Priority</th>
                   <th className="py-3 px-3">Delivery</th>
                   <th className="py-3 px-3 text-right">Sent (MTR / PCS)</th>
@@ -208,7 +254,7 @@ export function WorkIncoming({ flow }: { flow: WorkflowView }) {
                           )}
                         </td>
                         <td className="py-3 px-3 text-xs text-neutral-700">{ch.program?.designNumber || ch.program?.wilcomDesignNumber || '—'}</td>
-                        <td className="py-3 px-3"><FabricStatusSummary items={items} /></td>
+                        {!flow.stitchedClothes && <td className="py-3 px-3"><FabricStatusSummary items={items} /></td>}
                         <td className="py-3 px-3"><PriorityBadge priority={ch.priority} /></td>
                         <td className="py-3 px-3 text-xs whitespace-nowrap"><DeadlineText program={ch.program} /></td>
                         <td className="py-3 px-3 text-right text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -255,12 +301,12 @@ export function WorkIncoming({ flow }: { flow: WorkflowView }) {
                                   <thead className={THEAD}>
                                     <tr>
                                       <th className="py-2.5 px-3">From</th>
-                                      <th className="py-2.5 px-3">Fabric</th>
-                                      <th className="py-2.5 px-3">Colour</th>
-                                      <th className="py-2.5 px-3">Dyed / Undyed</th>
-                                      <th className="py-2.5 px-3 text-right">{flow.strictReceipt ? 'Dispatched' : 'Sent'} MTR</th>
+                                      <th className="py-2.5 px-3">{flow.stitchedClothes ? 'Garment' : 'Fabric'}</th>
+                                      {!flow.stitchedClothes && <th className="py-2.5 px-3">Colour</th>}
+                                      {!flow.stitchedClothes && <th className="py-2.5 px-3">Dyed / Undyed</th>}
+                                      {!flow.stitchedClothes && <th className="py-2.5 px-3 text-right">{flow.strictReceipt ? 'Dispatched' : 'Sent'} MTR</th>}
                                       <th className="py-2.5 px-3 text-right">{flow.strictReceipt ? 'Dispatched' : 'Sent'} PCS</th>
-                                      <th className="py-2.5 px-3 text-right">Received MTR</th>
+                                      {!flow.stitchedClothes && <th className="py-2.5 px-3 text-right">Received MTR</th>}
                                       <th className="py-2.5 px-3 text-right">Received PCS</th>
                                       {flow.strictReceipt && <th className="py-2.5 px-3 text-right">Pending Receipt</th>}
                                       <th className="py-2.5 px-3">Status</th>
@@ -277,15 +323,24 @@ export function WorkIncoming({ flow }: { flow: WorkflowView }) {
                                           {i.sourceWorkItem ? <span className="block text-[11px]">{departmentName(i.sourceWorkItem.departmentCode)}{challanRef(i.sourceWorkItem) ? ` · ${challanRef(i.sourceWorkItem)}` : ''}</span> : !i.sourceAllocation && '—'}
                                           {i.sourceAllocation && <span className="block text-[11px] text-neutral-500">{i.sourceAllocation.allocationNumber}</span>}
                                         </td>
-                                        <td className="py-2.5 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
-                                        <td className="py-2.5 px-3">
-                                          {i.colour || '—'}
-                                          {senderNoteOf(ch, i) && <span className="block text-[11px] text-neutral-500 max-w-[260px]">{senderNoteOf(ch, i)}</span>}
-                                        </td>
-                                        <td className="py-2.5 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
-                                        <td className="py-2.5 px-3 text-right tabular-nums">{qty(sent.MTR, 'MTR')}</td>
+                                        {flow.stitchedClothes ? (
+                                          <td className="py-2.5 px-3 font-semibold text-neutral-900">
+                                            {[i.garmentCategory, i.styleRef].filter(Boolean).join(' · ') || i.fabricName}
+                                            {senderNoteOf(ch, i) && <span className="block text-[11px] font-normal text-neutral-500 max-w-[260px]">{senderNoteOf(ch, i)}</span>}
+                                          </td>
+                                        ) : (
+                                          <>
+                                            <td className="py-2.5 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
+                                            <td className="py-2.5 px-3">
+                                              {i.colour || '—'}
+                                              {senderNoteOf(ch, i) && <span className="block text-[11px] text-neutral-500 max-w-[260px]">{senderNoteOf(ch, i)}</span>}
+                                            </td>
+                                            <td className="py-2.5 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
+                                            <td className="py-2.5 px-3 text-right tabular-nums">{qty(sent.MTR, 'MTR')}</td>
+                                          </>
+                                        )}
                                         <td className="py-2.5 px-3 text-right tabular-nums">{qty(sent.PCS, 'PCS')}</td>
-                                        <td className="py-2.5 px-3 text-right tabular-nums">{qty(got?.MTR, 'MTR')}</td>
+                                        {!flow.stitchedClothes && <td className="py-2.5 px-3 text-right tabular-nums">{qty(got?.MTR, 'MTR')}</td>}
                                         <td className="py-2.5 px-3 text-right tabular-nums">
                                           {qty(got?.PCS, 'PCS')}
                                           {i.receiptRemarks && <span className="block text-[11px] text-danger-700">{i.receiptRemarks}</span>}
@@ -389,7 +444,7 @@ function ReceiveDialog({ flow, challan, onClose, onDone }: { flow: WorkflowView;
       <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl border border-neutral-200 w-full max-w-7xl">
         <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-neutral-900">Receive {flow.garments ? 'Garments' : flow.qc || flow.material ? 'Material' : 'Fabric'}</h3>
+            <h3 className="text-sm font-bold text-neutral-900">Receive {flow.materialLabel ?? (flow.garments ? 'Garments' : flow.qc || flow.material ? 'Material' : 'Fabric')}</h3>
             <p className="text-xs text-neutral-500 font-mono">
               {challan.challanNumber} · {sheetRef(challan.program)} · from {departmentName(challan.fromDepartment)}
             </p>

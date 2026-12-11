@@ -51,23 +51,24 @@ model User {
   recutsApproved     RecutRequest[]          @relation("RecutApprover")
 
   // Fabric Store back-relations
-  fabricBatchesCreated  FabricBatch[]            @relation("FabricBatchCreator")
-  grnReceived           MaterialReceipt[]        @relation("GRNReceiver")
-  fabricRollsInspected  FabricStoreRoll[]        @relation("FabricRollQCInspector")
-  fabricQCInspections   FabricQCInspection[]     @relation("FabricQCInspector")
-  fabricLedgerEntries   FabricStockLedger[]      @relation("FabricLedgerTransactor")
-  dyeingOrdersIncharge  DyeingOrder[]            @relation("DyeingInchargeUser")
-  dyeingOrdersReceived  DyeingOrder[]            @relation("DyeingReceiver")
-  dyeingColorReviews    DyeingOrder[]            @relation("DyeingColorReviewer")
-  dyeingQcTransfers     DyeingQcTransfer[]       @relation("DyeingQcTransferCreator")
-  workItemsReceived     DepartmentWorkItem[]     @relation("WorkItemReceiver")
-  workTransfers         DepartmentWorkTransfer[] @relation("WorkTransferCreator")
-  workInspections       WorkItemInspection[]     @relation("WorkItemInspector")
-  workAllocations       WorkItemAllocation[]     @relation("AllocationCreator")
-  packingAllocations    PackingAllocation[]      @relation("PackingAllocationCreator")
-  garmentImagesUploaded GarmentImage[]           @relation("GarmentImageUploader")
-  holdsPlaced           DepartmentHold[]         @relation("HoldPlacer")
-  holdEvents            DepartmentHoldEvent[]    @relation("HoldEventActor")
+  fabricBatchesCreated    FabricBatch[]            @relation("FabricBatchCreator")
+  grnReceived             MaterialReceipt[]        @relation("GRNReceiver")
+  fabricRollsInspected    FabricStoreRoll[]        @relation("FabricRollQCInspector")
+  fabricQCInspections     FabricQCInspection[]     @relation("FabricQCInspector")
+  fabricLedgerEntries     FabricStockLedger[]      @relation("FabricLedgerTransactor")
+  dyeingOrdersIncharge    DyeingOrder[]            @relation("DyeingInchargeUser")
+  dyeingOrdersReceived    DyeingOrder[]            @relation("DyeingReceiver")
+  dyeingColorReviews      DyeingOrder[]            @relation("DyeingColorReviewer")
+  dyeingQcTransfers       DyeingQcTransfer[]       @relation("DyeingQcTransferCreator")
+  workItemsReceived       DepartmentWorkItem[]     @relation("WorkItemReceiver")
+  workTransfers           DepartmentWorkTransfer[] @relation("WorkTransferCreator")
+  stitchedOutputsRecorded StitchedOutputRecord[]   @relation("StitchedOutputRecorder")
+  workInspections         WorkItemInspection[]     @relation("WorkItemInspector")
+  workAllocations         WorkItemAllocation[]     @relation("AllocationCreator")
+  packingAllocations      PackingAllocation[]      @relation("PackingAllocationCreator")
+  garmentImagesUploaded   GarmentImage[]           @relation("GarmentImageUploader")
+  holdsPlaced             DepartmentHold[]         @relation("HoldPlacer")
+  holdEvents              DepartmentHoldEvent[]    @relation("HoldEventActor")
 
   // Smart Deadline Alerts
   deadlineAlertDismissals    DeadlineAlertDismissal[]
@@ -466,24 +467,25 @@ model Program {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  fabrics            ProgramFabric[]
-  colours            ProgramColour[]
-  sizes              ProgramSize[]
-  specifications     ProgramSpecification[]
-  bomItems           ProgramBOM[]
-  routes             ProgramRoute[]
-  challans           Challan[]
-  challanItems       ChallanItem[]           @relation("ChallanItemProgram")
-  shrinkageRecords   ShrinkageRecord[]
-  fabricPhotos       FabricPhoto[]
-  productionLogs     ProductionTransaction[]
-  rolls              FabricRoll[]
-  bundles            Bundle[]
-  cartons            Carton[]
-  defects            DefectRecord[]
-  stockLedgerEntries StockLedgerEntry[]
-  reworkTransactions ReworkTransaction[]
-  recutRequests      RecutRequest[]
+  fabrics               ProgramFabric[]
+  colours               ProgramColour[]
+  sizes                 ProgramSize[]
+  specifications        ProgramSpecification[]
+  bomItems              ProgramBOM[]
+  routes                ProgramRoute[]
+  challans              Challan[]
+  challanItems          ChallanItem[]           @relation("ChallanItemProgram")
+  stitchedOutputRecords StitchedOutputRecord[]  @relation("StitchedOutputProgram")
+  shrinkageRecords      ShrinkageRecord[]
+  fabricPhotos          FabricPhoto[]
+  productionLogs        ProductionTransaction[]
+  rolls                 FabricRoll[]
+  bundles               Bundle[]
+  cartons               Carton[]
+  defects               DefectRecord[]
+  stockLedgerEntries    StockLedgerEntry[]
+  reworkTransactions    ReworkTransaction[]
+  recutRequests         RecutRequest[]
 
   // Fabric Store back-relations
   fabricBatches       FabricBatch[]
@@ -1653,40 +1655,45 @@ model DepartmentWorkItem {
   fabricProcessingStatus String // DYED | UNDYED, from the validated route
   fabricStatusSource     String  @default("ROUTE") // ROUTE | CORRECTED (admin correction, audited)
 
-  status                  String               @default("AWAITING_RECEIPT") // AWAITING_RECEIPT, RECEIVED, IN_PROGRESS, COMPLETED, READY_FOR_TRANSFER, PARTIALLY_TRANSFERRED, TRANSFERRED
-  priority                String               @default("NORMAL")
+  status                  String                 @default("AWAITING_RECEIPT") // AWAITING_RECEIPT, RECEIVED, IN_PROGRESS, COMPLETED, READY_FOR_TRANSFER, PARTIALLY_TRANSFERRED, TRANSFERRED
+  priority                String                 @default("NORMAL")
   uom                     String
   expectedQuantity        Float
   receivedQuantity        Float?
   // The line's second quantity (its Unit quantity in the other unit, MTR or PCS) as received; never converted.
   receivedUnitQuantity    Float?
   receivedUnitQuantityUom String?
-  processedQuantity       Float                @default(0) // QC departments: inspected
-  transferredQuantity     Float                @default(0) // QC departments: PASS sent onward
+  processedQuantity       Float                  @default(0) // QC departments: inspected
+  transferredQuantity     Float                  @default(0) // QC departments: PASS sent onward
   // Garment lines (Stitching onward): category and style from the Recutting allocation.
   garmentCategory         String? // TOP | BOTTOM | DUPATTA | OTHERS
   styleRef                String?
   sourceAllocationId      String?
-  sourceAllocation        WorkItemAllocation?  @relation("WorkItemSourceAllocation", fields: [sourceAllocationId], references: [id], onDelete: SetNull)
+  sourceAllocation        WorkItemAllocation?    @relation("WorkItemSourceAllocation", fields: [sourceAllocationId], references: [id], onDelete: SetNull)
   // The previous department's line this one was issued from (e.g. the Stitching line a Finishing line came from).
   sourceWorkItemId        String?
-  sourceWorkItem          DepartmentWorkItem?  @relation("WorkItemSource", fields: [sourceWorkItemId], references: [id], onDelete: SetNull)
-  downstreamWorkItems     DepartmentWorkItem[] @relation("WorkItemSource")
+  sourceWorkItem          DepartmentWorkItem?    @relation("WorkItemSource", fields: [sourceWorkItemId], references: [id], onDelete: SetNull)
+  downstreamWorkItems     DepartmentWorkItem[]   @relation("WorkItemSource")
   fabricPhotos            FabricPhoto[]
   // Production departments that take work onto the floor (Stitching): taken in, and defective
   // (kept apart from good processedQuantity; recorded as DefectRecord).
-  takenQuantity           Float                @default(0)
-  defectQuantity          Float                @default(0)
+  takenQuantity           Float                  @default(0)
+  defectQuantity          Float                  @default(0)
   // QC departments only: inspection outcomes, and how much of each has been routed: REJECT to the Defective Shelf,
   // REWORK to the rework department. Both are routed when decided (no challan); older ones left on challans.
-  passedQuantity          Float                @default(0)
-  rejectedQuantity        Float                @default(0)
-  reworkQuantity          Float                @default(0)
-  rejectSentQuantity      Float                @default(0)
-  reworkSentQuantity      Float                @default(0)
+  passedQuantity          Float                  @default(0)
+  rejectedQuantity        Float                  @default(0)
+  reworkQuantity          Float                  @default(0)
+  rejectSentQuantity      Float                  @default(0)
+  reworkSentQuantity      Float                  @default(0)
   // Still on HOLD (open DepartmentHold records of this line), kept in step by lib/holds-server.ts. Held quantity
   // is never processed, inspected, allocated, packed or transferred until it is released.
-  heldQuantity            Float                @default(0)
+  heldQuantity            Float                  @default(0)
+  // Stitching only: garments actually stitched, in PCS, kept apart from the cut quantity (uom, receivedQuantity),
+  // which is never overwritten. stitchedSentPieces is the part already sent to Finishing on Stitched Clothes challans.
+  stitchedPieces          Float                  @default(0)
+  stitchedSentPieces      Float                  @default(0)
+  stitchedOutputs         StitchedOutputRecord[]
 
   receivedAt             DateTime?
   receivedById           String?
@@ -1732,6 +1739,28 @@ model DepartmentWorkTransfer {
 
   @@index([workItemId])
   @@index([challanId])
+}
+
+// One production record of stitched garments (PCS) reported by Stitching against a work line. Append-only: a
+// correction is a new record. Carries the garment type and Production Sheet so the trail stands on its own.
+model StitchedOutputRecord {
+  id              String             @id @default(uuid())
+  workItemId      String
+  workItem        DepartmentWorkItem @relation(fields: [workItemId], references: [id])
+  programId       String
+  program         Program            @relation("StitchedOutputProgram", fields: [programId], references: [id])
+  garmentCategory String? // TOP | BOTTOM | DUPATTA | OTHERS, copied from the line
+  styleRef        String?
+  quantityPcs     Float // pieces stitched in this record (always PCS)
+  cumulativePcs   Float // the line's stitched total after this record
+  remarks         String?
+  idempotencyKey  String?            @unique
+  recordedById    String
+  recordedBy      User               @relation("StitchedOutputRecorder", fields: [recordedById], references: [id])
+  recordedAt      DateTime           @default(now())
+
+  @@index([workItemId])
+  @@index([programId])
 }
 
 // Recutting: part of a received line allocated to a garment category and style. allocatedQuantity
@@ -2064,24 +2093,26 @@ model ManualMigration {
 
 // Fabric photo taken on a work line by Embroidery, Threadcut QC (QC2) or Stitching. Several per line are
 // allowed and none replaces another. Departments later on the route see the photos of the Production Sheets
-// they hold (lib/fabric-photos-server.ts). Bytes are kept in imageData, like GarmentImage.
+// they hold (lib/fabric-photos-server.ts). Stored in S3 (storageKey) when configured, else bytes in imageData.
 model FabricPhoto {
-  id             String             @id @default(uuid())
-  programId      String
-  program        Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
-  workItemId     String
-  workItem       DepartmentWorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
-  departmentCode String // EMBROIDERY | QC2 | STITCHING: from the work line, never from the request
-  fabricName     String?
-  colour         String?
-  imageData      Bytes
-  mimeType       String
-  fileName       String
-  fileSize       Int
-  fileHash       String // sha256; the same file twice on one line is stored once
-  uploadedById   String
-  uploadedBy     User               @relation("FabricPhotoUploader", fields: [uploadedById], references: [id])
-  createdAt      DateTime           @default(now())
+  id              String             @id @default(uuid())
+  programId       String
+  program         Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  workItemId      String
+  workItem        DepartmentWorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  departmentCode  String // EMBROIDERY | QC2 | STITCHING: from the work line, never from the request
+  fabricName      String?
+  colour          String?
+  storageProvider String             @default("DATABASE") // DATABASE | S3
+  storageKey      String? // S3 object key when storageProvider = S3
+  imageData       Bytes? // raw bytes when storageProvider = DATABASE
+  mimeType        String
+  fileName        String
+  fileSize        Int
+  fileHash        String // sha256; the same file twice on one line is stored once
+  uploadedById    String
+  uploadedBy      User               @relation("FabricPhotoUploader", fields: [uploadedById], references: [id])
+  createdAt       DateTime           @default(now())
 
   @@unique([workItemId, fileHash])
   @@index([programId])

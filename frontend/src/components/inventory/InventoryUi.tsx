@@ -29,8 +29,27 @@ import { CATEGORY_LABEL, GARMENT_CATEGORIES } from '@/lib/recutting.mjs';
 export const API = '/api/inventory';
 export const CATEGORY_OPTIONS = GARMENT_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }));
 
-export function pcs(value: number | null | undefined) {
-  return `${(Number(value) || 0).toLocaleString('en-IN')} PCS`;
+/**
+ * A quantity with its unit: PCS by default. A record kept in another unit (legacy metre garments, never converted)
+ * passes its own unit, so a metre quantity is never shown as pieces.
+ */
+export function pcs(value: number | null | undefined, unit?: string | null) {
+  const u = unit || 'PCS';
+  return `${(Number(value) || 0).toLocaleString('en-IN', { maximumFractionDigits: u === 'PCS' ? 0 : 2 })} ${u}`;
+}
+
+/** Quantities of several lines, one figure per unit ("40 PCS · 15 MTR"): units are never added together. */
+export function unitTotals(lines: any[], quantityOf: (l: any) => number) {
+  const by = new Map<string, number>();
+  for (const l of lines || []) {
+    const u = l?.uom || 'PCS';
+    by.set(u, (by.get(u) || 0) + (Number(quantityOf(l)) || 0));
+  }
+  if (by.size === 0) return pcs(0);
+  return Array.from(by.entries())
+    .sort(([a], [b]) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b)))
+    .map(([u, q]) => pcs(Math.round(q * 1000) / 1000, u))
+    .join(' · ');
 }
 
 export const todayInput = () => new Date().toISOString().slice(0, 10);
@@ -535,7 +554,7 @@ export function RecordDrawer({ id, onClose, onChanged, extraActions }: { id: str
                   <div className="flex flex-wrap items-center gap-2">
                     <DocumentsButton programId={record.programId} challanId={record.inboundChallan?.id} />
                     {extraActions?.(record)}
-                    {s.available > 0 && (
+                    {record.packable !== false && s.available > 0 && (
                       <button type="button" onClick={() => setSending(true)} className={BTN_PRIMARY}>
                         <Send className="w-3.5 h-3.5" />
                         <span>Send for Packing</span>
@@ -545,13 +564,19 @@ export function RecordDrawer({ id, onClose, onChanged, extraActions }: { id: str
                 </div>
               </div>
 
+              {record.packable === false && (
+                <Notice kind="success">
+                  Legacy garments held in {record.uom}: sent from Stitching in {record.uom} before stitched garments were counted in pieces, and kept in
+                  that unit, unconverted. They are not counted in any PCS total and cannot be sent for packing in pieces.
+                </Notice>
+              )}
               <dl className="grid grid-cols-3 sm:grid-cols-6 gap-3 text-sm border border-neutral-200 rounded-xl p-3">
-                <Fact label="Dispatched" value={pcs(record.dispatchedQuantity)} />
-                <Fact label="Received" value={pcs(s.received)} />
-                <Fact label="Available" value={pcs(s.available)} strong />
-                <Fact label="In packing" value={pcs(s.inPacking)} />
-                <Fact label="Packed" value={pcs(s.packed)} />
-                <Fact label="Remaining" value={pcs(s.remaining)} />
+                <Fact label="Dispatched" value={pcs(record.dispatchedQuantity, record.uom)} />
+                <Fact label="Received" value={pcs(s.received, record.uom)} />
+                <Fact label="Available" value={pcs(s.available, record.uom)} strong />
+                <Fact label="In packing" value={pcs(s.inPacking, record.uom)} />
+                <Fact label="Packed" value={pcs(s.packed, record.uom)} />
+                <Fact label="Remaining" value={pcs(s.remaining, record.uom)} />
               </dl>
 
               {/* Fabric photos from Embroidery, Threadcut QC and Stitching for this Production Sheet. */}
@@ -602,7 +627,7 @@ export function RecordDrawer({ id, onClose, onChanged, extraActions }: { id: str
                     <li key={t.id} className="flex flex-wrap justify-between gap-2 border border-neutral-200 rounded-lg px-3 py-2">
                       <span>
                         <span className="font-semibold text-neutral-900">{ledgerLabel(t.entryType)}</span>
-                        {t.quantity !== 0 && <span className="tabular-nums text-neutral-700"> · {t.quantity > 0 && t.entryType !== 'PACKED' ? '+' : ''}{pcs(t.quantity)}</span>}
+                        {t.quantity !== 0 && <span className="tabular-nums text-neutral-700"> · {t.quantity > 0 && t.entryType !== 'PACKED' ? '+' : ''}{pcs(t.quantity, t.uom)}</span>}
                         {t.notes && <span className="block text-neutral-500">{t.notes}</span>}
                       </span>
                       <span className="text-neutral-500 whitespace-nowrap">{fmtDate(t.createdAt, true)} · {t.actor?.fullName || '—'}</span>

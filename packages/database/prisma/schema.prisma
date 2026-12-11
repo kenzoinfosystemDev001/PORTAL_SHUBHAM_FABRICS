@@ -62,6 +62,7 @@ model User {
   dyeingQcTransfers    DyeingQcTransfer[]   @relation("DyeingQcTransferCreator")
   workItemsReceived    DepartmentWorkItem[] @relation("WorkItemReceiver")
   workTransfers        DepartmentWorkTransfer[] @relation("WorkTransferCreator")
+  stitchedOutputsRecorded StitchedOutputRecord[] @relation("StitchedOutputRecorder")
   workInspections      WorkItemInspection[] @relation("WorkItemInspector")
   workAllocations      WorkItemAllocation[] @relation("AllocationCreator")
   packingAllocations   PackingAllocation[]  @relation("PackingAllocationCreator")
@@ -474,6 +475,7 @@ model Program {
   routes          ProgramRoute[]
   challans        Challan[]
   challanItems    ChallanItem[]          @relation("ChallanItemProgram")
+  stitchedOutputRecords StitchedOutputRecord[] @relation("StitchedOutputProgram")
   shrinkageRecords ShrinkageRecord[]
   fabricPhotos    FabricPhoto[]
   productionLogs  ProductionTransaction[]
@@ -1686,6 +1688,11 @@ model DepartmentWorkItem {
   // Still on HOLD (open DepartmentHold records of this line), kept in step by lib/holds-server.ts. Held quantity
   // is never processed, inspected, allocated, packed or transferred until it is released.
   heldQuantity           Float     @default(0)
+  // Stitching only: garments actually stitched, in PCS, kept apart from the cut quantity (uom, receivedQuantity),
+  // which is never overwritten. stitchedSentPieces is the part already sent to Finishing on Stitched Clothes challans.
+  stitchedPieces         Float     @default(0)
+  stitchedSentPieces     Float     @default(0)
+  stitchedOutputs        StitchedOutputRecord[]
 
   receivedAt             DateTime?
   receivedById           String?
@@ -1731,6 +1738,28 @@ model DepartmentWorkTransfer {
 
   @@index([workItemId])
   @@index([challanId])
+}
+
+// One production record of stitched garments (PCS) reported by Stitching against a work line. Append-only: a
+// correction is a new record. Carries the garment type and Production Sheet so the trail stands on its own.
+model StitchedOutputRecord {
+  id              String             @id @default(uuid())
+  workItemId      String
+  workItem        DepartmentWorkItem @relation(fields: [workItemId], references: [id])
+  programId       String
+  program         Program            @relation("StitchedOutputProgram", fields: [programId], references: [id])
+  garmentCategory String?            // TOP | BOTTOM | DUPATTA | OTHERS, copied from the line
+  styleRef        String?
+  quantityPcs     Float              // pieces stitched in this record (always PCS)
+  cumulativePcs   Float              // the line's stitched total after this record
+  remarks         String?
+  idempotencyKey  String?            @unique
+  recordedById    String
+  recordedBy      User               @relation("StitchedOutputRecorder", fields: [recordedById], references: [id])
+  recordedAt      DateTime           @default(now())
+
+  @@index([workItemId])
+  @@index([programId])
 }
 
 // Recutting: part of a received line allocated to a garment category and style. allocatedQuantity

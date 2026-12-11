@@ -339,6 +339,11 @@ export type DepartmentWorkItem = $Result.DefaultSelection<Prisma.$DepartmentWork
  */
 export type DepartmentWorkTransfer = $Result.DefaultSelection<Prisma.$DepartmentWorkTransferPayload>
 /**
+ * Model StitchedOutputRecord
+ * 
+ */
+export type StitchedOutputRecord = $Result.DefaultSelection<Prisma.$StitchedOutputRecordPayload>
+/**
  * Model WorkItemAllocation
  * 
  */
@@ -1314,6 +1319,16 @@ export class PrismaClient<
   get departmentWorkTransfer(): Prisma.DepartmentWorkTransferDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.stitchedOutputRecord`: Exposes CRUD operations for the **StitchedOutputRecord** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StitchedOutputRecords
+    * const stitchedOutputRecords = await prisma.stitchedOutputRecord.findMany()
+    * ```
+    */
+  get stitchedOutputRecord(): Prisma.StitchedOutputRecordDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.workItemAllocation`: Exposes CRUD operations for the **WorkItemAllocation** model.
     * Example usage:
     * ```ts
@@ -1978,6 +1993,7 @@ export namespace Prisma {
     DyeingQcTransfer: 'DyeingQcTransfer',
     DepartmentWorkItem: 'DepartmentWorkItem',
     DepartmentWorkTransfer: 'DepartmentWorkTransfer',
+    StitchedOutputRecord: 'StitchedOutputRecord',
     WorkItemAllocation: 'WorkItemAllocation',
     WorkItemInspection: 'WorkItemInspection',
     FabricInward: 'FabricInward',
@@ -2012,7 +2028,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "role" | "permission" | "rolePermission" | "userRole" | "department" | "workCenter" | "machine" | "shift" | "supplier" | "customer" | "item" | "fabric" | "trim" | "design" | "colour" | "size" | "operation" | "defectCode" | "program" | "programFabric" | "programColour" | "programSize" | "programSpecification" | "programBOM" | "programRoute" | "programRouteStep" | "attachment" | "departmentImage" | "brandingAsset" | "appSetting" | "auditLog" | "challan" | "challanItem" | "shrinkageRecord" | "productionTransaction" | "qualityInspection" | "defectLog" | "inventoryStock" | "challanEvent" | "stockLedgerEntry" | "fabricRoll" | "bundle" | "carton" | "cartonBundle" | "dispatchOrder" | "dispatchCarton" | "defectRecord" | "reworkTransaction" | "recutRequest" | "qualityInspectionParameter" | "idempotencyRecord" | "notification" | "integrityScanResult" | "inventoryLocation" | "fabricBatch" | "fabricStoreRoll" | "materialReceipt" | "materialReceiptItem" | "fabricQCInspection" | "fabricStockLedger" | "dyeingOrder" | "dyeingQcTransfer" | "departmentWorkItem" | "departmentWorkTransfer" | "workItemAllocation" | "workItemInspection" | "fabricInward" | "fabricOutward" | "fabricStockImport" | "fabricStockImportDocument" | "deadlineAlert" | "deadlineAlertDismissal" | "packingAllocation" | "garmentImage" | "stockImport" | "manualMigration" | "fabricPhoto" | "departmentHold" | "departmentHoldEvent" | "departmentHoldRelease"
+      modelProps: "user" | "role" | "permission" | "rolePermission" | "userRole" | "department" | "workCenter" | "machine" | "shift" | "supplier" | "customer" | "item" | "fabric" | "trim" | "design" | "colour" | "size" | "operation" | "defectCode" | "program" | "programFabric" | "programColour" | "programSize" | "programSpecification" | "programBOM" | "programRoute" | "programRouteStep" | "attachment" | "departmentImage" | "brandingAsset" | "appSetting" | "auditLog" | "challan" | "challanItem" | "shrinkageRecord" | "productionTransaction" | "qualityInspection" | "defectLog" | "inventoryStock" | "challanEvent" | "stockLedgerEntry" | "fabricRoll" | "bundle" | "carton" | "cartonBundle" | "dispatchOrder" | "dispatchCarton" | "defectRecord" | "reworkTransaction" | "recutRequest" | "qualityInspectionParameter" | "idempotencyRecord" | "notification" | "integrityScanResult" | "inventoryLocation" | "fabricBatch" | "fabricStoreRoll" | "materialReceipt" | "materialReceiptItem" | "fabricQCInspection" | "fabricStockLedger" | "dyeingOrder" | "dyeingQcTransfer" | "departmentWorkItem" | "departmentWorkTransfer" | "stitchedOutputRecord" | "workItemAllocation" | "workItemInspection" | "fabricInward" | "fabricOutward" | "fabricStockImport" | "fabricStockImportDocument" | "deadlineAlert" | "deadlineAlertDismissal" | "packingAllocation" | "garmentImage" | "stockImport" | "manualMigration" | "fabricPhoto" | "departmentHold" | "departmentHoldEvent" | "departmentHoldRelease"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6826,6 +6842,80 @@ export namespace Prisma {
           }
         }
       }
+      StitchedOutputRecord: {
+        payload: Prisma.$StitchedOutputRecordPayload<ExtArgs>
+        fields: Prisma.StitchedOutputRecordFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StitchedOutputRecordFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StitchedOutputRecordFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>
+          }
+          findFirst: {
+            args: Prisma.StitchedOutputRecordFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StitchedOutputRecordFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>
+          }
+          findMany: {
+            args: Prisma.StitchedOutputRecordFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>[]
+          }
+          create: {
+            args: Prisma.StitchedOutputRecordCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>
+          }
+          createMany: {
+            args: Prisma.StitchedOutputRecordCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StitchedOutputRecordCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>[]
+          }
+          delete: {
+            args: Prisma.StitchedOutputRecordDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>
+          }
+          update: {
+            args: Prisma.StitchedOutputRecordUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>
+          }
+          deleteMany: {
+            args: Prisma.StitchedOutputRecordDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StitchedOutputRecordUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StitchedOutputRecordUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>[]
+          }
+          upsert: {
+            args: Prisma.StitchedOutputRecordUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StitchedOutputRecordPayload>
+          }
+          aggregate: {
+            args: Prisma.StitchedOutputRecordAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStitchedOutputRecord>
+          }
+          groupBy: {
+            args: Prisma.StitchedOutputRecordGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StitchedOutputRecordGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StitchedOutputRecordCountArgs<ExtArgs>
+            result: $Utils.Optional<StitchedOutputRecordCountAggregateOutputType> | number
+          }
+        }
+      }
       WorkItemAllocation: {
         payload: Prisma.$WorkItemAllocationPayload<ExtArgs>
         fields: Prisma.WorkItemAllocationFieldRefs
@@ -8171,6 +8261,7 @@ export namespace Prisma {
     dyeingQcTransfer?: DyeingQcTransferOmit
     departmentWorkItem?: DepartmentWorkItemOmit
     departmentWorkTransfer?: DepartmentWorkTransferOmit
+    stitchedOutputRecord?: StitchedOutputRecordOmit
     workItemAllocation?: WorkItemAllocationOmit
     workItemInspection?: WorkItemInspectionOmit
     fabricInward?: FabricInwardOmit
@@ -8300,6 +8391,7 @@ export namespace Prisma {
     dyeingQcTransfers: number
     workItemsReceived: number
     workTransfers: number
+    stitchedOutputsRecorded: number
     workInspections: number
     workAllocations: number
     packingAllocations: number
@@ -8347,6 +8439,7 @@ export namespace Prisma {
     dyeingQcTransfers?: boolean | UserCountOutputTypeCountDyeingQcTransfersArgs
     workItemsReceived?: boolean | UserCountOutputTypeCountWorkItemsReceivedArgs
     workTransfers?: boolean | UserCountOutputTypeCountWorkTransfersArgs
+    stitchedOutputsRecorded?: boolean | UserCountOutputTypeCountStitchedOutputsRecordedArgs
     workInspections?: boolean | UserCountOutputTypeCountWorkInspectionsArgs
     workAllocations?: boolean | UserCountOutputTypeCountWorkAllocationsArgs
     packingAllocations?: boolean | UserCountOutputTypeCountPackingAllocationsArgs
@@ -8600,6 +8693,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountWorkTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DepartmentWorkTransferWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountStitchedOutputsRecordedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StitchedOutputRecordWhereInput
   }
 
   /**
@@ -9173,6 +9273,7 @@ export namespace Prisma {
     routes: number
     challans: number
     challanItems: number
+    stitchedOutputRecords: number
     shrinkageRecords: number
     fabricPhotos: number
     productionLogs: number
@@ -9201,6 +9302,7 @@ export namespace Prisma {
     routes?: boolean | ProgramCountOutputTypeCountRoutesArgs
     challans?: boolean | ProgramCountOutputTypeCountChallansArgs
     challanItems?: boolean | ProgramCountOutputTypeCountChallanItemsArgs
+    stitchedOutputRecords?: boolean | ProgramCountOutputTypeCountStitchedOutputRecordsArgs
     shrinkageRecords?: boolean | ProgramCountOutputTypeCountShrinkageRecordsArgs
     fabricPhotos?: boolean | ProgramCountOutputTypeCountFabricPhotosArgs
     productionLogs?: boolean | ProgramCountOutputTypeCountProductionLogsArgs
@@ -9285,6 +9387,13 @@ export namespace Prisma {
    */
   export type ProgramCountOutputTypeCountChallanItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ChallanItemWhereInput
+  }
+
+  /**
+   * ProgramCountOutputType without action
+   */
+  export type ProgramCountOutputTypeCountStitchedOutputRecordsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StitchedOutputRecordWhereInput
   }
 
   /**
@@ -10082,6 +10191,7 @@ export namespace Prisma {
   export type DepartmentWorkItemCountOutputType = {
     downstreamWorkItems: number
     fabricPhotos: number
+    stitchedOutputs: number
     transfers: number
     inspections: number
     allocations: number
@@ -10091,6 +10201,7 @@ export namespace Prisma {
   export type DepartmentWorkItemCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     downstreamWorkItems?: boolean | DepartmentWorkItemCountOutputTypeCountDownstreamWorkItemsArgs
     fabricPhotos?: boolean | DepartmentWorkItemCountOutputTypeCountFabricPhotosArgs
+    stitchedOutputs?: boolean | DepartmentWorkItemCountOutputTypeCountStitchedOutputsArgs
     transfers?: boolean | DepartmentWorkItemCountOutputTypeCountTransfersArgs
     inspections?: boolean | DepartmentWorkItemCountOutputTypeCountInspectionsArgs
     allocations?: boolean | DepartmentWorkItemCountOutputTypeCountAllocationsArgs
@@ -10120,6 +10231,13 @@ export namespace Prisma {
    */
   export type DepartmentWorkItemCountOutputTypeCountFabricPhotosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FabricPhotoWhereInput
+  }
+
+  /**
+   * DepartmentWorkItemCountOutputType without action
+   */
+  export type DepartmentWorkItemCountOutputTypeCountStitchedOutputsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StitchedOutputRecordWhereInput
   }
 
   /**
@@ -10535,6 +10653,7 @@ export namespace Prisma {
     dyeingQcTransfers?: boolean | User$dyeingQcTransfersArgs<ExtArgs>
     workItemsReceived?: boolean | User$workItemsReceivedArgs<ExtArgs>
     workTransfers?: boolean | User$workTransfersArgs<ExtArgs>
+    stitchedOutputsRecorded?: boolean | User$stitchedOutputsRecordedArgs<ExtArgs>
     workInspections?: boolean | User$workInspectionsArgs<ExtArgs>
     workAllocations?: boolean | User$workAllocationsArgs<ExtArgs>
     packingAllocations?: boolean | User$packingAllocationsArgs<ExtArgs>
@@ -10620,6 +10739,7 @@ export namespace Prisma {
     dyeingQcTransfers?: boolean | User$dyeingQcTransfersArgs<ExtArgs>
     workItemsReceived?: boolean | User$workItemsReceivedArgs<ExtArgs>
     workTransfers?: boolean | User$workTransfersArgs<ExtArgs>
+    stitchedOutputsRecorded?: boolean | User$stitchedOutputsRecordedArgs<ExtArgs>
     workInspections?: boolean | User$workInspectionsArgs<ExtArgs>
     workAllocations?: boolean | User$workAllocationsArgs<ExtArgs>
     packingAllocations?: boolean | User$packingAllocationsArgs<ExtArgs>
@@ -10672,6 +10792,7 @@ export namespace Prisma {
       dyeingQcTransfers: Prisma.$DyeingQcTransferPayload<ExtArgs>[]
       workItemsReceived: Prisma.$DepartmentWorkItemPayload<ExtArgs>[]
       workTransfers: Prisma.$DepartmentWorkTransferPayload<ExtArgs>[]
+      stitchedOutputsRecorded: Prisma.$StitchedOutputRecordPayload<ExtArgs>[]
       workInspections: Prisma.$WorkItemInspectionPayload<ExtArgs>[]
       workAllocations: Prisma.$WorkItemAllocationPayload<ExtArgs>[]
       packingAllocations: Prisma.$PackingAllocationPayload<ExtArgs>[]
@@ -11121,6 +11242,7 @@ export namespace Prisma {
     dyeingQcTransfers<T extends User$dyeingQcTransfersArgs<ExtArgs> = {}>(args?: Subset<T, User$dyeingQcTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DyeingQcTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     workItemsReceived<T extends User$workItemsReceivedArgs<ExtArgs> = {}>(args?: Subset<T, User$workItemsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DepartmentWorkItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     workTransfers<T extends User$workTransfersArgs<ExtArgs> = {}>(args?: Subset<T, User$workTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DepartmentWorkTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stitchedOutputsRecorded<T extends User$stitchedOutputsRecordedArgs<ExtArgs> = {}>(args?: Subset<T, User$stitchedOutputsRecordedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     workInspections<T extends User$workInspectionsArgs<ExtArgs> = {}>(args?: Subset<T, User$workInspectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkItemInspectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     workAllocations<T extends User$workAllocationsArgs<ExtArgs> = {}>(args?: Subset<T, User$workAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkItemAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     packingAllocations<T extends User$packingAllocationsArgs<ExtArgs> = {}>(args?: Subset<T, User$packingAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12347,6 +12469,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DepartmentWorkTransferScalarFieldEnum | DepartmentWorkTransferScalarFieldEnum[]
+  }
+
+  /**
+   * User.stitchedOutputsRecorded
+   */
+  export type User$stitchedOutputsRecordedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    where?: StitchedOutputRecordWhereInput
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StitchedOutputRecordScalarFieldEnum | StitchedOutputRecordScalarFieldEnum[]
   }
 
   /**
@@ -34129,6 +34275,7 @@ export namespace Prisma {
     routes?: boolean | Program$routesArgs<ExtArgs>
     challans?: boolean | Program$challansArgs<ExtArgs>
     challanItems?: boolean | Program$challanItemsArgs<ExtArgs>
+    stitchedOutputRecords?: boolean | Program$stitchedOutputRecordsArgs<ExtArgs>
     shrinkageRecords?: boolean | Program$shrinkageRecordsArgs<ExtArgs>
     fabricPhotos?: boolean | Program$fabricPhotosArgs<ExtArgs>
     productionLogs?: boolean | Program$productionLogsArgs<ExtArgs>
@@ -34348,6 +34495,7 @@ export namespace Prisma {
     routes?: boolean | Program$routesArgs<ExtArgs>
     challans?: boolean | Program$challansArgs<ExtArgs>
     challanItems?: boolean | Program$challanItemsArgs<ExtArgs>
+    stitchedOutputRecords?: boolean | Program$stitchedOutputRecordsArgs<ExtArgs>
     shrinkageRecords?: boolean | Program$shrinkageRecordsArgs<ExtArgs>
     fabricPhotos?: boolean | Program$fabricPhotosArgs<ExtArgs>
     productionLogs?: boolean | Program$productionLogsArgs<ExtArgs>
@@ -34395,6 +34543,7 @@ export namespace Prisma {
       routes: Prisma.$ProgramRoutePayload<ExtArgs>[]
       challans: Prisma.$ChallanPayload<ExtArgs>[]
       challanItems: Prisma.$ChallanItemPayload<ExtArgs>[]
+      stitchedOutputRecords: Prisma.$StitchedOutputRecordPayload<ExtArgs>[]
       shrinkageRecords: Prisma.$ShrinkageRecordPayload<ExtArgs>[]
       fabricPhotos: Prisma.$FabricPhotoPayload<ExtArgs>[]
       productionLogs: Prisma.$ProductionTransactionPayload<ExtArgs>[]
@@ -34876,6 +35025,7 @@ export namespace Prisma {
     routes<T extends Program$routesArgs<ExtArgs> = {}>(args?: Subset<T, Program$routesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramRoutePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     challans<T extends Program$challansArgs<ExtArgs> = {}>(args?: Subset<T, Program$challansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChallanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     challanItems<T extends Program$challanItemsArgs<ExtArgs> = {}>(args?: Subset<T, Program$challanItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChallanItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stitchedOutputRecords<T extends Program$stitchedOutputRecordsArgs<ExtArgs> = {}>(args?: Subset<T, Program$stitchedOutputRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     shrinkageRecords<T extends Program$shrinkageRecordsArgs<ExtArgs> = {}>(args?: Subset<T, Program$shrinkageRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShrinkageRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     fabricPhotos<T extends Program$fabricPhotosArgs<ExtArgs> = {}>(args?: Subset<T, Program$fabricPhotosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FabricPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     productionLogs<T extends Program$productionLogsArgs<ExtArgs> = {}>(args?: Subset<T, Program$productionLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductionTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -35620,6 +35770,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ChallanItemScalarFieldEnum | ChallanItemScalarFieldEnum[]
+  }
+
+  /**
+   * Program.stitchedOutputRecords
+   */
+  export type Program$stitchedOutputRecordsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    where?: StitchedOutputRecordWhereInput
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StitchedOutputRecordScalarFieldEnum | StitchedOutputRecordScalarFieldEnum[]
   }
 
   /**
@@ -89862,6 +90036,8 @@ export namespace Prisma {
     rejectSentQuantity: number | null
     reworkSentQuantity: number | null
     heldQuantity: number | null
+    stitchedPieces: number | null
+    stitchedSentPieces: number | null
   }
 
   export type DepartmentWorkItemSumAggregateOutputType = {
@@ -89878,6 +90054,8 @@ export namespace Prisma {
     rejectSentQuantity: number | null
     reworkSentQuantity: number | null
     heldQuantity: number | null
+    stitchedPieces: number | null
+    stitchedSentPieces: number | null
   }
 
   export type DepartmentWorkItemMinAggregateOutputType = {
@@ -89916,6 +90094,8 @@ export namespace Prisma {
     rejectSentQuantity: number | null
     reworkSentQuantity: number | null
     heldQuantity: number | null
+    stitchedPieces: number | null
+    stitchedSentPieces: number | null
     receivedAt: Date | null
     receivedById: string | null
     receiptRemarks: string | null
@@ -89964,6 +90144,8 @@ export namespace Prisma {
     rejectSentQuantity: number | null
     reworkSentQuantity: number | null
     heldQuantity: number | null
+    stitchedPieces: number | null
+    stitchedSentPieces: number | null
     receivedAt: Date | null
     receivedById: string | null
     receiptRemarks: string | null
@@ -90012,6 +90194,8 @@ export namespace Prisma {
     rejectSentQuantity: number
     reworkSentQuantity: number
     heldQuantity: number
+    stitchedPieces: number
+    stitchedSentPieces: number
     receivedAt: number
     receivedById: number
     receiptRemarks: number
@@ -90040,6 +90224,8 @@ export namespace Prisma {
     rejectSentQuantity?: true
     reworkSentQuantity?: true
     heldQuantity?: true
+    stitchedPieces?: true
+    stitchedSentPieces?: true
   }
 
   export type DepartmentWorkItemSumAggregateInputType = {
@@ -90056,6 +90242,8 @@ export namespace Prisma {
     rejectSentQuantity?: true
     reworkSentQuantity?: true
     heldQuantity?: true
+    stitchedPieces?: true
+    stitchedSentPieces?: true
   }
 
   export type DepartmentWorkItemMinAggregateInputType = {
@@ -90094,6 +90282,8 @@ export namespace Prisma {
     rejectSentQuantity?: true
     reworkSentQuantity?: true
     heldQuantity?: true
+    stitchedPieces?: true
+    stitchedSentPieces?: true
     receivedAt?: true
     receivedById?: true
     receiptRemarks?: true
@@ -90142,6 +90332,8 @@ export namespace Prisma {
     rejectSentQuantity?: true
     reworkSentQuantity?: true
     heldQuantity?: true
+    stitchedPieces?: true
+    stitchedSentPieces?: true
     receivedAt?: true
     receivedById?: true
     receiptRemarks?: true
@@ -90190,6 +90382,8 @@ export namespace Prisma {
     rejectSentQuantity?: true
     reworkSentQuantity?: true
     heldQuantity?: true
+    stitchedPieces?: true
+    stitchedSentPieces?: true
     receivedAt?: true
     receivedById?: true
     receiptRemarks?: true
@@ -90325,6 +90519,8 @@ export namespace Prisma {
     rejectSentQuantity: number
     reworkSentQuantity: number
     heldQuantity: number
+    stitchedPieces: number
+    stitchedSentPieces: number
     receivedAt: Date | null
     receivedById: string | null
     receiptRemarks: string | null
@@ -90392,6 +90588,8 @@ export namespace Prisma {
     rejectSentQuantity?: boolean
     reworkSentQuantity?: boolean
     heldQuantity?: boolean
+    stitchedPieces?: boolean
+    stitchedSentPieces?: boolean
     receivedAt?: boolean
     receivedById?: boolean
     receiptRemarks?: boolean
@@ -90408,6 +90606,7 @@ export namespace Prisma {
     sourceWorkItem?: boolean | DepartmentWorkItem$sourceWorkItemArgs<ExtArgs>
     downstreamWorkItems?: boolean | DepartmentWorkItem$downstreamWorkItemsArgs<ExtArgs>
     fabricPhotos?: boolean | DepartmentWorkItem$fabricPhotosArgs<ExtArgs>
+    stitchedOutputs?: boolean | DepartmentWorkItem$stitchedOutputsArgs<ExtArgs>
     receivedBy?: boolean | DepartmentWorkItem$receivedByArgs<ExtArgs>
     transfers?: boolean | DepartmentWorkItem$transfersArgs<ExtArgs>
     inspections?: boolean | DepartmentWorkItem$inspectionsArgs<ExtArgs>
@@ -90452,6 +90651,8 @@ export namespace Prisma {
     rejectSentQuantity?: boolean
     reworkSentQuantity?: boolean
     heldQuantity?: boolean
+    stitchedPieces?: boolean
+    stitchedSentPieces?: boolean
     receivedAt?: boolean
     receivedById?: boolean
     receiptRemarks?: boolean
@@ -90505,6 +90706,8 @@ export namespace Prisma {
     rejectSentQuantity?: boolean
     reworkSentQuantity?: boolean
     heldQuantity?: boolean
+    stitchedPieces?: boolean
+    stitchedSentPieces?: boolean
     receivedAt?: boolean
     receivedById?: boolean
     receiptRemarks?: boolean
@@ -90558,6 +90761,8 @@ export namespace Prisma {
     rejectSentQuantity?: boolean
     reworkSentQuantity?: boolean
     heldQuantity?: boolean
+    stitchedPieces?: boolean
+    stitchedSentPieces?: boolean
     receivedAt?: boolean
     receivedById?: boolean
     receiptRemarks?: boolean
@@ -90570,7 +90775,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DepartmentWorkItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "departmentCode" | "itemNumber" | "programId" | "inboundChallanId" | "inboundChallanItemId" | "sourceDepartment" | "origin" | "reworkSourceItemId" | "reworkReason" | "fabricName" | "colour" | "fabricProcessingStatus" | "fabricStatusSource" | "status" | "priority" | "uom" | "expectedQuantity" | "receivedQuantity" | "receivedUnitQuantity" | "receivedUnitQuantityUom" | "processedQuantity" | "transferredQuantity" | "garmentCategory" | "styleRef" | "sourceAllocationId" | "sourceWorkItemId" | "takenQuantity" | "defectQuantity" | "passedQuantity" | "rejectedQuantity" | "reworkQuantity" | "rejectSentQuantity" | "reworkSentQuantity" | "heldQuantity" | "receivedAt" | "receivedById" | "receiptRemarks" | "expectedCompletionDate" | "startedAt" | "completedAt" | "lastTransferredAt" | "remarks" | "createdAt" | "updatedAt", ExtArgs["result"]["departmentWorkItem"]>
+  export type DepartmentWorkItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "departmentCode" | "itemNumber" | "programId" | "inboundChallanId" | "inboundChallanItemId" | "sourceDepartment" | "origin" | "reworkSourceItemId" | "reworkReason" | "fabricName" | "colour" | "fabricProcessingStatus" | "fabricStatusSource" | "status" | "priority" | "uom" | "expectedQuantity" | "receivedQuantity" | "receivedUnitQuantity" | "receivedUnitQuantityUom" | "processedQuantity" | "transferredQuantity" | "garmentCategory" | "styleRef" | "sourceAllocationId" | "sourceWorkItemId" | "takenQuantity" | "defectQuantity" | "passedQuantity" | "rejectedQuantity" | "reworkQuantity" | "rejectSentQuantity" | "reworkSentQuantity" | "heldQuantity" | "stitchedPieces" | "stitchedSentPieces" | "receivedAt" | "receivedById" | "receiptRemarks" | "expectedCompletionDate" | "startedAt" | "completedAt" | "lastTransferredAt" | "remarks" | "createdAt" | "updatedAt", ExtArgs["result"]["departmentWorkItem"]>
   export type DepartmentWorkItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     program?: boolean | ProgramDefaultArgs<ExtArgs>
     inboundChallan?: boolean | ChallanDefaultArgs<ExtArgs>
@@ -90578,6 +90783,7 @@ export namespace Prisma {
     sourceWorkItem?: boolean | DepartmentWorkItem$sourceWorkItemArgs<ExtArgs>
     downstreamWorkItems?: boolean | DepartmentWorkItem$downstreamWorkItemsArgs<ExtArgs>
     fabricPhotos?: boolean | DepartmentWorkItem$fabricPhotosArgs<ExtArgs>
+    stitchedOutputs?: boolean | DepartmentWorkItem$stitchedOutputsArgs<ExtArgs>
     receivedBy?: boolean | DepartmentWorkItem$receivedByArgs<ExtArgs>
     transfers?: boolean | DepartmentWorkItem$transfersArgs<ExtArgs>
     inspections?: boolean | DepartmentWorkItem$inspectionsArgs<ExtArgs>
@@ -90609,6 +90815,7 @@ export namespace Prisma {
       sourceWorkItem: Prisma.$DepartmentWorkItemPayload<ExtArgs> | null
       downstreamWorkItems: Prisma.$DepartmentWorkItemPayload<ExtArgs>[]
       fabricPhotos: Prisma.$FabricPhotoPayload<ExtArgs>[]
+      stitchedOutputs: Prisma.$StitchedOutputRecordPayload<ExtArgs>[]
       receivedBy: Prisma.$UserPayload<ExtArgs> | null
       transfers: Prisma.$DepartmentWorkTransferPayload<ExtArgs>[]
       inspections: Prisma.$WorkItemInspectionPayload<ExtArgs>[]
@@ -90651,6 +90858,8 @@ export namespace Prisma {
       rejectSentQuantity: number
       reworkSentQuantity: number
       heldQuantity: number
+      stitchedPieces: number
+      stitchedSentPieces: number
       receivedAt: Date | null
       receivedById: string | null
       receiptRemarks: string | null
@@ -91061,6 +91270,7 @@ export namespace Prisma {
     sourceWorkItem<T extends DepartmentWorkItem$sourceWorkItemArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$sourceWorkItemArgs<ExtArgs>>): Prisma__DepartmentWorkItemClient<$Result.GetResult<Prisma.$DepartmentWorkItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     downstreamWorkItems<T extends DepartmentWorkItem$downstreamWorkItemsArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$downstreamWorkItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DepartmentWorkItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     fabricPhotos<T extends DepartmentWorkItem$fabricPhotosArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$fabricPhotosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FabricPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stitchedOutputs<T extends DepartmentWorkItem$stitchedOutputsArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$stitchedOutputsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     receivedBy<T extends DepartmentWorkItem$receivedByArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$receivedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     transfers<T extends DepartmentWorkItem$transfersArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$transfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DepartmentWorkTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     inspections<T extends DepartmentWorkItem$inspectionsArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItem$inspectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkItemInspectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -91130,6 +91340,8 @@ export namespace Prisma {
     readonly rejectSentQuantity: FieldRef<"DepartmentWorkItem", 'Float'>
     readonly reworkSentQuantity: FieldRef<"DepartmentWorkItem", 'Float'>
     readonly heldQuantity: FieldRef<"DepartmentWorkItem", 'Float'>
+    readonly stitchedPieces: FieldRef<"DepartmentWorkItem", 'Float'>
+    readonly stitchedSentPieces: FieldRef<"DepartmentWorkItem", 'Float'>
     readonly receivedAt: FieldRef<"DepartmentWorkItem", 'DateTime'>
     readonly receivedById: FieldRef<"DepartmentWorkItem", 'String'>
     readonly receiptRemarks: FieldRef<"DepartmentWorkItem", 'String'>
@@ -91619,6 +91831,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FabricPhotoScalarFieldEnum | FabricPhotoScalarFieldEnum[]
+  }
+
+  /**
+   * DepartmentWorkItem.stitchedOutputs
+   */
+  export type DepartmentWorkItem$stitchedOutputsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    where?: StitchedOutputRecordWhereInput
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StitchedOutputRecordScalarFieldEnum | StitchedOutputRecordScalarFieldEnum[]
   }
 
   /**
@@ -92965,6 +93201,1196 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: DepartmentWorkTransferInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StitchedOutputRecord
+   */
+
+  export type AggregateStitchedOutputRecord = {
+    _count: StitchedOutputRecordCountAggregateOutputType | null
+    _avg: StitchedOutputRecordAvgAggregateOutputType | null
+    _sum: StitchedOutputRecordSumAggregateOutputType | null
+    _min: StitchedOutputRecordMinAggregateOutputType | null
+    _max: StitchedOutputRecordMaxAggregateOutputType | null
+  }
+
+  export type StitchedOutputRecordAvgAggregateOutputType = {
+    quantityPcs: number | null
+    cumulativePcs: number | null
+  }
+
+  export type StitchedOutputRecordSumAggregateOutputType = {
+    quantityPcs: number | null
+    cumulativePcs: number | null
+  }
+
+  export type StitchedOutputRecordMinAggregateOutputType = {
+    id: string | null
+    workItemId: string | null
+    programId: string | null
+    garmentCategory: string | null
+    styleRef: string | null
+    quantityPcs: number | null
+    cumulativePcs: number | null
+    remarks: string | null
+    idempotencyKey: string | null
+    recordedById: string | null
+    recordedAt: Date | null
+  }
+
+  export type StitchedOutputRecordMaxAggregateOutputType = {
+    id: string | null
+    workItemId: string | null
+    programId: string | null
+    garmentCategory: string | null
+    styleRef: string | null
+    quantityPcs: number | null
+    cumulativePcs: number | null
+    remarks: string | null
+    idempotencyKey: string | null
+    recordedById: string | null
+    recordedAt: Date | null
+  }
+
+  export type StitchedOutputRecordCountAggregateOutputType = {
+    id: number
+    workItemId: number
+    programId: number
+    garmentCategory: number
+    styleRef: number
+    quantityPcs: number
+    cumulativePcs: number
+    remarks: number
+    idempotencyKey: number
+    recordedById: number
+    recordedAt: number
+    _all: number
+  }
+
+
+  export type StitchedOutputRecordAvgAggregateInputType = {
+    quantityPcs?: true
+    cumulativePcs?: true
+  }
+
+  export type StitchedOutputRecordSumAggregateInputType = {
+    quantityPcs?: true
+    cumulativePcs?: true
+  }
+
+  export type StitchedOutputRecordMinAggregateInputType = {
+    id?: true
+    workItemId?: true
+    programId?: true
+    garmentCategory?: true
+    styleRef?: true
+    quantityPcs?: true
+    cumulativePcs?: true
+    remarks?: true
+    idempotencyKey?: true
+    recordedById?: true
+    recordedAt?: true
+  }
+
+  export type StitchedOutputRecordMaxAggregateInputType = {
+    id?: true
+    workItemId?: true
+    programId?: true
+    garmentCategory?: true
+    styleRef?: true
+    quantityPcs?: true
+    cumulativePcs?: true
+    remarks?: true
+    idempotencyKey?: true
+    recordedById?: true
+    recordedAt?: true
+  }
+
+  export type StitchedOutputRecordCountAggregateInputType = {
+    id?: true
+    workItemId?: true
+    programId?: true
+    garmentCategory?: true
+    styleRef?: true
+    quantityPcs?: true
+    cumulativePcs?: true
+    remarks?: true
+    idempotencyKey?: true
+    recordedById?: true
+    recordedAt?: true
+    _all?: true
+  }
+
+  export type StitchedOutputRecordAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StitchedOutputRecord to aggregate.
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StitchedOutputRecords to fetch.
+     */
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StitchedOutputRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StitchedOutputRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StitchedOutputRecords
+    **/
+    _count?: true | StitchedOutputRecordCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StitchedOutputRecordAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StitchedOutputRecordSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StitchedOutputRecordMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StitchedOutputRecordMaxAggregateInputType
+  }
+
+  export type GetStitchedOutputRecordAggregateType<T extends StitchedOutputRecordAggregateArgs> = {
+        [P in keyof T & keyof AggregateStitchedOutputRecord]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStitchedOutputRecord[P]>
+      : GetScalarType<T[P], AggregateStitchedOutputRecord[P]>
+  }
+
+
+
+
+  export type StitchedOutputRecordGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StitchedOutputRecordWhereInput
+    orderBy?: StitchedOutputRecordOrderByWithAggregationInput | StitchedOutputRecordOrderByWithAggregationInput[]
+    by: StitchedOutputRecordScalarFieldEnum[] | StitchedOutputRecordScalarFieldEnum
+    having?: StitchedOutputRecordScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StitchedOutputRecordCountAggregateInputType | true
+    _avg?: StitchedOutputRecordAvgAggregateInputType
+    _sum?: StitchedOutputRecordSumAggregateInputType
+    _min?: StitchedOutputRecordMinAggregateInputType
+    _max?: StitchedOutputRecordMaxAggregateInputType
+  }
+
+  export type StitchedOutputRecordGroupByOutputType = {
+    id: string
+    workItemId: string
+    programId: string
+    garmentCategory: string | null
+    styleRef: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks: string | null
+    idempotencyKey: string | null
+    recordedById: string
+    recordedAt: Date
+    _count: StitchedOutputRecordCountAggregateOutputType | null
+    _avg: StitchedOutputRecordAvgAggregateOutputType | null
+    _sum: StitchedOutputRecordSumAggregateOutputType | null
+    _min: StitchedOutputRecordMinAggregateOutputType | null
+    _max: StitchedOutputRecordMaxAggregateOutputType | null
+  }
+
+  type GetStitchedOutputRecordGroupByPayload<T extends StitchedOutputRecordGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StitchedOutputRecordGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StitchedOutputRecordGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StitchedOutputRecordGroupByOutputType[P]>
+            : GetScalarType<T[P], StitchedOutputRecordGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StitchedOutputRecordSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workItemId?: boolean
+    programId?: boolean
+    garmentCategory?: boolean
+    styleRef?: boolean
+    quantityPcs?: boolean
+    cumulativePcs?: boolean
+    remarks?: boolean
+    idempotencyKey?: boolean
+    recordedById?: boolean
+    recordedAt?: boolean
+    workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
+    program?: boolean | ProgramDefaultArgs<ExtArgs>
+    recordedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["stitchedOutputRecord"]>
+
+  export type StitchedOutputRecordSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workItemId?: boolean
+    programId?: boolean
+    garmentCategory?: boolean
+    styleRef?: boolean
+    quantityPcs?: boolean
+    cumulativePcs?: boolean
+    remarks?: boolean
+    idempotencyKey?: boolean
+    recordedById?: boolean
+    recordedAt?: boolean
+    workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
+    program?: boolean | ProgramDefaultArgs<ExtArgs>
+    recordedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["stitchedOutputRecord"]>
+
+  export type StitchedOutputRecordSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workItemId?: boolean
+    programId?: boolean
+    garmentCategory?: boolean
+    styleRef?: boolean
+    quantityPcs?: boolean
+    cumulativePcs?: boolean
+    remarks?: boolean
+    idempotencyKey?: boolean
+    recordedById?: boolean
+    recordedAt?: boolean
+    workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
+    program?: boolean | ProgramDefaultArgs<ExtArgs>
+    recordedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["stitchedOutputRecord"]>
+
+  export type StitchedOutputRecordSelectScalar = {
+    id?: boolean
+    workItemId?: boolean
+    programId?: boolean
+    garmentCategory?: boolean
+    styleRef?: boolean
+    quantityPcs?: boolean
+    cumulativePcs?: boolean
+    remarks?: boolean
+    idempotencyKey?: boolean
+    recordedById?: boolean
+    recordedAt?: boolean
+  }
+
+  export type StitchedOutputRecordOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workItemId" | "programId" | "garmentCategory" | "styleRef" | "quantityPcs" | "cumulativePcs" | "remarks" | "idempotencyKey" | "recordedById" | "recordedAt", ExtArgs["result"]["stitchedOutputRecord"]>
+  export type StitchedOutputRecordInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
+    program?: boolean | ProgramDefaultArgs<ExtArgs>
+    recordedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type StitchedOutputRecordIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
+    program?: boolean | ProgramDefaultArgs<ExtArgs>
+    recordedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type StitchedOutputRecordIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
+    program?: boolean | ProgramDefaultArgs<ExtArgs>
+    recordedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $StitchedOutputRecordPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StitchedOutputRecord"
+    objects: {
+      workItem: Prisma.$DepartmentWorkItemPayload<ExtArgs>
+      program: Prisma.$ProgramPayload<ExtArgs>
+      recordedBy: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      workItemId: string
+      programId: string
+      garmentCategory: string | null
+      styleRef: string | null
+      quantityPcs: number
+      cumulativePcs: number
+      remarks: string | null
+      idempotencyKey: string | null
+      recordedById: string
+      recordedAt: Date
+    }, ExtArgs["result"]["stitchedOutputRecord"]>
+    composites: {}
+  }
+
+  type StitchedOutputRecordGetPayload<S extends boolean | null | undefined | StitchedOutputRecordDefaultArgs> = $Result.GetResult<Prisma.$StitchedOutputRecordPayload, S>
+
+  type StitchedOutputRecordCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StitchedOutputRecordFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StitchedOutputRecordCountAggregateInputType | true
+    }
+
+  export interface StitchedOutputRecordDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StitchedOutputRecord'], meta: { name: 'StitchedOutputRecord' } }
+    /**
+     * Find zero or one StitchedOutputRecord that matches the filter.
+     * @param {StitchedOutputRecordFindUniqueArgs} args - Arguments to find a StitchedOutputRecord
+     * @example
+     * // Get one StitchedOutputRecord
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StitchedOutputRecordFindUniqueArgs>(args: SelectSubset<T, StitchedOutputRecordFindUniqueArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StitchedOutputRecord that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StitchedOutputRecordFindUniqueOrThrowArgs} args - Arguments to find a StitchedOutputRecord
+     * @example
+     * // Get one StitchedOutputRecord
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StitchedOutputRecordFindUniqueOrThrowArgs>(args: SelectSubset<T, StitchedOutputRecordFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StitchedOutputRecord that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordFindFirstArgs} args - Arguments to find a StitchedOutputRecord
+     * @example
+     * // Get one StitchedOutputRecord
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StitchedOutputRecordFindFirstArgs>(args?: SelectSubset<T, StitchedOutputRecordFindFirstArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StitchedOutputRecord that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordFindFirstOrThrowArgs} args - Arguments to find a StitchedOutputRecord
+     * @example
+     * // Get one StitchedOutputRecord
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StitchedOutputRecordFindFirstOrThrowArgs>(args?: SelectSubset<T, StitchedOutputRecordFindFirstOrThrowArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StitchedOutputRecords that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StitchedOutputRecords
+     * const stitchedOutputRecords = await prisma.stitchedOutputRecord.findMany()
+     * 
+     * // Get first 10 StitchedOutputRecords
+     * const stitchedOutputRecords = await prisma.stitchedOutputRecord.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const stitchedOutputRecordWithIdOnly = await prisma.stitchedOutputRecord.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StitchedOutputRecordFindManyArgs>(args?: SelectSubset<T, StitchedOutputRecordFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StitchedOutputRecord.
+     * @param {StitchedOutputRecordCreateArgs} args - Arguments to create a StitchedOutputRecord.
+     * @example
+     * // Create one StitchedOutputRecord
+     * const StitchedOutputRecord = await prisma.stitchedOutputRecord.create({
+     *   data: {
+     *     // ... data to create a StitchedOutputRecord
+     *   }
+     * })
+     * 
+     */
+    create<T extends StitchedOutputRecordCreateArgs>(args: SelectSubset<T, StitchedOutputRecordCreateArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StitchedOutputRecords.
+     * @param {StitchedOutputRecordCreateManyArgs} args - Arguments to create many StitchedOutputRecords.
+     * @example
+     * // Create many StitchedOutputRecords
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StitchedOutputRecordCreateManyArgs>(args?: SelectSubset<T, StitchedOutputRecordCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StitchedOutputRecords and returns the data saved in the database.
+     * @param {StitchedOutputRecordCreateManyAndReturnArgs} args - Arguments to create many StitchedOutputRecords.
+     * @example
+     * // Create many StitchedOutputRecords
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StitchedOutputRecords and only return the `id`
+     * const stitchedOutputRecordWithIdOnly = await prisma.stitchedOutputRecord.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StitchedOutputRecordCreateManyAndReturnArgs>(args?: SelectSubset<T, StitchedOutputRecordCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StitchedOutputRecord.
+     * @param {StitchedOutputRecordDeleteArgs} args - Arguments to delete one StitchedOutputRecord.
+     * @example
+     * // Delete one StitchedOutputRecord
+     * const StitchedOutputRecord = await prisma.stitchedOutputRecord.delete({
+     *   where: {
+     *     // ... filter to delete one StitchedOutputRecord
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StitchedOutputRecordDeleteArgs>(args: SelectSubset<T, StitchedOutputRecordDeleteArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StitchedOutputRecord.
+     * @param {StitchedOutputRecordUpdateArgs} args - Arguments to update one StitchedOutputRecord.
+     * @example
+     * // Update one StitchedOutputRecord
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StitchedOutputRecordUpdateArgs>(args: SelectSubset<T, StitchedOutputRecordUpdateArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StitchedOutputRecords.
+     * @param {StitchedOutputRecordDeleteManyArgs} args - Arguments to filter StitchedOutputRecords to delete.
+     * @example
+     * // Delete a few StitchedOutputRecords
+     * const { count } = await prisma.stitchedOutputRecord.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StitchedOutputRecordDeleteManyArgs>(args?: SelectSubset<T, StitchedOutputRecordDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StitchedOutputRecords.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StitchedOutputRecords
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StitchedOutputRecordUpdateManyArgs>(args: SelectSubset<T, StitchedOutputRecordUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StitchedOutputRecords and returns the data updated in the database.
+     * @param {StitchedOutputRecordUpdateManyAndReturnArgs} args - Arguments to update many StitchedOutputRecords.
+     * @example
+     * // Update many StitchedOutputRecords
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StitchedOutputRecords and only return the `id`
+     * const stitchedOutputRecordWithIdOnly = await prisma.stitchedOutputRecord.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StitchedOutputRecordUpdateManyAndReturnArgs>(args: SelectSubset<T, StitchedOutputRecordUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StitchedOutputRecord.
+     * @param {StitchedOutputRecordUpsertArgs} args - Arguments to update or create a StitchedOutputRecord.
+     * @example
+     * // Update or create a StitchedOutputRecord
+     * const stitchedOutputRecord = await prisma.stitchedOutputRecord.upsert({
+     *   create: {
+     *     // ... data to create a StitchedOutputRecord
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StitchedOutputRecord we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StitchedOutputRecordUpsertArgs>(args: SelectSubset<T, StitchedOutputRecordUpsertArgs<ExtArgs>>): Prisma__StitchedOutputRecordClient<$Result.GetResult<Prisma.$StitchedOutputRecordPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StitchedOutputRecords.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordCountArgs} args - Arguments to filter StitchedOutputRecords to count.
+     * @example
+     * // Count the number of StitchedOutputRecords
+     * const count = await prisma.stitchedOutputRecord.count({
+     *   where: {
+     *     // ... the filter for the StitchedOutputRecords we want to count
+     *   }
+     * })
+    **/
+    count<T extends StitchedOutputRecordCountArgs>(
+      args?: Subset<T, StitchedOutputRecordCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StitchedOutputRecordCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StitchedOutputRecord.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StitchedOutputRecordAggregateArgs>(args: Subset<T, StitchedOutputRecordAggregateArgs>): Prisma.PrismaPromise<GetStitchedOutputRecordAggregateType<T>>
+
+    /**
+     * Group by StitchedOutputRecord.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StitchedOutputRecordGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StitchedOutputRecordGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StitchedOutputRecordGroupByArgs['orderBy'] }
+        : { orderBy?: StitchedOutputRecordGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StitchedOutputRecordGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStitchedOutputRecordGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StitchedOutputRecord model
+   */
+  readonly fields: StitchedOutputRecordFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StitchedOutputRecord.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StitchedOutputRecordClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    workItem<T extends DepartmentWorkItemDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DepartmentWorkItemDefaultArgs<ExtArgs>>): Prisma__DepartmentWorkItemClient<$Result.GetResult<Prisma.$DepartmentWorkItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    program<T extends ProgramDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProgramDefaultArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    recordedBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StitchedOutputRecord model
+   */
+  interface StitchedOutputRecordFieldRefs {
+    readonly id: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly workItemId: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly programId: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly garmentCategory: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly styleRef: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly quantityPcs: FieldRef<"StitchedOutputRecord", 'Float'>
+    readonly cumulativePcs: FieldRef<"StitchedOutputRecord", 'Float'>
+    readonly remarks: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly idempotencyKey: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly recordedById: FieldRef<"StitchedOutputRecord", 'String'>
+    readonly recordedAt: FieldRef<"StitchedOutputRecord", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StitchedOutputRecord findUnique
+   */
+  export type StitchedOutputRecordFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which StitchedOutputRecord to fetch.
+     */
+    where: StitchedOutputRecordWhereUniqueInput
+  }
+
+  /**
+   * StitchedOutputRecord findUniqueOrThrow
+   */
+  export type StitchedOutputRecordFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which StitchedOutputRecord to fetch.
+     */
+    where: StitchedOutputRecordWhereUniqueInput
+  }
+
+  /**
+   * StitchedOutputRecord findFirst
+   */
+  export type StitchedOutputRecordFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which StitchedOutputRecord to fetch.
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StitchedOutputRecords to fetch.
+     */
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StitchedOutputRecords.
+     */
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StitchedOutputRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StitchedOutputRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StitchedOutputRecords.
+     */
+    distinct?: StitchedOutputRecordScalarFieldEnum | StitchedOutputRecordScalarFieldEnum[]
+  }
+
+  /**
+   * StitchedOutputRecord findFirstOrThrow
+   */
+  export type StitchedOutputRecordFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which StitchedOutputRecord to fetch.
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StitchedOutputRecords to fetch.
+     */
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StitchedOutputRecords.
+     */
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StitchedOutputRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StitchedOutputRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StitchedOutputRecords.
+     */
+    distinct?: StitchedOutputRecordScalarFieldEnum | StitchedOutputRecordScalarFieldEnum[]
+  }
+
+  /**
+   * StitchedOutputRecord findMany
+   */
+  export type StitchedOutputRecordFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which StitchedOutputRecords to fetch.
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StitchedOutputRecords to fetch.
+     */
+    orderBy?: StitchedOutputRecordOrderByWithRelationInput | StitchedOutputRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StitchedOutputRecords.
+     */
+    cursor?: StitchedOutputRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StitchedOutputRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StitchedOutputRecords.
+     */
+    skip?: number
+    distinct?: StitchedOutputRecordScalarFieldEnum | StitchedOutputRecordScalarFieldEnum[]
+  }
+
+  /**
+   * StitchedOutputRecord create
+   */
+  export type StitchedOutputRecordCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * The data needed to create a StitchedOutputRecord.
+     */
+    data: XOR<StitchedOutputRecordCreateInput, StitchedOutputRecordUncheckedCreateInput>
+  }
+
+  /**
+   * StitchedOutputRecord createMany
+   */
+  export type StitchedOutputRecordCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StitchedOutputRecords.
+     */
+    data: StitchedOutputRecordCreateManyInput | StitchedOutputRecordCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StitchedOutputRecord createManyAndReturn
+   */
+  export type StitchedOutputRecordCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * The data used to create many StitchedOutputRecords.
+     */
+    data: StitchedOutputRecordCreateManyInput | StitchedOutputRecordCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * StitchedOutputRecord update
+   */
+  export type StitchedOutputRecordUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * The data needed to update a StitchedOutputRecord.
+     */
+    data: XOR<StitchedOutputRecordUpdateInput, StitchedOutputRecordUncheckedUpdateInput>
+    /**
+     * Choose, which StitchedOutputRecord to update.
+     */
+    where: StitchedOutputRecordWhereUniqueInput
+  }
+
+  /**
+   * StitchedOutputRecord updateMany
+   */
+  export type StitchedOutputRecordUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StitchedOutputRecords.
+     */
+    data: XOR<StitchedOutputRecordUpdateManyMutationInput, StitchedOutputRecordUncheckedUpdateManyInput>
+    /**
+     * Filter which StitchedOutputRecords to update
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * Limit how many StitchedOutputRecords to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StitchedOutputRecord updateManyAndReturn
+   */
+  export type StitchedOutputRecordUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * The data used to update StitchedOutputRecords.
+     */
+    data: XOR<StitchedOutputRecordUpdateManyMutationInput, StitchedOutputRecordUncheckedUpdateManyInput>
+    /**
+     * Filter which StitchedOutputRecords to update
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * Limit how many StitchedOutputRecords to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * StitchedOutputRecord upsert
+   */
+  export type StitchedOutputRecordUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * The filter to search for the StitchedOutputRecord to update in case it exists.
+     */
+    where: StitchedOutputRecordWhereUniqueInput
+    /**
+     * In case the StitchedOutputRecord found by the `where` argument doesn't exist, create a new StitchedOutputRecord with this data.
+     */
+    create: XOR<StitchedOutputRecordCreateInput, StitchedOutputRecordUncheckedCreateInput>
+    /**
+     * In case the StitchedOutputRecord was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StitchedOutputRecordUpdateInput, StitchedOutputRecordUncheckedUpdateInput>
+  }
+
+  /**
+   * StitchedOutputRecord delete
+   */
+  export type StitchedOutputRecordDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
+    /**
+     * Filter which StitchedOutputRecord to delete.
+     */
+    where: StitchedOutputRecordWhereUniqueInput
+  }
+
+  /**
+   * StitchedOutputRecord deleteMany
+   */
+  export type StitchedOutputRecordDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StitchedOutputRecords to delete
+     */
+    where?: StitchedOutputRecordWhereInput
+    /**
+     * Limit how many StitchedOutputRecords to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StitchedOutputRecord without action
+   */
+  export type StitchedOutputRecordDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StitchedOutputRecord
+     */
+    select?: StitchedOutputRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StitchedOutputRecord
+     */
+    omit?: StitchedOutputRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StitchedOutputRecordInclude<ExtArgs> | null
   }
 
 
@@ -107975,6 +109401,8 @@ export namespace Prisma {
     departmentCode: string | null
     fabricName: string | null
     colour: string | null
+    storageProvider: string | null
+    storageKey: string | null
     imageData: Bytes | null
     mimeType: string | null
     fileName: string | null
@@ -107991,6 +109419,8 @@ export namespace Prisma {
     departmentCode: string | null
     fabricName: string | null
     colour: string | null
+    storageProvider: string | null
+    storageKey: string | null
     imageData: Bytes | null
     mimeType: string | null
     fileName: string | null
@@ -108007,6 +109437,8 @@ export namespace Prisma {
     departmentCode: number
     fabricName: number
     colour: number
+    storageProvider: number
+    storageKey: number
     imageData: number
     mimeType: number
     fileName: number
@@ -108033,6 +109465,8 @@ export namespace Prisma {
     departmentCode?: true
     fabricName?: true
     colour?: true
+    storageProvider?: true
+    storageKey?: true
     imageData?: true
     mimeType?: true
     fileName?: true
@@ -108049,6 +109483,8 @@ export namespace Prisma {
     departmentCode?: true
     fabricName?: true
     colour?: true
+    storageProvider?: true
+    storageKey?: true
     imageData?: true
     mimeType?: true
     fileName?: true
@@ -108065,6 +109501,8 @@ export namespace Prisma {
     departmentCode?: true
     fabricName?: true
     colour?: true
+    storageProvider?: true
+    storageKey?: true
     imageData?: true
     mimeType?: true
     fileName?: true
@@ -108168,7 +109606,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName: string | null
     colour: string | null
-    imageData: Bytes
+    storageProvider: string
+    storageKey: string | null
+    imageData: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -108203,6 +109643,8 @@ export namespace Prisma {
     departmentCode?: boolean
     fabricName?: boolean
     colour?: boolean
+    storageProvider?: boolean
+    storageKey?: boolean
     imageData?: boolean
     mimeType?: boolean
     fileName?: boolean
@@ -108222,6 +109664,8 @@ export namespace Prisma {
     departmentCode?: boolean
     fabricName?: boolean
     colour?: boolean
+    storageProvider?: boolean
+    storageKey?: boolean
     imageData?: boolean
     mimeType?: boolean
     fileName?: boolean
@@ -108241,6 +109685,8 @@ export namespace Prisma {
     departmentCode?: boolean
     fabricName?: boolean
     colour?: boolean
+    storageProvider?: boolean
+    storageKey?: boolean
     imageData?: boolean
     mimeType?: boolean
     fileName?: boolean
@@ -108260,6 +109706,8 @@ export namespace Prisma {
     departmentCode?: boolean
     fabricName?: boolean
     colour?: boolean
+    storageProvider?: boolean
+    storageKey?: boolean
     imageData?: boolean
     mimeType?: boolean
     fileName?: boolean
@@ -108269,7 +109717,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type FabricPhotoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "programId" | "workItemId" | "departmentCode" | "fabricName" | "colour" | "imageData" | "mimeType" | "fileName" | "fileSize" | "fileHash" | "uploadedById" | "createdAt", ExtArgs["result"]["fabricPhoto"]>
+  export type FabricPhotoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "programId" | "workItemId" | "departmentCode" | "fabricName" | "colour" | "storageProvider" | "storageKey" | "imageData" | "mimeType" | "fileName" | "fileSize" | "fileHash" | "uploadedById" | "createdAt", ExtArgs["result"]["fabricPhoto"]>
   export type FabricPhotoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     program?: boolean | ProgramDefaultArgs<ExtArgs>
     workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
@@ -108300,7 +109748,9 @@ export namespace Prisma {
       departmentCode: string
       fabricName: string | null
       colour: string | null
-      imageData: Prisma.Bytes
+      storageProvider: string
+      storageKey: string | null
+      imageData: Prisma.Bytes | null
       mimeType: string
       fileName: string
       fileSize: number
@@ -108739,6 +110189,8 @@ export namespace Prisma {
     readonly departmentCode: FieldRef<"FabricPhoto", 'String'>
     readonly fabricName: FieldRef<"FabricPhoto", 'String'>
     readonly colour: FieldRef<"FabricPhoto", 'String'>
+    readonly storageProvider: FieldRef<"FabricPhoto", 'String'>
+    readonly storageKey: FieldRef<"FabricPhoto", 'String'>
     readonly imageData: FieldRef<"FabricPhoto", 'Bytes'>
     readonly mimeType: FieldRef<"FabricPhoto", 'String'>
     readonly fileName: FieldRef<"FabricPhoto", 'String'>
@@ -114549,6 +116001,8 @@ export namespace Prisma {
     rejectSentQuantity: 'rejectSentQuantity',
     reworkSentQuantity: 'reworkSentQuantity',
     heldQuantity: 'heldQuantity',
+    stitchedPieces: 'stitchedPieces',
+    stitchedSentPieces: 'stitchedSentPieces',
     receivedAt: 'receivedAt',
     receivedById: 'receivedById',
     receiptRemarks: 'receiptRemarks',
@@ -114579,6 +116033,23 @@ export namespace Prisma {
   };
 
   export type DepartmentWorkTransferScalarFieldEnum = (typeof DepartmentWorkTransferScalarFieldEnum)[keyof typeof DepartmentWorkTransferScalarFieldEnum]
+
+
+  export const StitchedOutputRecordScalarFieldEnum: {
+    id: 'id',
+    workItemId: 'workItemId',
+    programId: 'programId',
+    garmentCategory: 'garmentCategory',
+    styleRef: 'styleRef',
+    quantityPcs: 'quantityPcs',
+    cumulativePcs: 'cumulativePcs',
+    remarks: 'remarks',
+    idempotencyKey: 'idempotencyKey',
+    recordedById: 'recordedById',
+    recordedAt: 'recordedAt'
+  };
+
+  export type StitchedOutputRecordScalarFieldEnum = (typeof StitchedOutputRecordScalarFieldEnum)[keyof typeof StitchedOutputRecordScalarFieldEnum]
 
 
   export const WorkItemAllocationScalarFieldEnum: {
@@ -114856,6 +116327,8 @@ export namespace Prisma {
     departmentCode: 'departmentCode',
     fabricName: 'fabricName',
     colour: 'colour',
+    storageProvider: 'storageProvider',
+    storageKey: 'storageKey',
     imageData: 'imageData',
     mimeType: 'mimeType',
     fileName: 'fileName',
@@ -115274,6 +116747,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferListRelationFilter
     workItemsReceived?: DepartmentWorkItemListRelationFilter
     workTransfers?: DepartmentWorkTransferListRelationFilter
+    stitchedOutputsRecorded?: StitchedOutputRecordListRelationFilter
     workInspections?: WorkItemInspectionListRelationFilter
     workAllocations?: WorkItemAllocationListRelationFilter
     packingAllocations?: PackingAllocationListRelationFilter
@@ -115330,6 +116804,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferOrderByRelationAggregateInput
     workItemsReceived?: DepartmentWorkItemOrderByRelationAggregateInput
     workTransfers?: DepartmentWorkTransferOrderByRelationAggregateInput
+    stitchedOutputsRecorded?: StitchedOutputRecordOrderByRelationAggregateInput
     workInspections?: WorkItemInspectionOrderByRelationAggregateInput
     workAllocations?: WorkItemAllocationOrderByRelationAggregateInput
     packingAllocations?: PackingAllocationOrderByRelationAggregateInput
@@ -115389,6 +116864,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferListRelationFilter
     workItemsReceived?: DepartmentWorkItemListRelationFilter
     workTransfers?: DepartmentWorkTransferListRelationFilter
+    stitchedOutputsRecorded?: StitchedOutputRecordListRelationFilter
     workInspections?: WorkItemInspectionListRelationFilter
     workAllocations?: WorkItemAllocationListRelationFilter
     packingAllocations?: PackingAllocationListRelationFilter
@@ -116922,6 +118398,7 @@ export namespace Prisma {
     routes?: ProgramRouteListRelationFilter
     challans?: ChallanListRelationFilter
     challanItems?: ChallanItemListRelationFilter
+    stitchedOutputRecords?: StitchedOutputRecordListRelationFilter
     shrinkageRecords?: ShrinkageRecordListRelationFilter
     fabricPhotos?: FabricPhotoListRelationFilter
     productionLogs?: ProductionTransactionListRelationFilter
@@ -117010,6 +118487,7 @@ export namespace Prisma {
     routes?: ProgramRouteOrderByRelationAggregateInput
     challans?: ChallanOrderByRelationAggregateInput
     challanItems?: ChallanItemOrderByRelationAggregateInput
+    stitchedOutputRecords?: StitchedOutputRecordOrderByRelationAggregateInput
     shrinkageRecords?: ShrinkageRecordOrderByRelationAggregateInput
     fabricPhotos?: FabricPhotoOrderByRelationAggregateInput
     productionLogs?: ProductionTransactionOrderByRelationAggregateInput
@@ -117101,6 +118579,7 @@ export namespace Prisma {
     routes?: ProgramRouteListRelationFilter
     challans?: ChallanListRelationFilter
     challanItems?: ChallanItemListRelationFilter
+    stitchedOutputRecords?: StitchedOutputRecordListRelationFilter
     shrinkageRecords?: ShrinkageRecordListRelationFilter
     fabricPhotos?: FabricPhotoListRelationFilter
     productionLogs?: ProductionTransactionListRelationFilter
@@ -121869,6 +123348,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFilter<"DepartmentWorkItem"> | number
     reworkSentQuantity?: FloatFilter<"DepartmentWorkItem"> | number
     heldQuantity?: FloatFilter<"DepartmentWorkItem"> | number
+    stitchedPieces?: FloatFilter<"DepartmentWorkItem"> | number
+    stitchedSentPieces?: FloatFilter<"DepartmentWorkItem"> | number
     receivedAt?: DateTimeNullableFilter<"DepartmentWorkItem"> | Date | string | null
     receivedById?: StringNullableFilter<"DepartmentWorkItem"> | string | null
     receiptRemarks?: StringNullableFilter<"DepartmentWorkItem"> | string | null
@@ -121885,6 +123366,7 @@ export namespace Prisma {
     sourceWorkItem?: XOR<DepartmentWorkItemNullableScalarRelationFilter, DepartmentWorkItemWhereInput> | null
     downstreamWorkItems?: DepartmentWorkItemListRelationFilter
     fabricPhotos?: FabricPhotoListRelationFilter
+    stitchedOutputs?: StitchedOutputRecordListRelationFilter
     receivedBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     transfers?: DepartmentWorkTransferListRelationFilter
     inspections?: WorkItemInspectionListRelationFilter
@@ -121928,6 +123410,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
     receivedAt?: SortOrderInput | SortOrder
     receivedById?: SortOrderInput | SortOrder
     receiptRemarks?: SortOrderInput | SortOrder
@@ -121944,6 +123428,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemOrderByWithRelationInput
     downstreamWorkItems?: DepartmentWorkItemOrderByRelationAggregateInput
     fabricPhotos?: FabricPhotoOrderByRelationAggregateInput
+    stitchedOutputs?: StitchedOutputRecordOrderByRelationAggregateInput
     receivedBy?: UserOrderByWithRelationInput
     transfers?: DepartmentWorkTransferOrderByRelationAggregateInput
     inspections?: WorkItemInspectionOrderByRelationAggregateInput
@@ -121991,6 +123476,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFilter<"DepartmentWorkItem"> | number
     reworkSentQuantity?: FloatFilter<"DepartmentWorkItem"> | number
     heldQuantity?: FloatFilter<"DepartmentWorkItem"> | number
+    stitchedPieces?: FloatFilter<"DepartmentWorkItem"> | number
+    stitchedSentPieces?: FloatFilter<"DepartmentWorkItem"> | number
     receivedAt?: DateTimeNullableFilter<"DepartmentWorkItem"> | Date | string | null
     receivedById?: StringNullableFilter<"DepartmentWorkItem"> | string | null
     receiptRemarks?: StringNullableFilter<"DepartmentWorkItem"> | string | null
@@ -122007,6 +123494,7 @@ export namespace Prisma {
     sourceWorkItem?: XOR<DepartmentWorkItemNullableScalarRelationFilter, DepartmentWorkItemWhereInput> | null
     downstreamWorkItems?: DepartmentWorkItemListRelationFilter
     fabricPhotos?: FabricPhotoListRelationFilter
+    stitchedOutputs?: StitchedOutputRecordListRelationFilter
     receivedBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     transfers?: DepartmentWorkTransferListRelationFilter
     inspections?: WorkItemInspectionListRelationFilter
@@ -122050,6 +123538,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
     receivedAt?: SortOrderInput | SortOrder
     receivedById?: SortOrderInput | SortOrder
     receiptRemarks?: SortOrderInput | SortOrder
@@ -122106,6 +123596,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatWithAggregatesFilter<"DepartmentWorkItem"> | number
     reworkSentQuantity?: FloatWithAggregatesFilter<"DepartmentWorkItem"> | number
     heldQuantity?: FloatWithAggregatesFilter<"DepartmentWorkItem"> | number
+    stitchedPieces?: FloatWithAggregatesFilter<"DepartmentWorkItem"> | number
+    stitchedSentPieces?: FloatWithAggregatesFilter<"DepartmentWorkItem"> | number
     receivedAt?: DateTimeNullableWithAggregatesFilter<"DepartmentWorkItem"> | Date | string | null
     receivedById?: StringNullableWithAggregatesFilter<"DepartmentWorkItem"> | string | null
     receiptRemarks?: StringNullableWithAggregatesFilter<"DepartmentWorkItem"> | string | null
@@ -122212,6 +123704,99 @@ export namespace Prisma {
     allocationId?: StringNullableWithAggregatesFilter<"DepartmentWorkTransfer"> | string | null
     createdById?: StringWithAggregatesFilter<"DepartmentWorkTransfer"> | string
     createdAt?: DateTimeWithAggregatesFilter<"DepartmentWorkTransfer"> | Date | string
+  }
+
+  export type StitchedOutputRecordWhereInput = {
+    AND?: StitchedOutputRecordWhereInput | StitchedOutputRecordWhereInput[]
+    OR?: StitchedOutputRecordWhereInput[]
+    NOT?: StitchedOutputRecordWhereInput | StitchedOutputRecordWhereInput[]
+    id?: StringFilter<"StitchedOutputRecord"> | string
+    workItemId?: StringFilter<"StitchedOutputRecord"> | string
+    programId?: StringFilter<"StitchedOutputRecord"> | string
+    garmentCategory?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    styleRef?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    quantityPcs?: FloatFilter<"StitchedOutputRecord"> | number
+    cumulativePcs?: FloatFilter<"StitchedOutputRecord"> | number
+    remarks?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    idempotencyKey?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    recordedById?: StringFilter<"StitchedOutputRecord"> | string
+    recordedAt?: DateTimeFilter<"StitchedOutputRecord"> | Date | string
+    workItem?: XOR<DepartmentWorkItemScalarRelationFilter, DepartmentWorkItemWhereInput>
+    program?: XOR<ProgramScalarRelationFilter, ProgramWhereInput>
+    recordedBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type StitchedOutputRecordOrderByWithRelationInput = {
+    id?: SortOrder
+    workItemId?: SortOrder
+    programId?: SortOrder
+    garmentCategory?: SortOrderInput | SortOrder
+    styleRef?: SortOrderInput | SortOrder
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
+    remarks?: SortOrderInput | SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
+    recordedById?: SortOrder
+    recordedAt?: SortOrder
+    workItem?: DepartmentWorkItemOrderByWithRelationInput
+    program?: ProgramOrderByWithRelationInput
+    recordedBy?: UserOrderByWithRelationInput
+  }
+
+  export type StitchedOutputRecordWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    idempotencyKey?: string
+    AND?: StitchedOutputRecordWhereInput | StitchedOutputRecordWhereInput[]
+    OR?: StitchedOutputRecordWhereInput[]
+    NOT?: StitchedOutputRecordWhereInput | StitchedOutputRecordWhereInput[]
+    workItemId?: StringFilter<"StitchedOutputRecord"> | string
+    programId?: StringFilter<"StitchedOutputRecord"> | string
+    garmentCategory?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    styleRef?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    quantityPcs?: FloatFilter<"StitchedOutputRecord"> | number
+    cumulativePcs?: FloatFilter<"StitchedOutputRecord"> | number
+    remarks?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    recordedById?: StringFilter<"StitchedOutputRecord"> | string
+    recordedAt?: DateTimeFilter<"StitchedOutputRecord"> | Date | string
+    workItem?: XOR<DepartmentWorkItemScalarRelationFilter, DepartmentWorkItemWhereInput>
+    program?: XOR<ProgramScalarRelationFilter, ProgramWhereInput>
+    recordedBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "idempotencyKey">
+
+  export type StitchedOutputRecordOrderByWithAggregationInput = {
+    id?: SortOrder
+    workItemId?: SortOrder
+    programId?: SortOrder
+    garmentCategory?: SortOrderInput | SortOrder
+    styleRef?: SortOrderInput | SortOrder
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
+    remarks?: SortOrderInput | SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
+    recordedById?: SortOrder
+    recordedAt?: SortOrder
+    _count?: StitchedOutputRecordCountOrderByAggregateInput
+    _avg?: StitchedOutputRecordAvgOrderByAggregateInput
+    _max?: StitchedOutputRecordMaxOrderByAggregateInput
+    _min?: StitchedOutputRecordMinOrderByAggregateInput
+    _sum?: StitchedOutputRecordSumOrderByAggregateInput
+  }
+
+  export type StitchedOutputRecordScalarWhereWithAggregatesInput = {
+    AND?: StitchedOutputRecordScalarWhereWithAggregatesInput | StitchedOutputRecordScalarWhereWithAggregatesInput[]
+    OR?: StitchedOutputRecordScalarWhereWithAggregatesInput[]
+    NOT?: StitchedOutputRecordScalarWhereWithAggregatesInput | StitchedOutputRecordScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StitchedOutputRecord"> | string
+    workItemId?: StringWithAggregatesFilter<"StitchedOutputRecord"> | string
+    programId?: StringWithAggregatesFilter<"StitchedOutputRecord"> | string
+    garmentCategory?: StringNullableWithAggregatesFilter<"StitchedOutputRecord"> | string | null
+    styleRef?: StringNullableWithAggregatesFilter<"StitchedOutputRecord"> | string | null
+    quantityPcs?: FloatWithAggregatesFilter<"StitchedOutputRecord"> | number
+    cumulativePcs?: FloatWithAggregatesFilter<"StitchedOutputRecord"> | number
+    remarks?: StringNullableWithAggregatesFilter<"StitchedOutputRecord"> | string | null
+    idempotencyKey?: StringNullableWithAggregatesFilter<"StitchedOutputRecord"> | string | null
+    recordedById?: StringWithAggregatesFilter<"StitchedOutputRecord"> | string
+    recordedAt?: DateTimeWithAggregatesFilter<"StitchedOutputRecord"> | Date | string
   }
 
   export type WorkItemAllocationWhereInput = {
@@ -123612,7 +125197,9 @@ export namespace Prisma {
     departmentCode?: StringFilter<"FabricPhoto"> | string
     fabricName?: StringNullableFilter<"FabricPhoto"> | string | null
     colour?: StringNullableFilter<"FabricPhoto"> | string | null
-    imageData?: BytesFilter<"FabricPhoto"> | Bytes
+    storageProvider?: StringFilter<"FabricPhoto"> | string
+    storageKey?: StringNullableFilter<"FabricPhoto"> | string | null
+    imageData?: BytesNullableFilter<"FabricPhoto"> | Bytes | null
     mimeType?: StringFilter<"FabricPhoto"> | string
     fileName?: StringFilter<"FabricPhoto"> | string
     fileSize?: IntFilter<"FabricPhoto"> | number
@@ -123631,7 +125218,9 @@ export namespace Prisma {
     departmentCode?: SortOrder
     fabricName?: SortOrderInput | SortOrder
     colour?: SortOrderInput | SortOrder
-    imageData?: SortOrder
+    storageProvider?: SortOrder
+    storageKey?: SortOrderInput | SortOrder
+    imageData?: SortOrderInput | SortOrder
     mimeType?: SortOrder
     fileName?: SortOrder
     fileSize?: SortOrder
@@ -123654,7 +125243,9 @@ export namespace Prisma {
     departmentCode?: StringFilter<"FabricPhoto"> | string
     fabricName?: StringNullableFilter<"FabricPhoto"> | string | null
     colour?: StringNullableFilter<"FabricPhoto"> | string | null
-    imageData?: BytesFilter<"FabricPhoto"> | Bytes
+    storageProvider?: StringFilter<"FabricPhoto"> | string
+    storageKey?: StringNullableFilter<"FabricPhoto"> | string | null
+    imageData?: BytesNullableFilter<"FabricPhoto"> | Bytes | null
     mimeType?: StringFilter<"FabricPhoto"> | string
     fileName?: StringFilter<"FabricPhoto"> | string
     fileSize?: IntFilter<"FabricPhoto"> | number
@@ -123673,7 +125264,9 @@ export namespace Prisma {
     departmentCode?: SortOrder
     fabricName?: SortOrderInput | SortOrder
     colour?: SortOrderInput | SortOrder
-    imageData?: SortOrder
+    storageProvider?: SortOrder
+    storageKey?: SortOrderInput | SortOrder
+    imageData?: SortOrderInput | SortOrder
     mimeType?: SortOrder
     fileName?: SortOrder
     fileSize?: SortOrder
@@ -123697,7 +125290,9 @@ export namespace Prisma {
     departmentCode?: StringWithAggregatesFilter<"FabricPhoto"> | string
     fabricName?: StringNullableWithAggregatesFilter<"FabricPhoto"> | string | null
     colour?: StringNullableWithAggregatesFilter<"FabricPhoto"> | string | null
-    imageData?: BytesWithAggregatesFilter<"FabricPhoto"> | Bytes
+    storageProvider?: StringWithAggregatesFilter<"FabricPhoto"> | string
+    storageKey?: StringNullableWithAggregatesFilter<"FabricPhoto"> | string | null
+    imageData?: BytesNullableWithAggregatesFilter<"FabricPhoto"> | Bytes | null
     mimeType?: StringWithAggregatesFilter<"FabricPhoto"> | string
     fileName?: StringWithAggregatesFilter<"FabricPhoto"> | string
     fileSize?: IntWithAggregatesFilter<"FabricPhoto"> | number
@@ -124205,6 +125800,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -124261,6 +125857,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -124317,6 +125914,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -124373,6 +125971,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -126081,6 +127680,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -126165,6 +127765,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -126249,6 +127850,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -126333,6 +127935,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -131627,6 +133230,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -131642,6 +133247,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -131685,6 +133291,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -131697,6 +133305,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -131735,6 +133344,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -131750,6 +133361,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -131793,6 +133405,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131805,6 +133419,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -131847,6 +133462,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -131891,6 +133508,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -131938,6 +133557,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -132042,6 +133663,101 @@ export namespace Prisma {
     allocationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordCreateInput = {
+    id?: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedAt?: Date | string
+    workItem: DepartmentWorkItemCreateNestedOneWithoutStitchedOutputsInput
+    program: ProgramCreateNestedOneWithoutStitchedOutputRecordsInput
+    recordedBy: UserCreateNestedOneWithoutStitchedOutputsRecordedInput
+  }
+
+  export type StitchedOutputRecordUncheckedCreateInput = {
+    id?: string
+    workItemId: string
+    programId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedById: string
+    recordedAt?: Date | string
+  }
+
+  export type StitchedOutputRecordUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    workItem?: DepartmentWorkItemUpdateOneRequiredWithoutStitchedOutputsNestedInput
+    program?: ProgramUpdateOneRequiredWithoutStitchedOutputRecordsNestedInput
+    recordedBy?: UserUpdateOneRequiredWithoutStitchedOutputsRecordedNestedInput
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workItemId?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: StringFieldUpdateOperationsInput | string
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordCreateManyInput = {
+    id?: string
+    workItemId: string
+    programId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedById: string
+    recordedAt?: Date | string
+  }
+
+  export type StitchedOutputRecordUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workItemId?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: StringFieldUpdateOperationsInput | string
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkItemAllocationCreateInput = {
@@ -133677,7 +135393,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -133695,7 +135413,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -133709,7 +135429,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -133727,7 +135449,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -133743,7 +135467,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -133757,7 +135483,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -133772,7 +135500,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -134519,6 +136249,12 @@ export namespace Prisma {
     none?: DepartmentWorkTransferWhereInput
   }
 
+  export type StitchedOutputRecordListRelationFilter = {
+    every?: StitchedOutputRecordWhereInput
+    some?: StitchedOutputRecordWhereInput
+    none?: StitchedOutputRecordWhereInput
+  }
+
   export type WorkItemInspectionListRelationFilter = {
     every?: WorkItemInspectionWhereInput
     some?: WorkItemInspectionWhereInput
@@ -134677,6 +136413,10 @@ export namespace Prisma {
   }
 
   export type DepartmentWorkTransferOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type StitchedOutputRecordOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -139223,6 +140963,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
     receivedAt?: SortOrder
     receivedById?: SortOrder
     receiptRemarks?: SortOrder
@@ -139249,6 +140991,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
   }
 
   export type DepartmentWorkItemMaxOrderByAggregateInput = {
@@ -139287,6 +141031,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
     receivedAt?: SortOrder
     receivedById?: SortOrder
     receiptRemarks?: SortOrder
@@ -139335,6 +141081,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
     receivedAt?: SortOrder
     receivedById?: SortOrder
     receiptRemarks?: SortOrder
@@ -139361,6 +141109,8 @@ export namespace Prisma {
     rejectSentQuantity?: SortOrder
     reworkSentQuantity?: SortOrder
     heldQuantity?: SortOrder
+    stitchedPieces?: SortOrder
+    stitchedSentPieces?: SortOrder
   }
 
   export type DepartmentWorkItemScalarRelationFilter = {
@@ -139416,6 +141166,58 @@ export namespace Prisma {
 
   export type DepartmentWorkTransferSumOrderByAggregateInput = {
     quantity?: SortOrder
+  }
+
+  export type StitchedOutputRecordCountOrderByAggregateInput = {
+    id?: SortOrder
+    workItemId?: SortOrder
+    programId?: SortOrder
+    garmentCategory?: SortOrder
+    styleRef?: SortOrder
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
+    remarks?: SortOrder
+    idempotencyKey?: SortOrder
+    recordedById?: SortOrder
+    recordedAt?: SortOrder
+  }
+
+  export type StitchedOutputRecordAvgOrderByAggregateInput = {
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
+  }
+
+  export type StitchedOutputRecordMaxOrderByAggregateInput = {
+    id?: SortOrder
+    workItemId?: SortOrder
+    programId?: SortOrder
+    garmentCategory?: SortOrder
+    styleRef?: SortOrder
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
+    remarks?: SortOrder
+    idempotencyKey?: SortOrder
+    recordedById?: SortOrder
+    recordedAt?: SortOrder
+  }
+
+  export type StitchedOutputRecordMinOrderByAggregateInput = {
+    id?: SortOrder
+    workItemId?: SortOrder
+    programId?: SortOrder
+    garmentCategory?: SortOrder
+    styleRef?: SortOrder
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
+    remarks?: SortOrder
+    idempotencyKey?: SortOrder
+    recordedById?: SortOrder
+    recordedAt?: SortOrder
+  }
+
+  export type StitchedOutputRecordSumOrderByAggregateInput = {
+    quantityPcs?: SortOrder
+    cumulativePcs?: SortOrder
   }
 
   export type WorkItemAllocationCountOrderByAggregateInput = {
@@ -140306,6 +142108,8 @@ export namespace Prisma {
     departmentCode?: SortOrder
     fabricName?: SortOrder
     colour?: SortOrder
+    storageProvider?: SortOrder
+    storageKey?: SortOrder
     imageData?: SortOrder
     mimeType?: SortOrder
     fileName?: SortOrder
@@ -140326,6 +142130,8 @@ export namespace Prisma {
     departmentCode?: SortOrder
     fabricName?: SortOrder
     colour?: SortOrder
+    storageProvider?: SortOrder
+    storageKey?: SortOrder
     imageData?: SortOrder
     mimeType?: SortOrder
     fileName?: SortOrder
@@ -140342,6 +142148,8 @@ export namespace Prisma {
     departmentCode?: SortOrder
     fabricName?: SortOrder
     colour?: SortOrder
+    storageProvider?: SortOrder
+    storageKey?: SortOrder
     imageData?: SortOrder
     mimeType?: SortOrder
     fileName?: SortOrder
@@ -140865,6 +142673,13 @@ export namespace Prisma {
     connect?: DepartmentWorkTransferWhereUniqueInput | DepartmentWorkTransferWhereUniqueInput[]
   }
 
+  export type StitchedOutputRecordCreateNestedManyWithoutRecordedByInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutRecordedByInput, StitchedOutputRecordUncheckedCreateWithoutRecordedByInput> | StitchedOutputRecordCreateWithoutRecordedByInput[] | StitchedOutputRecordUncheckedCreateWithoutRecordedByInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutRecordedByInput | StitchedOutputRecordCreateOrConnectWithoutRecordedByInput[]
+    createMany?: StitchedOutputRecordCreateManyRecordedByInputEnvelope
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+  }
+
   export type WorkItemInspectionCreateNestedManyWithoutInspectorInput = {
     create?: XOR<WorkItemInspectionCreateWithoutInspectorInput, WorkItemInspectionUncheckedCreateWithoutInspectorInput> | WorkItemInspectionCreateWithoutInspectorInput[] | WorkItemInspectionUncheckedCreateWithoutInspectorInput[]
     connectOrCreate?: WorkItemInspectionCreateOrConnectWithoutInspectorInput | WorkItemInspectionCreateOrConnectWithoutInspectorInput[]
@@ -141171,6 +142986,13 @@ export namespace Prisma {
     connectOrCreate?: DepartmentWorkTransferCreateOrConnectWithoutCreatedByInput | DepartmentWorkTransferCreateOrConnectWithoutCreatedByInput[]
     createMany?: DepartmentWorkTransferCreateManyCreatedByInputEnvelope
     connect?: DepartmentWorkTransferWhereUniqueInput | DepartmentWorkTransferWhereUniqueInput[]
+  }
+
+  export type StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutRecordedByInput, StitchedOutputRecordUncheckedCreateWithoutRecordedByInput> | StitchedOutputRecordCreateWithoutRecordedByInput[] | StitchedOutputRecordUncheckedCreateWithoutRecordedByInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutRecordedByInput | StitchedOutputRecordCreateOrConnectWithoutRecordedByInput[]
+    createMany?: StitchedOutputRecordCreateManyRecordedByInputEnvelope
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
   }
 
   export type WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput = {
@@ -141726,6 +143548,20 @@ export namespace Prisma {
     update?: DepartmentWorkTransferUpdateWithWhereUniqueWithoutCreatedByInput | DepartmentWorkTransferUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: DepartmentWorkTransferUpdateManyWithWhereWithoutCreatedByInput | DepartmentWorkTransferUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: DepartmentWorkTransferScalarWhereInput | DepartmentWorkTransferScalarWhereInput[]
+  }
+
+  export type StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutRecordedByInput, StitchedOutputRecordUncheckedCreateWithoutRecordedByInput> | StitchedOutputRecordCreateWithoutRecordedByInput[] | StitchedOutputRecordUncheckedCreateWithoutRecordedByInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutRecordedByInput | StitchedOutputRecordCreateOrConnectWithoutRecordedByInput[]
+    upsert?: StitchedOutputRecordUpsertWithWhereUniqueWithoutRecordedByInput | StitchedOutputRecordUpsertWithWhereUniqueWithoutRecordedByInput[]
+    createMany?: StitchedOutputRecordCreateManyRecordedByInputEnvelope
+    set?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    disconnect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    delete?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    update?: StitchedOutputRecordUpdateWithWhereUniqueWithoutRecordedByInput | StitchedOutputRecordUpdateWithWhereUniqueWithoutRecordedByInput[]
+    updateMany?: StitchedOutputRecordUpdateManyWithWhereWithoutRecordedByInput | StitchedOutputRecordUpdateManyWithWhereWithoutRecordedByInput[]
+    deleteMany?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
   }
 
   export type WorkItemInspectionUpdateManyWithoutInspectorNestedInput = {
@@ -142342,6 +144178,20 @@ export namespace Prisma {
     update?: DepartmentWorkTransferUpdateWithWhereUniqueWithoutCreatedByInput | DepartmentWorkTransferUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: DepartmentWorkTransferUpdateManyWithWhereWithoutCreatedByInput | DepartmentWorkTransferUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: DepartmentWorkTransferScalarWhereInput | DepartmentWorkTransferScalarWhereInput[]
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutRecordedByInput, StitchedOutputRecordUncheckedCreateWithoutRecordedByInput> | StitchedOutputRecordCreateWithoutRecordedByInput[] | StitchedOutputRecordUncheckedCreateWithoutRecordedByInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutRecordedByInput | StitchedOutputRecordCreateOrConnectWithoutRecordedByInput[]
+    upsert?: StitchedOutputRecordUpsertWithWhereUniqueWithoutRecordedByInput | StitchedOutputRecordUpsertWithWhereUniqueWithoutRecordedByInput[]
+    createMany?: StitchedOutputRecordCreateManyRecordedByInputEnvelope
+    set?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    disconnect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    delete?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    update?: StitchedOutputRecordUpdateWithWhereUniqueWithoutRecordedByInput | StitchedOutputRecordUpdateWithWhereUniqueWithoutRecordedByInput[]
+    updateMany?: StitchedOutputRecordUpdateManyWithWhereWithoutRecordedByInput | StitchedOutputRecordUpdateManyWithWhereWithoutRecordedByInput[]
+    deleteMany?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
   }
 
   export type WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput = {
@@ -143804,6 +145654,13 @@ export namespace Prisma {
     connect?: ChallanItemWhereUniqueInput | ChallanItemWhereUniqueInput[]
   }
 
+  export type StitchedOutputRecordCreateNestedManyWithoutProgramInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutProgramInput, StitchedOutputRecordUncheckedCreateWithoutProgramInput> | StitchedOutputRecordCreateWithoutProgramInput[] | StitchedOutputRecordUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutProgramInput | StitchedOutputRecordCreateOrConnectWithoutProgramInput[]
+    createMany?: StitchedOutputRecordCreateManyProgramInputEnvelope
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+  }
+
   export type ShrinkageRecordCreateNestedManyWithoutProgramInput = {
     create?: XOR<ShrinkageRecordCreateWithoutProgramInput, ShrinkageRecordUncheckedCreateWithoutProgramInput> | ShrinkageRecordCreateWithoutProgramInput[] | ShrinkageRecordUncheckedCreateWithoutProgramInput[]
     connectOrCreate?: ShrinkageRecordCreateOrConnectWithoutProgramInput | ShrinkageRecordCreateOrConnectWithoutProgramInput[]
@@ -143977,6 +145834,13 @@ export namespace Prisma {
     connectOrCreate?: ChallanItemCreateOrConnectWithoutProgramInput | ChallanItemCreateOrConnectWithoutProgramInput[]
     createMany?: ChallanItemCreateManyProgramInputEnvelope
     connect?: ChallanItemWhereUniqueInput | ChallanItemWhereUniqueInput[]
+  }
+
+  export type StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutProgramInput, StitchedOutputRecordUncheckedCreateWithoutProgramInput> | StitchedOutputRecordCreateWithoutProgramInput[] | StitchedOutputRecordUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutProgramInput | StitchedOutputRecordCreateOrConnectWithoutProgramInput[]
+    createMany?: StitchedOutputRecordCreateManyProgramInputEnvelope
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
   }
 
   export type ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput = {
@@ -144258,6 +146122,20 @@ export namespace Prisma {
     update?: ChallanItemUpdateWithWhereUniqueWithoutProgramInput | ChallanItemUpdateWithWhereUniqueWithoutProgramInput[]
     updateMany?: ChallanItemUpdateManyWithWhereWithoutProgramInput | ChallanItemUpdateManyWithWhereWithoutProgramInput[]
     deleteMany?: ChallanItemScalarWhereInput | ChallanItemScalarWhereInput[]
+  }
+
+  export type StitchedOutputRecordUpdateManyWithoutProgramNestedInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutProgramInput, StitchedOutputRecordUncheckedCreateWithoutProgramInput> | StitchedOutputRecordCreateWithoutProgramInput[] | StitchedOutputRecordUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutProgramInput | StitchedOutputRecordCreateOrConnectWithoutProgramInput[]
+    upsert?: StitchedOutputRecordUpsertWithWhereUniqueWithoutProgramInput | StitchedOutputRecordUpsertWithWhereUniqueWithoutProgramInput[]
+    createMany?: StitchedOutputRecordCreateManyProgramInputEnvelope
+    set?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    disconnect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    delete?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    update?: StitchedOutputRecordUpdateWithWhereUniqueWithoutProgramInput | StitchedOutputRecordUpdateWithWhereUniqueWithoutProgramInput[]
+    updateMany?: StitchedOutputRecordUpdateManyWithWhereWithoutProgramInput | StitchedOutputRecordUpdateManyWithWhereWithoutProgramInput[]
+    deleteMany?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
   }
 
   export type ShrinkageRecordUpdateManyWithoutProgramNestedInput = {
@@ -144608,6 +146486,20 @@ export namespace Prisma {
     update?: ChallanItemUpdateWithWhereUniqueWithoutProgramInput | ChallanItemUpdateWithWhereUniqueWithoutProgramInput[]
     updateMany?: ChallanItemUpdateManyWithWhereWithoutProgramInput | ChallanItemUpdateManyWithWhereWithoutProgramInput[]
     deleteMany?: ChallanItemScalarWhereInput | ChallanItemScalarWhereInput[]
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutProgramInput, StitchedOutputRecordUncheckedCreateWithoutProgramInput> | StitchedOutputRecordCreateWithoutProgramInput[] | StitchedOutputRecordUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutProgramInput | StitchedOutputRecordCreateOrConnectWithoutProgramInput[]
+    upsert?: StitchedOutputRecordUpsertWithWhereUniqueWithoutProgramInput | StitchedOutputRecordUpsertWithWhereUniqueWithoutProgramInput[]
+    createMany?: StitchedOutputRecordCreateManyProgramInputEnvelope
+    set?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    disconnect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    delete?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    update?: StitchedOutputRecordUpdateWithWhereUniqueWithoutProgramInput | StitchedOutputRecordUpdateWithWhereUniqueWithoutProgramInput[]
+    updateMany?: StitchedOutputRecordUpdateManyWithWhereWithoutProgramInput | StitchedOutputRecordUpdateManyWithWhereWithoutProgramInput[]
+    deleteMany?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
   }
 
   export type ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput = {
@@ -148116,6 +150008,13 @@ export namespace Prisma {
     connect?: FabricPhotoWhereUniqueInput | FabricPhotoWhereUniqueInput[]
   }
 
+  export type StitchedOutputRecordCreateNestedManyWithoutWorkItemInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutWorkItemInput, StitchedOutputRecordUncheckedCreateWithoutWorkItemInput> | StitchedOutputRecordCreateWithoutWorkItemInput[] | StitchedOutputRecordUncheckedCreateWithoutWorkItemInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutWorkItemInput | StitchedOutputRecordCreateOrConnectWithoutWorkItemInput[]
+    createMany?: StitchedOutputRecordCreateManyWorkItemInputEnvelope
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+  }
+
   export type UserCreateNestedOneWithoutWorkItemsReceivedInput = {
     create?: XOR<UserCreateWithoutWorkItemsReceivedInput, UserUncheckedCreateWithoutWorkItemsReceivedInput>
     connectOrCreate?: UserCreateOrConnectWithoutWorkItemsReceivedInput
@@ -148162,6 +150061,13 @@ export namespace Prisma {
     connectOrCreate?: FabricPhotoCreateOrConnectWithoutWorkItemInput | FabricPhotoCreateOrConnectWithoutWorkItemInput[]
     createMany?: FabricPhotoCreateManyWorkItemInputEnvelope
     connect?: FabricPhotoWhereUniqueInput | FabricPhotoWhereUniqueInput[]
+  }
+
+  export type StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutWorkItemInput, StitchedOutputRecordUncheckedCreateWithoutWorkItemInput> | StitchedOutputRecordCreateWithoutWorkItemInput[] | StitchedOutputRecordUncheckedCreateWithoutWorkItemInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutWorkItemInput | StitchedOutputRecordCreateOrConnectWithoutWorkItemInput[]
+    createMany?: StitchedOutputRecordCreateManyWorkItemInputEnvelope
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
   }
 
   export type DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput = {
@@ -148256,6 +150162,20 @@ export namespace Prisma {
     deleteMany?: FabricPhotoScalarWhereInput | FabricPhotoScalarWhereInput[]
   }
 
+  export type StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutWorkItemInput, StitchedOutputRecordUncheckedCreateWithoutWorkItemInput> | StitchedOutputRecordCreateWithoutWorkItemInput[] | StitchedOutputRecordUncheckedCreateWithoutWorkItemInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutWorkItemInput | StitchedOutputRecordCreateOrConnectWithoutWorkItemInput[]
+    upsert?: StitchedOutputRecordUpsertWithWhereUniqueWithoutWorkItemInput | StitchedOutputRecordUpsertWithWhereUniqueWithoutWorkItemInput[]
+    createMany?: StitchedOutputRecordCreateManyWorkItemInputEnvelope
+    set?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    disconnect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    delete?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    update?: StitchedOutputRecordUpdateWithWhereUniqueWithoutWorkItemInput | StitchedOutputRecordUpdateWithWhereUniqueWithoutWorkItemInput[]
+    updateMany?: StitchedOutputRecordUpdateManyWithWhereWithoutWorkItemInput | StitchedOutputRecordUpdateManyWithWhereWithoutWorkItemInput[]
+    deleteMany?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
+  }
+
   export type UserUpdateOneWithoutWorkItemsReceivedNestedInput = {
     create?: XOR<UserCreateWithoutWorkItemsReceivedInput, UserUncheckedCreateWithoutWorkItemsReceivedInput>
     connectOrCreate?: UserCreateOrConnectWithoutWorkItemsReceivedInput
@@ -148348,6 +150268,20 @@ export namespace Prisma {
     update?: FabricPhotoUpdateWithWhereUniqueWithoutWorkItemInput | FabricPhotoUpdateWithWhereUniqueWithoutWorkItemInput[]
     updateMany?: FabricPhotoUpdateManyWithWhereWithoutWorkItemInput | FabricPhotoUpdateManyWithWhereWithoutWorkItemInput[]
     deleteMany?: FabricPhotoScalarWhereInput | FabricPhotoScalarWhereInput[]
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput = {
+    create?: XOR<StitchedOutputRecordCreateWithoutWorkItemInput, StitchedOutputRecordUncheckedCreateWithoutWorkItemInput> | StitchedOutputRecordCreateWithoutWorkItemInput[] | StitchedOutputRecordUncheckedCreateWithoutWorkItemInput[]
+    connectOrCreate?: StitchedOutputRecordCreateOrConnectWithoutWorkItemInput | StitchedOutputRecordCreateOrConnectWithoutWorkItemInput[]
+    upsert?: StitchedOutputRecordUpsertWithWhereUniqueWithoutWorkItemInput | StitchedOutputRecordUpsertWithWhereUniqueWithoutWorkItemInput[]
+    createMany?: StitchedOutputRecordCreateManyWorkItemInputEnvelope
+    set?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    disconnect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    delete?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    connect?: StitchedOutputRecordWhereUniqueInput | StitchedOutputRecordWhereUniqueInput[]
+    update?: StitchedOutputRecordUpdateWithWhereUniqueWithoutWorkItemInput | StitchedOutputRecordUpdateWithWhereUniqueWithoutWorkItemInput[]
+    updateMany?: StitchedOutputRecordUpdateManyWithWhereWithoutWorkItemInput | StitchedOutputRecordUpdateManyWithWhereWithoutWorkItemInput[]
+    deleteMany?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
   }
 
   export type DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput = {
@@ -148462,6 +150396,48 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutWorkTransfersInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutWorkTransfersInput, UserUpdateWithoutWorkTransfersInput>, UserUncheckedUpdateWithoutWorkTransfersInput>
+  }
+
+  export type DepartmentWorkItemCreateNestedOneWithoutStitchedOutputsInput = {
+    create?: XOR<DepartmentWorkItemCreateWithoutStitchedOutputsInput, DepartmentWorkItemUncheckedCreateWithoutStitchedOutputsInput>
+    connectOrCreate?: DepartmentWorkItemCreateOrConnectWithoutStitchedOutputsInput
+    connect?: DepartmentWorkItemWhereUniqueInput
+  }
+
+  export type ProgramCreateNestedOneWithoutStitchedOutputRecordsInput = {
+    create?: XOR<ProgramCreateWithoutStitchedOutputRecordsInput, ProgramUncheckedCreateWithoutStitchedOutputRecordsInput>
+    connectOrCreate?: ProgramCreateOrConnectWithoutStitchedOutputRecordsInput
+    connect?: ProgramWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutStitchedOutputsRecordedInput = {
+    create?: XOR<UserCreateWithoutStitchedOutputsRecordedInput, UserUncheckedCreateWithoutStitchedOutputsRecordedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStitchedOutputsRecordedInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type DepartmentWorkItemUpdateOneRequiredWithoutStitchedOutputsNestedInput = {
+    create?: XOR<DepartmentWorkItemCreateWithoutStitchedOutputsInput, DepartmentWorkItemUncheckedCreateWithoutStitchedOutputsInput>
+    connectOrCreate?: DepartmentWorkItemCreateOrConnectWithoutStitchedOutputsInput
+    upsert?: DepartmentWorkItemUpsertWithoutStitchedOutputsInput
+    connect?: DepartmentWorkItemWhereUniqueInput
+    update?: XOR<XOR<DepartmentWorkItemUpdateToOneWithWhereWithoutStitchedOutputsInput, DepartmentWorkItemUpdateWithoutStitchedOutputsInput>, DepartmentWorkItemUncheckedUpdateWithoutStitchedOutputsInput>
+  }
+
+  export type ProgramUpdateOneRequiredWithoutStitchedOutputRecordsNestedInput = {
+    create?: XOR<ProgramCreateWithoutStitchedOutputRecordsInput, ProgramUncheckedCreateWithoutStitchedOutputRecordsInput>
+    connectOrCreate?: ProgramCreateOrConnectWithoutStitchedOutputRecordsInput
+    upsert?: ProgramUpsertWithoutStitchedOutputRecordsInput
+    connect?: ProgramWhereUniqueInput
+    update?: XOR<XOR<ProgramUpdateToOneWithWhereWithoutStitchedOutputRecordsInput, ProgramUpdateWithoutStitchedOutputRecordsInput>, ProgramUncheckedUpdateWithoutStitchedOutputRecordsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutStitchedOutputsRecordedNestedInput = {
+    create?: XOR<UserCreateWithoutStitchedOutputsRecordedInput, UserUncheckedCreateWithoutStitchedOutputsRecordedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStitchedOutputsRecordedInput
+    upsert?: UserUpsertWithoutStitchedOutputsRecordedInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutStitchedOutputsRecordedInput, UserUpdateWithoutStitchedOutputsRecordedInput>, UserUncheckedUpdateWithoutStitchedOutputsRecordedInput>
   }
 
   export type DepartmentWorkItemCreateNestedOneWithoutAllocationsInput = {
@@ -149726,6 +151702,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -149809,6 +151786,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -149902,6 +151880,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -149985,6 +151964,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -150581,7 +152561,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -150598,7 +152580,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -151692,6 +153676,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -151707,6 +153693,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationCreateNestedManyWithoutWorkItemInput
@@ -151749,6 +153736,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -151760,6 +153749,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -151809,6 +153799,42 @@ export namespace Prisma {
 
   export type DepartmentWorkTransferCreateManyCreatedByInputEnvelope = {
     data: DepartmentWorkTransferCreateManyCreatedByInput | DepartmentWorkTransferCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StitchedOutputRecordCreateWithoutRecordedByInput = {
+    id?: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedAt?: Date | string
+    workItem: DepartmentWorkItemCreateNestedOneWithoutStitchedOutputsInput
+    program: ProgramCreateNestedOneWithoutStitchedOutputRecordsInput
+  }
+
+  export type StitchedOutputRecordUncheckedCreateWithoutRecordedByInput = {
+    id?: string
+    workItemId: string
+    programId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedAt?: Date | string
+  }
+
+  export type StitchedOutputRecordCreateOrConnectWithoutRecordedByInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    create: XOR<StitchedOutputRecordCreateWithoutRecordedByInput, StitchedOutputRecordUncheckedCreateWithoutRecordedByInput>
+  }
+
+  export type StitchedOutputRecordCreateManyRecordedByInputEnvelope = {
+    data: StitchedOutputRecordCreateManyRecordedByInput | StitchedOutputRecordCreateManyRecordedByInput[]
     skipDuplicates?: boolean
   }
 
@@ -152719,7 +154745,9 @@ export namespace Prisma {
     departmentCode?: StringFilter<"FabricPhoto"> | string
     fabricName?: StringNullableFilter<"FabricPhoto"> | string | null
     colour?: StringNullableFilter<"FabricPhoto"> | string | null
-    imageData?: BytesFilter<"FabricPhoto"> | Bytes
+    storageProvider?: StringFilter<"FabricPhoto"> | string
+    storageKey?: StringNullableFilter<"FabricPhoto"> | string | null
+    imageData?: BytesNullableFilter<"FabricPhoto"> | Bytes | null
     mimeType?: StringFilter<"FabricPhoto"> | string
     fileName?: StringFilter<"FabricPhoto"> | string
     fileSize?: IntFilter<"FabricPhoto"> | number
@@ -153427,6 +155455,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFilter<"DepartmentWorkItem"> | number
     reworkSentQuantity?: FloatFilter<"DepartmentWorkItem"> | number
     heldQuantity?: FloatFilter<"DepartmentWorkItem"> | number
+    stitchedPieces?: FloatFilter<"DepartmentWorkItem"> | number
+    stitchedSentPieces?: FloatFilter<"DepartmentWorkItem"> | number
     receivedAt?: DateTimeNullableFilter<"DepartmentWorkItem"> | Date | string | null
     receivedById?: StringNullableFilter<"DepartmentWorkItem"> | string | null
     receiptRemarks?: StringNullableFilter<"DepartmentWorkItem"> | string | null
@@ -153470,6 +155500,39 @@ export namespace Prisma {
     allocationId?: StringNullableFilter<"DepartmentWorkTransfer"> | string | null
     createdById?: StringFilter<"DepartmentWorkTransfer"> | string
     createdAt?: DateTimeFilter<"DepartmentWorkTransfer"> | Date | string
+  }
+
+  export type StitchedOutputRecordUpsertWithWhereUniqueWithoutRecordedByInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    update: XOR<StitchedOutputRecordUpdateWithoutRecordedByInput, StitchedOutputRecordUncheckedUpdateWithoutRecordedByInput>
+    create: XOR<StitchedOutputRecordCreateWithoutRecordedByInput, StitchedOutputRecordUncheckedCreateWithoutRecordedByInput>
+  }
+
+  export type StitchedOutputRecordUpdateWithWhereUniqueWithoutRecordedByInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    data: XOR<StitchedOutputRecordUpdateWithoutRecordedByInput, StitchedOutputRecordUncheckedUpdateWithoutRecordedByInput>
+  }
+
+  export type StitchedOutputRecordUpdateManyWithWhereWithoutRecordedByInput = {
+    where: StitchedOutputRecordScalarWhereInput
+    data: XOR<StitchedOutputRecordUpdateManyMutationInput, StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByInput>
+  }
+
+  export type StitchedOutputRecordScalarWhereInput = {
+    AND?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
+    OR?: StitchedOutputRecordScalarWhereInput[]
+    NOT?: StitchedOutputRecordScalarWhereInput | StitchedOutputRecordScalarWhereInput[]
+    id?: StringFilter<"StitchedOutputRecord"> | string
+    workItemId?: StringFilter<"StitchedOutputRecord"> | string
+    programId?: StringFilter<"StitchedOutputRecord"> | string
+    garmentCategory?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    styleRef?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    quantityPcs?: FloatFilter<"StitchedOutputRecord"> | number
+    cumulativePcs?: FloatFilter<"StitchedOutputRecord"> | number
+    remarks?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    idempotencyKey?: StringNullableFilter<"StitchedOutputRecord"> | string | null
+    recordedById?: StringFilter<"StitchedOutputRecord"> | string
+    recordedAt?: DateTimeFilter<"StitchedOutputRecord"> | Date | string
   }
 
   export type WorkItemInspectionUpsertWithWhereUniqueWithoutInspectorInput = {
@@ -154151,6 +156214,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -154206,6 +156270,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -154304,6 +156369,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -154359,6 +156425,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -155529,6 +157596,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -155612,6 +157680,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -156188,6 +158257,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -156271,6 +158341,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -156976,6 +159047,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -157031,6 +159103,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -157091,6 +159164,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -157146,6 +159220,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -157568,6 +159643,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type StitchedOutputRecordCreateWithoutProgramInput = {
+    id?: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedAt?: Date | string
+    workItem: DepartmentWorkItemCreateNestedOneWithoutStitchedOutputsInput
+    recordedBy: UserCreateNestedOneWithoutStitchedOutputsRecordedInput
+  }
+
+  export type StitchedOutputRecordUncheckedCreateWithoutProgramInput = {
+    id?: string
+    workItemId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedById: string
+    recordedAt?: Date | string
+  }
+
+  export type StitchedOutputRecordCreateOrConnectWithoutProgramInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    create: XOR<StitchedOutputRecordCreateWithoutProgramInput, StitchedOutputRecordUncheckedCreateWithoutProgramInput>
+  }
+
+  export type StitchedOutputRecordCreateManyProgramInputEnvelope = {
+    data: StitchedOutputRecordCreateManyProgramInput | StitchedOutputRecordCreateManyProgramInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ShrinkageRecordCreateWithoutProgramInput = {
     id?: string
     originalQty: number
@@ -157617,7 +159728,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -157633,7 +159746,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -158370,6 +160485,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -158384,6 +160501,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -158426,6 +160544,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -158438,6 +160558,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -158733,6 +160854,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -158788,6 +160910,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -158854,6 +160977,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -158909,6 +161033,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -159102,6 +161227,22 @@ export namespace Prisma {
     programId?: StringNullableFilter<"ChallanItem"> | string | null
     sourceChallanItemId?: StringNullableFilter<"ChallanItem"> | string | null
     createdAt?: DateTimeFilter<"ChallanItem"> | Date | string
+  }
+
+  export type StitchedOutputRecordUpsertWithWhereUniqueWithoutProgramInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    update: XOR<StitchedOutputRecordUpdateWithoutProgramInput, StitchedOutputRecordUncheckedUpdateWithoutProgramInput>
+    create: XOR<StitchedOutputRecordCreateWithoutProgramInput, StitchedOutputRecordUncheckedCreateWithoutProgramInput>
+  }
+
+  export type StitchedOutputRecordUpdateWithWhereUniqueWithoutProgramInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    data: XOR<StitchedOutputRecordUpdateWithoutProgramInput, StitchedOutputRecordUncheckedUpdateWithoutProgramInput>
+  }
+
+  export type StitchedOutputRecordUpdateManyWithWhereWithoutProgramInput = {
+    where: StitchedOutputRecordScalarWhereInput
+    data: XOR<StitchedOutputRecordUpdateManyMutationInput, StitchedOutputRecordUncheckedUpdateManyWithoutProgramInput>
   }
 
   export type ShrinkageRecordUpsertWithWhereUniqueWithoutProgramInput = {
@@ -159518,6 +161659,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -159601,6 +161743,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -159764,6 +161907,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -159847,6 +161991,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -160006,6 +162151,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -160089,6 +162235,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -160217,6 +162364,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -160300,6 +162448,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -160418,6 +162567,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -160501,6 +162651,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -160629,6 +162780,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -160712,6 +162864,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -160830,6 +162983,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -160913,6 +163067,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -161041,6 +163196,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -161124,6 +163280,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -161242,6 +163399,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -161325,6 +163483,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -161498,6 +163657,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -161581,6 +163741,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -161750,6 +163911,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -161833,6 +163995,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -161974,6 +164137,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -162057,6 +164221,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -162258,6 +164423,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -162313,6 +164479,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162384,6 +164551,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -162439,6 +164607,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -162532,6 +164701,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -162587,6 +164757,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162701,6 +164872,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -162756,6 +164928,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -162811,6 +164984,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -162866,6 +165040,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -162937,6 +165112,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -162992,6 +165168,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -163046,6 +165223,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -163101,6 +165279,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163172,6 +165351,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -163227,6 +165407,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -163304,6 +165485,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMCreateNestedManyWithoutProgramInput
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -163387,6 +165569,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUncheckedCreateNestedManyWithoutProgramInput
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -163726,6 +165909,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -163781,6 +165965,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163841,6 +166026,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -163896,6 +166082,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -163956,6 +166143,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -164011,6 +166199,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -164071,6 +166260,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -164126,6 +166316,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -164740,6 +166931,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -164754,6 +166947,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -164796,6 +166990,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -164808,6 +167004,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -165103,6 +167300,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUpdateManyWithoutProgramNestedInput
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -165186,6 +167384,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUncheckedUpdateManyWithoutProgramNestedInput
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -165463,6 +167662,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -165518,6 +167718,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -165584,6 +167785,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -165639,6 +167841,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -165705,6 +167908,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -165760,6 +167964,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -165826,6 +168031,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -165881,6 +168087,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -166306,6 +168513,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMCreateNestedManyWithoutProgramInput
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -166389,6 +168597,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUncheckedCreateNestedManyWithoutProgramInput
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -166801,6 +169010,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUpdateManyWithoutProgramNestedInput
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -166884,6 +169094,7 @@ export namespace Prisma {
     bomItems?: ProgramBOMUncheckedUpdateManyWithoutProgramNestedInput
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -167298,6 +169509,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
     rolls?: FabricRollCreateNestedManyWithoutProgramInput
@@ -167381,6 +169593,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
     rolls?: FabricRollUncheckedCreateNestedManyWithoutProgramInput
@@ -167446,6 +169659,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -167501,6 +169715,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -167561,6 +169776,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -167616,6 +169832,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -167902,6 +170119,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
     rolls?: FabricRollUpdateManyWithoutProgramNestedInput
@@ -167985,6 +170203,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
     rolls?: FabricRollUncheckedUpdateManyWithoutProgramNestedInput
@@ -168056,6 +170275,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -168111,6 +170331,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -168177,6 +170398,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -168232,6 +170454,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -168310,6 +170533,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     rolls?: FabricRollCreateNestedManyWithoutProgramInput
@@ -168393,6 +170617,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     rolls?: FabricRollUncheckedCreateNestedManyWithoutProgramInput
@@ -168555,6 +170780,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -168610,6 +170836,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -168704,6 +170931,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     rolls?: FabricRollUpdateManyWithoutProgramNestedInput
@@ -168787,6 +171015,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     rolls?: FabricRollUncheckedUpdateManyWithoutProgramNestedInput
@@ -168961,6 +171190,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -169016,6 +171246,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -169168,6 +171399,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -169223,6 +171455,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -169457,6 +171690,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -169512,6 +171746,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -169792,6 +172027,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -169847,6 +172083,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -170021,6 +172258,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -170076,6 +172314,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -170154,6 +172393,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -170237,6 +172477,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -170302,6 +172543,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -170357,6 +172599,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -170451,6 +172694,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -170534,6 +172778,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -170605,6 +172850,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -170660,6 +172906,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -170738,6 +172985,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -170821,6 +173069,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -171023,6 +173272,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -171106,6 +173356,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -171254,6 +173505,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -171337,6 +173589,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -171746,6 +173999,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -171829,6 +174083,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -172141,6 +174396,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -172224,6 +174480,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -172369,6 +174626,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -172452,6 +174710,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -172803,6 +175062,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -172858,6 +175118,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -172918,6 +175179,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -172973,6 +175235,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -173113,6 +175376,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -173168,6 +175432,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -173234,6 +175499,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -173289,6 +175555,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -173579,6 +175846,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -173662,6 +175930,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -173879,6 +176148,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -173934,6 +176204,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -174116,6 +176387,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -174199,6 +176471,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -174434,6 +176707,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -174489,6 +176763,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -174646,6 +176921,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -174729,6 +177005,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -174794,6 +177071,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -174849,6 +177127,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -174996,6 +177275,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -175079,6 +177359,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -175150,6 +177431,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -175205,6 +177487,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -175283,6 +177566,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -175366,6 +177650,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -175533,6 +177818,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -175588,6 +177874,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -175648,6 +177935,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -175703,6 +177991,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -175852,6 +178141,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -175935,6 +178225,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -176120,6 +178411,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -176175,6 +178467,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -176241,6 +178534,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -176296,6 +178590,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -176687,6 +178982,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -176770,6 +179066,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -176835,6 +179132,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -176890,6 +179188,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -177122,6 +179421,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -177205,6 +179505,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -177276,6 +179577,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -177331,6 +179633,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -177510,6 +179813,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -177565,6 +179869,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -177648,6 +179953,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -177731,6 +180037,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -177999,6 +180306,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -178054,6 +180362,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -178143,6 +180452,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -178226,6 +180536,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -178394,6 +180705,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -178449,6 +180761,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -178601,6 +180914,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -178656,6 +180970,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -178958,6 +181273,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -179013,6 +181329,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -179137,6 +181454,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -179192,6 +181510,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -179399,6 +181718,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -179454,6 +181774,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -179701,6 +182022,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -179756,6 +182078,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -179834,6 +182157,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -179917,6 +182241,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -180079,6 +182404,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -180134,6 +182460,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -180194,6 +182521,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -180249,6 +182577,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -180341,6 +182670,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -180396,6 +182726,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -180587,6 +182918,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -180670,6 +183002,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -180844,6 +183177,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -180899,6 +183233,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -180965,6 +183300,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -181020,6 +183356,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -181102,6 +183439,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -181157,6 +183495,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -181511,6 +183850,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderCreateNestedManyWithoutColorReviewedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -181566,6 +183906,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUncheckedCreateNestedManyWithoutColorReviewedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -181845,6 +184186,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUpdateManyWithoutColorReviewedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -181900,6 +184242,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUncheckedUpdateManyWithoutColorReviewedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -181978,6 +184321,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -182061,6 +184405,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -182262,6 +184607,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -182276,6 +184623,7 @@ export namespace Prisma {
     sourceAllocation?: WorkItemAllocationCreateNestedOneWithoutDownstreamItemsInput
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -182319,6 +184667,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -182330,6 +184680,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -182373,6 +184724,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -182387,6 +184740,7 @@ export namespace Prisma {
     sourceAllocation?: WorkItemAllocationCreateNestedOneWithoutDownstreamItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -182429,6 +184783,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -182441,6 +184797,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -182462,7 +184819,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -182478,7 +184837,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -182494,6 +184855,42 @@ export namespace Prisma {
 
   export type FabricPhotoCreateManyWorkItemInputEnvelope = {
     data: FabricPhotoCreateManyWorkItemInput | FabricPhotoCreateManyWorkItemInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StitchedOutputRecordCreateWithoutWorkItemInput = {
+    id?: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedAt?: Date | string
+    program: ProgramCreateNestedOneWithoutStitchedOutputRecordsInput
+    recordedBy: UserCreateNestedOneWithoutStitchedOutputsRecordedInput
+  }
+
+  export type StitchedOutputRecordUncheckedCreateWithoutWorkItemInput = {
+    id?: string
+    programId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedById: string
+    recordedAt?: Date | string
+  }
+
+  export type StitchedOutputRecordCreateOrConnectWithoutWorkItemInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    create: XOR<StitchedOutputRecordCreateWithoutWorkItemInput, StitchedOutputRecordUncheckedCreateWithoutWorkItemInput>
+  }
+
+  export type StitchedOutputRecordCreateManyWorkItemInputEnvelope = {
+    data: StitchedOutputRecordCreateManyWorkItemInput | StitchedOutputRecordCreateManyWorkItemInput[]
     skipDuplicates?: boolean
   }
 
@@ -182539,6 +184936,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderCreateNestedManyWithoutColorReviewedByInput
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -182594,6 +184992,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUncheckedCreateNestedManyWithoutColorReviewedByInput
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -182860,6 +185259,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -182943,6 +185343,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -183162,6 +185563,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -183176,6 +185579,7 @@ export namespace Prisma {
     sourceAllocation?: WorkItemAllocationUpdateOneWithoutDownstreamItemsNestedInput
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -183219,6 +185623,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -183230,6 +185636,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -183266,6 +185673,22 @@ export namespace Prisma {
   export type FabricPhotoUpdateManyWithWhereWithoutWorkItemInput = {
     where: FabricPhotoScalarWhereInput
     data: XOR<FabricPhotoUpdateManyMutationInput, FabricPhotoUncheckedUpdateManyWithoutWorkItemInput>
+  }
+
+  export type StitchedOutputRecordUpsertWithWhereUniqueWithoutWorkItemInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    update: XOR<StitchedOutputRecordUpdateWithoutWorkItemInput, StitchedOutputRecordUncheckedUpdateWithoutWorkItemInput>
+    create: XOR<StitchedOutputRecordCreateWithoutWorkItemInput, StitchedOutputRecordUncheckedCreateWithoutWorkItemInput>
+  }
+
+  export type StitchedOutputRecordUpdateWithWhereUniqueWithoutWorkItemInput = {
+    where: StitchedOutputRecordWhereUniqueInput
+    data: XOR<StitchedOutputRecordUpdateWithoutWorkItemInput, StitchedOutputRecordUncheckedUpdateWithoutWorkItemInput>
+  }
+
+  export type StitchedOutputRecordUpdateManyWithWhereWithoutWorkItemInput = {
+    where: StitchedOutputRecordScalarWhereInput
+    data: XOR<StitchedOutputRecordUpdateManyMutationInput, StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemInput>
   }
 
   export type UserUpsertWithoutWorkItemsReceivedInput = {
@@ -183321,6 +185744,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUpdateManyWithoutColorReviewedByNestedInput
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -183376,6 +185800,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUncheckedUpdateManyWithoutColorReviewedByNestedInput
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -183485,6 +185910,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -183500,6 +185927,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationCreateNestedManyWithoutWorkItemInput
@@ -183542,6 +185970,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -183554,6 +185984,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -183752,6 +186183,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderCreateNestedManyWithoutColorReviewedByInput
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -183807,6 +186239,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUncheckedCreateNestedManyWithoutColorReviewedByInput
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -183868,6 +186301,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -183883,6 +186318,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUpdateManyWithoutWorkItemNestedInput
@@ -183925,6 +186361,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -183937,6 +186375,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -184153,6 +186592,7 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUpdateManyWithoutColorReviewedByNestedInput
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -184208,6 +186648,839 @@ export namespace Prisma {
     dyeingColorReviews?: DyeingOrderUncheckedUpdateManyWithoutColorReviewedByNestedInput
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
+    workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
+    packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
+    garmentImagesUploaded?: GarmentImageUncheckedUpdateManyWithoutUploadedByNestedInput
+    holdsPlaced?: DepartmentHoldUncheckedUpdateManyWithoutHeldByNestedInput
+    holdEvents?: DepartmentHoldEventUncheckedUpdateManyWithoutActorNestedInput
+    deadlineAlertDismissals?: DeadlineAlertDismissalUncheckedUpdateManyWithoutUserNestedInput
+    fabricStockImportsUploaded?: FabricStockImportUncheckedUpdateManyWithoutUploadedByNestedInput
+    fabricStockImportsPosted?: FabricStockImportUncheckedUpdateManyWithoutPostedByNestedInput
+    departmentImagesUploaded?: DepartmentImageUncheckedUpdateManyWithoutUploadedByNestedInput
+    brandingAssetsUploaded?: BrandingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  }
+
+  export type DepartmentWorkItemCreateWithoutStitchedOutputsInput = {
+    id?: string
+    departmentCode: string
+    itemNumber: string
+    inboundChallanItemId: string
+    sourceDepartment: string
+    origin?: string
+    reworkSourceItemId?: string | null
+    reworkReason?: string | null
+    fabricName: string
+    colour?: string | null
+    fabricProcessingStatus: string
+    fabricStatusSource?: string
+    status?: string
+    priority?: string
+    uom: string
+    expectedQuantity: number
+    receivedQuantity?: number | null
+    receivedUnitQuantity?: number | null
+    receivedUnitQuantityUom?: string | null
+    processedQuantity?: number
+    transferredQuantity?: number
+    garmentCategory?: string | null
+    styleRef?: string | null
+    takenQuantity?: number
+    defectQuantity?: number
+    passedQuantity?: number
+    rejectedQuantity?: number
+    reworkQuantity?: number
+    rejectSentQuantity?: number
+    reworkSentQuantity?: number
+    heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
+    receivedAt?: Date | string | null
+    receiptRemarks?: string | null
+    expectedCompletionDate?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    lastTransferredAt?: Date | string | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    program: ProgramCreateNestedOneWithoutDepartmentWorkItemsInput
+    inboundChallan: ChallanCreateNestedOneWithoutWorkItemsInboundInput
+    sourceAllocation?: WorkItemAllocationCreateNestedOneWithoutDownstreamItemsInput
+    sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
+    downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
+    fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
+    transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
+    inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
+    allocations?: WorkItemAllocationCreateNestedManyWithoutWorkItemInput
+    packingAllocations?: PackingAllocationCreateNestedManyWithoutWorkItemInput
+  }
+
+  export type DepartmentWorkItemUncheckedCreateWithoutStitchedOutputsInput = {
+    id?: string
+    departmentCode: string
+    itemNumber: string
+    programId: string
+    inboundChallanId: string
+    inboundChallanItemId: string
+    sourceDepartment: string
+    origin?: string
+    reworkSourceItemId?: string | null
+    reworkReason?: string | null
+    fabricName: string
+    colour?: string | null
+    fabricProcessingStatus: string
+    fabricStatusSource?: string
+    status?: string
+    priority?: string
+    uom: string
+    expectedQuantity: number
+    receivedQuantity?: number | null
+    receivedUnitQuantity?: number | null
+    receivedUnitQuantityUom?: string | null
+    processedQuantity?: number
+    transferredQuantity?: number
+    garmentCategory?: string | null
+    styleRef?: string | null
+    sourceAllocationId?: string | null
+    sourceWorkItemId?: string | null
+    takenQuantity?: number
+    defectQuantity?: number
+    passedQuantity?: number
+    rejectedQuantity?: number
+    reworkQuantity?: number
+    rejectSentQuantity?: number
+    reworkSentQuantity?: number
+    heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
+    receivedAt?: Date | string | null
+    receivedById?: string | null
+    receiptRemarks?: string | null
+    expectedCompletionDate?: Date | string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    lastTransferredAt?: Date | string | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
+    fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
+    inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
+    allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
+    packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutWorkItemInput
+  }
+
+  export type DepartmentWorkItemCreateOrConnectWithoutStitchedOutputsInput = {
+    where: DepartmentWorkItemWhereUniqueInput
+    create: XOR<DepartmentWorkItemCreateWithoutStitchedOutputsInput, DepartmentWorkItemUncheckedCreateWithoutStitchedOutputsInput>
+  }
+
+  export type ProgramCreateWithoutStitchedOutputRecordsInput = {
+    id?: string
+    programNumber: string
+    programDate?: Date | string
+    buyerName: string
+    orderNumber: string
+    designName: string
+    styleCode: string
+    productCategory: string
+    targetQuantity: number
+    deliveryDate: Date | string
+    priority?: string
+    status?: string
+    remarks?: string | null
+    approvedAt?: Date | string | null
+    programSerialNo?: string | null
+    startDate?: Date | string | null
+    designNumber?: string | null
+    clientName?: string | null
+    clientPriority?: string | null
+    mainStyle?: string | null
+    subStyle?: string | null
+    pattern?: string | null
+    baseDesignType?: string | null
+    baseDesignPhoto?: string | null
+    wilcomDesignNumber?: string | null
+    wilcomDesignPhoto?: string | null
+    embroideryDesign?: string | null
+    embroideryDesignSize?: string | null
+    fabricName?: string | null
+    fabricType?: string | null
+    fabricWidth?: string | null
+    fabricWidthInches?: number | null
+    fabricColor?: string | null
+    fabricColorAvailable?: string | null
+    fabricAverage?: number | null
+    fabricAverageType?: string | null
+    fabricAverageMeasurement?: string | null
+    fabricDyeingRequired?: boolean
+    fabricIssuedToDyeing?: number | null
+    fabricSentToDyeing?: number | null
+    colorQuantity?: number | null
+    quantityMeasurement?: string | null
+    specialMaterial?: string | null
+    specialMaterialQuantity?: string | null
+    productionDesignDate?: Date | string | null
+    productionEndDate?: Date | string | null
+    piecesRejection?: number | null
+    rejectionReason?: string | null
+    comments?: string | null
+    metadataJson?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer?: CustomerCreateNestedOneWithoutProgramsInput
+    design?: DesignCreateNestedOneWithoutProgramsInput
+    createdBy: UserCreateNestedOneWithoutCreatedProgramsInput
+    approvedBy?: UserCreateNestedOneWithoutApprovedProgramsInput
+    fabrics?: ProgramFabricCreateNestedManyWithoutProgramInput
+    colours?: ProgramColourCreateNestedManyWithoutProgramInput
+    sizes?: ProgramSizeCreateNestedManyWithoutProgramInput
+    specifications?: ProgramSpecificationCreateNestedManyWithoutProgramInput
+    bomItems?: ProgramBOMCreateNestedManyWithoutProgramInput
+    routes?: ProgramRouteCreateNestedManyWithoutProgramInput
+    challans?: ChallanCreateNestedManyWithoutProgramInput
+    challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
+    fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
+    productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
+    rolls?: FabricRollCreateNestedManyWithoutProgramInput
+    bundles?: BundleCreateNestedManyWithoutProgramInput
+    cartons?: CartonCreateNestedManyWithoutProgramInput
+    defects?: DefectRecordCreateNestedManyWithoutProgramInput
+    stockLedgerEntries?: StockLedgerEntryCreateNestedManyWithoutProgramInput
+    reworkTransactions?: ReworkTransactionCreateNestedManyWithoutProgramInput
+    recutRequests?: RecutRequestCreateNestedManyWithoutProgramInput
+    fabricBatches?: FabricBatchCreateNestedManyWithoutProgramInput
+    fabricStoreRolls?: FabricStoreRollCreateNestedManyWithoutProgramIssuedToInput
+    dyeingOrders?: DyeingOrderCreateNestedManyWithoutProgramInput
+    deadlineAlerts?: DeadlineAlertCreateNestedManyWithoutProgramInput
+    departmentWorkItems?: DepartmentWorkItemCreateNestedManyWithoutProgramInput
+    garmentImages?: GarmentImageCreateNestedManyWithoutProgramInput
+    departmentHolds?: DepartmentHoldCreateNestedManyWithoutProgramInput
+  }
+
+  export type ProgramUncheckedCreateWithoutStitchedOutputRecordsInput = {
+    id?: string
+    programNumber: string
+    programDate?: Date | string
+    customerId?: string | null
+    buyerName: string
+    orderNumber: string
+    designId?: string | null
+    designName: string
+    styleCode: string
+    productCategory: string
+    targetQuantity: number
+    deliveryDate: Date | string
+    priority?: string
+    status?: string
+    remarks?: string | null
+    createdById: string
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    programSerialNo?: string | null
+    startDate?: Date | string | null
+    designNumber?: string | null
+    clientName?: string | null
+    clientPriority?: string | null
+    mainStyle?: string | null
+    subStyle?: string | null
+    pattern?: string | null
+    baseDesignType?: string | null
+    baseDesignPhoto?: string | null
+    wilcomDesignNumber?: string | null
+    wilcomDesignPhoto?: string | null
+    embroideryDesign?: string | null
+    embroideryDesignSize?: string | null
+    fabricName?: string | null
+    fabricType?: string | null
+    fabricWidth?: string | null
+    fabricWidthInches?: number | null
+    fabricColor?: string | null
+    fabricColorAvailable?: string | null
+    fabricAverage?: number | null
+    fabricAverageType?: string | null
+    fabricAverageMeasurement?: string | null
+    fabricDyeingRequired?: boolean
+    fabricIssuedToDyeing?: number | null
+    fabricSentToDyeing?: number | null
+    colorQuantity?: number | null
+    quantityMeasurement?: string | null
+    specialMaterial?: string | null
+    specialMaterialQuantity?: string | null
+    productionDesignDate?: Date | string | null
+    productionEndDate?: Date | string | null
+    piecesRejection?: number | null
+    rejectionReason?: string | null
+    comments?: string | null
+    metadataJson?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    fabrics?: ProgramFabricUncheckedCreateNestedManyWithoutProgramInput
+    colours?: ProgramColourUncheckedCreateNestedManyWithoutProgramInput
+    sizes?: ProgramSizeUncheckedCreateNestedManyWithoutProgramInput
+    specifications?: ProgramSpecificationUncheckedCreateNestedManyWithoutProgramInput
+    bomItems?: ProgramBOMUncheckedCreateNestedManyWithoutProgramInput
+    routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
+    challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
+    challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
+    fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
+    productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
+    rolls?: FabricRollUncheckedCreateNestedManyWithoutProgramInput
+    bundles?: BundleUncheckedCreateNestedManyWithoutProgramInput
+    cartons?: CartonUncheckedCreateNestedManyWithoutProgramInput
+    defects?: DefectRecordUncheckedCreateNestedManyWithoutProgramInput
+    stockLedgerEntries?: StockLedgerEntryUncheckedCreateNestedManyWithoutProgramInput
+    reworkTransactions?: ReworkTransactionUncheckedCreateNestedManyWithoutProgramInput
+    recutRequests?: RecutRequestUncheckedCreateNestedManyWithoutProgramInput
+    fabricBatches?: FabricBatchUncheckedCreateNestedManyWithoutProgramInput
+    fabricStoreRolls?: FabricStoreRollUncheckedCreateNestedManyWithoutProgramIssuedToInput
+    dyeingOrders?: DyeingOrderUncheckedCreateNestedManyWithoutProgramInput
+    deadlineAlerts?: DeadlineAlertUncheckedCreateNestedManyWithoutProgramInput
+    departmentWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutProgramInput
+    garmentImages?: GarmentImageUncheckedCreateNestedManyWithoutProgramInput
+    departmentHolds?: DepartmentHoldUncheckedCreateNestedManyWithoutProgramInput
+  }
+
+  export type ProgramCreateOrConnectWithoutStitchedOutputRecordsInput = {
+    where: ProgramWhereUniqueInput
+    create: XOR<ProgramCreateWithoutStitchedOutputRecordsInput, ProgramUncheckedCreateWithoutStitchedOutputRecordsInput>
+  }
+
+  export type UserCreateWithoutStitchedOutputsRecordedInput = {
+    id?: string
+    username: string
+    email: string
+    fullName: string
+    passwordHash: string
+    departmentCode?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    userRoles?: UserRoleCreateNestedManyWithoutUserInput
+    createdPrograms?: ProgramCreateNestedManyWithoutCreatedByInput
+    approvedPrograms?: ProgramCreateNestedManyWithoutApprovedByInput
+    auditLogs?: AuditLogCreateNestedManyWithoutActorInput
+    attachments?: AttachmentCreateNestedManyWithoutUploadedByInput
+    createdChallans?: ChallanCreateNestedManyWithoutCreatedByInput
+    issuedChallans?: ChallanCreateNestedManyWithoutIssuedByInput
+    receivedChallans?: ChallanCreateNestedManyWithoutReceivedByInput
+    approvedChallans?: ChallanCreateNestedManyWithoutApprovedByInput
+    createdShrinkage?: ShrinkageRecordCreateNestedManyWithoutCreatedByInput
+    updatedShrinkage?: ShrinkageRecordCreateNestedManyWithoutUpdatedByInput
+    fabricPhotos?: FabricPhotoCreateNestedManyWithoutUploadedByInput
+    productionRecords?: ProductionTransactionCreateNestedManyWithoutOperatorInput
+    inspections?: QualityInspectionCreateNestedManyWithoutInspectorInput
+    challanEvents?: ChallanEventCreateNestedManyWithoutActorInput
+    stockLedgerEntries?: StockLedgerEntryCreateNestedManyWithoutActorInput
+    dispatchesApproved?: DispatchOrderCreateNestedManyWithoutApprovedByInput
+    dispatchesOperated?: DispatchOrderCreateNestedManyWithoutDispatchedByInput
+    defectsDetected?: DefectRecordCreateNestedManyWithoutDetectedByInput
+    reworkOperations?: ReworkTransactionCreateNestedManyWithoutOperatorInput
+    recutsRequested?: RecutRequestCreateNestedManyWithoutRequestedByInput
+    recutsApproved?: RecutRequestCreateNestedManyWithoutApprovedByInput
+    fabricBatchesCreated?: FabricBatchCreateNestedManyWithoutCreatedByInput
+    grnReceived?: MaterialReceiptCreateNestedManyWithoutReceivedByInput
+    fabricRollsInspected?: FabricStoreRollCreateNestedManyWithoutQcInspectedByInput
+    fabricQCInspections?: FabricQCInspectionCreateNestedManyWithoutInspectedByInput
+    fabricLedgerEntries?: FabricStockLedgerCreateNestedManyWithoutTransactedByInput
+    dyeingOrdersIncharge?: DyeingOrderCreateNestedManyWithoutInchargeInput
+    dyeingOrdersReceived?: DyeingOrderCreateNestedManyWithoutReceivedByInput
+    dyeingColorReviews?: DyeingOrderCreateNestedManyWithoutColorReviewedByInput
+    dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
+    workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
+    workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
+    workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
+    packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
+    garmentImagesUploaded?: GarmentImageCreateNestedManyWithoutUploadedByInput
+    holdsPlaced?: DepartmentHoldCreateNestedManyWithoutHeldByInput
+    holdEvents?: DepartmentHoldEventCreateNestedManyWithoutActorInput
+    deadlineAlertDismissals?: DeadlineAlertDismissalCreateNestedManyWithoutUserInput
+    fabricStockImportsUploaded?: FabricStockImportCreateNestedManyWithoutUploadedByInput
+    fabricStockImportsPosted?: FabricStockImportCreateNestedManyWithoutPostedByInput
+    departmentImagesUploaded?: DepartmentImageCreateNestedManyWithoutUploadedByInput
+    brandingAssetsUploaded?: BrandingAssetCreateNestedManyWithoutUploadedByInput
+  }
+
+  export type UserUncheckedCreateWithoutStitchedOutputsRecordedInput = {
+    id?: string
+    username: string
+    email: string
+    fullName: string
+    passwordHash: string
+    departmentCode?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    userRoles?: UserRoleUncheckedCreateNestedManyWithoutUserInput
+    createdPrograms?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
+    approvedPrograms?: ProgramUncheckedCreateNestedManyWithoutApprovedByInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
+    attachments?: AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+    createdChallans?: ChallanUncheckedCreateNestedManyWithoutCreatedByInput
+    issuedChallans?: ChallanUncheckedCreateNestedManyWithoutIssuedByInput
+    receivedChallans?: ChallanUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedChallans?: ChallanUncheckedCreateNestedManyWithoutApprovedByInput
+    createdShrinkage?: ShrinkageRecordUncheckedCreateNestedManyWithoutCreatedByInput
+    updatedShrinkage?: ShrinkageRecordUncheckedCreateNestedManyWithoutUpdatedByInput
+    fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutUploadedByInput
+    productionRecords?: ProductionTransactionUncheckedCreateNestedManyWithoutOperatorInput
+    inspections?: QualityInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    challanEvents?: ChallanEventUncheckedCreateNestedManyWithoutActorInput
+    stockLedgerEntries?: StockLedgerEntryUncheckedCreateNestedManyWithoutActorInput
+    dispatchesApproved?: DispatchOrderUncheckedCreateNestedManyWithoutApprovedByInput
+    dispatchesOperated?: DispatchOrderUncheckedCreateNestedManyWithoutDispatchedByInput
+    defectsDetected?: DefectRecordUncheckedCreateNestedManyWithoutDetectedByInput
+    reworkOperations?: ReworkTransactionUncheckedCreateNestedManyWithoutOperatorInput
+    recutsRequested?: RecutRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    recutsApproved?: RecutRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    fabricBatchesCreated?: FabricBatchUncheckedCreateNestedManyWithoutCreatedByInput
+    grnReceived?: MaterialReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    fabricRollsInspected?: FabricStoreRollUncheckedCreateNestedManyWithoutQcInspectedByInput
+    fabricQCInspections?: FabricQCInspectionUncheckedCreateNestedManyWithoutInspectedByInput
+    fabricLedgerEntries?: FabricStockLedgerUncheckedCreateNestedManyWithoutTransactedByInput
+    dyeingOrdersIncharge?: DyeingOrderUncheckedCreateNestedManyWithoutInchargeInput
+    dyeingOrdersReceived?: DyeingOrderUncheckedCreateNestedManyWithoutReceivedByInput
+    dyeingColorReviews?: DyeingOrderUncheckedCreateNestedManyWithoutColorReviewedByInput
+    dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
+    workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
+    packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
+    garmentImagesUploaded?: GarmentImageUncheckedCreateNestedManyWithoutUploadedByInput
+    holdsPlaced?: DepartmentHoldUncheckedCreateNestedManyWithoutHeldByInput
+    holdEvents?: DepartmentHoldEventUncheckedCreateNestedManyWithoutActorInput
+    deadlineAlertDismissals?: DeadlineAlertDismissalUncheckedCreateNestedManyWithoutUserInput
+    fabricStockImportsUploaded?: FabricStockImportUncheckedCreateNestedManyWithoutUploadedByInput
+    fabricStockImportsPosted?: FabricStockImportUncheckedCreateNestedManyWithoutPostedByInput
+    departmentImagesUploaded?: DepartmentImageUncheckedCreateNestedManyWithoutUploadedByInput
+    brandingAssetsUploaded?: BrandingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  }
+
+  export type UserCreateOrConnectWithoutStitchedOutputsRecordedInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutStitchedOutputsRecordedInput, UserUncheckedCreateWithoutStitchedOutputsRecordedInput>
+  }
+
+  export type DepartmentWorkItemUpsertWithoutStitchedOutputsInput = {
+    update: XOR<DepartmentWorkItemUpdateWithoutStitchedOutputsInput, DepartmentWorkItemUncheckedUpdateWithoutStitchedOutputsInput>
+    create: XOR<DepartmentWorkItemCreateWithoutStitchedOutputsInput, DepartmentWorkItemUncheckedCreateWithoutStitchedOutputsInput>
+    where?: DepartmentWorkItemWhereInput
+  }
+
+  export type DepartmentWorkItemUpdateToOneWithWhereWithoutStitchedOutputsInput = {
+    where?: DepartmentWorkItemWhereInput
+    data: XOR<DepartmentWorkItemUpdateWithoutStitchedOutputsInput, DepartmentWorkItemUncheckedUpdateWithoutStitchedOutputsInput>
+  }
+
+  export type DepartmentWorkItemUpdateWithoutStitchedOutputsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    departmentCode?: StringFieldUpdateOperationsInput | string
+    itemNumber?: StringFieldUpdateOperationsInput | string
+    inboundChallanItemId?: StringFieldUpdateOperationsInput | string
+    sourceDepartment?: StringFieldUpdateOperationsInput | string
+    origin?: StringFieldUpdateOperationsInput | string
+    reworkSourceItemId?: NullableStringFieldUpdateOperationsInput | string | null
+    reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricName?: StringFieldUpdateOperationsInput | string
+    colour?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricProcessingStatus?: StringFieldUpdateOperationsInput | string
+    fabricStatusSource?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    uom?: StringFieldUpdateOperationsInput | string
+    expectedQuantity?: FloatFieldUpdateOperationsInput | number
+    receivedQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    receivedUnitQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    receivedUnitQuantityUom?: NullableStringFieldUpdateOperationsInput | string | null
+    processedQuantity?: FloatFieldUpdateOperationsInput | number
+    transferredQuantity?: FloatFieldUpdateOperationsInput | number
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    takenQuantity?: FloatFieldUpdateOperationsInput | number
+    defectQuantity?: FloatFieldUpdateOperationsInput | number
+    passedQuantity?: FloatFieldUpdateOperationsInput | number
+    rejectedQuantity?: FloatFieldUpdateOperationsInput | number
+    reworkQuantity?: FloatFieldUpdateOperationsInput | number
+    rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
+    reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
+    heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastTransferredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    program?: ProgramUpdateOneRequiredWithoutDepartmentWorkItemsNestedInput
+    inboundChallan?: ChallanUpdateOneRequiredWithoutWorkItemsInboundNestedInput
+    sourceAllocation?: WorkItemAllocationUpdateOneWithoutDownstreamItemsNestedInput
+    sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
+    downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
+    fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
+    transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
+    inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
+    allocations?: WorkItemAllocationUpdateManyWithoutWorkItemNestedInput
+    packingAllocations?: PackingAllocationUpdateManyWithoutWorkItemNestedInput
+  }
+
+  export type DepartmentWorkItemUncheckedUpdateWithoutStitchedOutputsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    departmentCode?: StringFieldUpdateOperationsInput | string
+    itemNumber?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    inboundChallanId?: StringFieldUpdateOperationsInput | string
+    inboundChallanItemId?: StringFieldUpdateOperationsInput | string
+    sourceDepartment?: StringFieldUpdateOperationsInput | string
+    origin?: StringFieldUpdateOperationsInput | string
+    reworkSourceItemId?: NullableStringFieldUpdateOperationsInput | string | null
+    reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricName?: StringFieldUpdateOperationsInput | string
+    colour?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricProcessingStatus?: StringFieldUpdateOperationsInput | string
+    fabricStatusSource?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    uom?: StringFieldUpdateOperationsInput | string
+    expectedQuantity?: FloatFieldUpdateOperationsInput | number
+    receivedQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    receivedUnitQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    receivedUnitQuantityUom?: NullableStringFieldUpdateOperationsInput | string | null
+    processedQuantity?: FloatFieldUpdateOperationsInput | number
+    transferredQuantity?: FloatFieldUpdateOperationsInput | number
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceAllocationId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceWorkItemId?: NullableStringFieldUpdateOperationsInput | string | null
+    takenQuantity?: FloatFieldUpdateOperationsInput | number
+    defectQuantity?: FloatFieldUpdateOperationsInput | number
+    passedQuantity?: FloatFieldUpdateOperationsInput | number
+    rejectedQuantity?: FloatFieldUpdateOperationsInput | number
+    reworkQuantity?: FloatFieldUpdateOperationsInput | number
+    rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
+    reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
+    heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedById?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastTransferredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
+    fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
+    inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
+    allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
+    packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
+  }
+
+  export type ProgramUpsertWithoutStitchedOutputRecordsInput = {
+    update: XOR<ProgramUpdateWithoutStitchedOutputRecordsInput, ProgramUncheckedUpdateWithoutStitchedOutputRecordsInput>
+    create: XOR<ProgramCreateWithoutStitchedOutputRecordsInput, ProgramUncheckedCreateWithoutStitchedOutputRecordsInput>
+    where?: ProgramWhereInput
+  }
+
+  export type ProgramUpdateToOneWithWhereWithoutStitchedOutputRecordsInput = {
+    where?: ProgramWhereInput
+    data: XOR<ProgramUpdateWithoutStitchedOutputRecordsInput, ProgramUncheckedUpdateWithoutStitchedOutputRecordsInput>
+  }
+
+  export type ProgramUpdateWithoutStitchedOutputRecordsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    programNumber?: StringFieldUpdateOperationsInput | string
+    programDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    designName?: StringFieldUpdateOperationsInput | string
+    styleCode?: StringFieldUpdateOperationsInput | string
+    productCategory?: StringFieldUpdateOperationsInput | string
+    targetQuantity?: IntFieldUpdateOperationsInput | number
+    deliveryDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    priority?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    programSerialNo?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    designNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPriority?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStyle?: NullableStringFieldUpdateOperationsInput | string | null
+    subStyle?: NullableStringFieldUpdateOperationsInput | string | null
+    pattern?: NullableStringFieldUpdateOperationsInput | string | null
+    baseDesignType?: NullableStringFieldUpdateOperationsInput | string | null
+    baseDesignPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    wilcomDesignNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    wilcomDesignPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    embroideryDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    embroideryDesignSize?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricName?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricType?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricWidth?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricWidthInches?: NullableFloatFieldUpdateOperationsInput | number | null
+    fabricColor?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricColorAvailable?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricAverage?: NullableFloatFieldUpdateOperationsInput | number | null
+    fabricAverageType?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricAverageMeasurement?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricDyeingRequired?: BoolFieldUpdateOperationsInput | boolean
+    fabricIssuedToDyeing?: NullableFloatFieldUpdateOperationsInput | number | null
+    fabricSentToDyeing?: NullableFloatFieldUpdateOperationsInput | number | null
+    colorQuantity?: NullableIntFieldUpdateOperationsInput | number | null
+    quantityMeasurement?: NullableStringFieldUpdateOperationsInput | string | null
+    specialMaterial?: NullableStringFieldUpdateOperationsInput | string | null
+    specialMaterialQuantity?: NullableStringFieldUpdateOperationsInput | string | null
+    productionDesignDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    piecesRejection?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    comments?: NullableStringFieldUpdateOperationsInput | string | null
+    metadataJson?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneWithoutProgramsNestedInput
+    design?: DesignUpdateOneWithoutProgramsNestedInput
+    createdBy?: UserUpdateOneRequiredWithoutCreatedProgramsNestedInput
+    approvedBy?: UserUpdateOneWithoutApprovedProgramsNestedInput
+    fabrics?: ProgramFabricUpdateManyWithoutProgramNestedInput
+    colours?: ProgramColourUpdateManyWithoutProgramNestedInput
+    sizes?: ProgramSizeUpdateManyWithoutProgramNestedInput
+    specifications?: ProgramSpecificationUpdateManyWithoutProgramNestedInput
+    bomItems?: ProgramBOMUpdateManyWithoutProgramNestedInput
+    routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
+    challans?: ChallanUpdateManyWithoutProgramNestedInput
+    challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
+    fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
+    productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
+    rolls?: FabricRollUpdateManyWithoutProgramNestedInput
+    bundles?: BundleUpdateManyWithoutProgramNestedInput
+    cartons?: CartonUpdateManyWithoutProgramNestedInput
+    defects?: DefectRecordUpdateManyWithoutProgramNestedInput
+    stockLedgerEntries?: StockLedgerEntryUpdateManyWithoutProgramNestedInput
+    reworkTransactions?: ReworkTransactionUpdateManyWithoutProgramNestedInput
+    recutRequests?: RecutRequestUpdateManyWithoutProgramNestedInput
+    fabricBatches?: FabricBatchUpdateManyWithoutProgramNestedInput
+    fabricStoreRolls?: FabricStoreRollUpdateManyWithoutProgramIssuedToNestedInput
+    dyeingOrders?: DyeingOrderUpdateManyWithoutProgramNestedInput
+    deadlineAlerts?: DeadlineAlertUpdateManyWithoutProgramNestedInput
+    departmentWorkItems?: DepartmentWorkItemUpdateManyWithoutProgramNestedInput
+    garmentImages?: GarmentImageUpdateManyWithoutProgramNestedInput
+    departmentHolds?: DepartmentHoldUpdateManyWithoutProgramNestedInput
+  }
+
+  export type ProgramUncheckedUpdateWithoutStitchedOutputRecordsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    programNumber?: StringFieldUpdateOperationsInput | string
+    programDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerName?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    designId?: NullableStringFieldUpdateOperationsInput | string | null
+    designName?: StringFieldUpdateOperationsInput | string
+    styleCode?: StringFieldUpdateOperationsInput | string
+    productCategory?: StringFieldUpdateOperationsInput | string
+    targetQuantity?: IntFieldUpdateOperationsInput | number
+    deliveryDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    priority?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    programSerialNo?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    designNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPriority?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStyle?: NullableStringFieldUpdateOperationsInput | string | null
+    subStyle?: NullableStringFieldUpdateOperationsInput | string | null
+    pattern?: NullableStringFieldUpdateOperationsInput | string | null
+    baseDesignType?: NullableStringFieldUpdateOperationsInput | string | null
+    baseDesignPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    wilcomDesignNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    wilcomDesignPhoto?: NullableStringFieldUpdateOperationsInput | string | null
+    embroideryDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    embroideryDesignSize?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricName?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricType?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricWidth?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricWidthInches?: NullableFloatFieldUpdateOperationsInput | number | null
+    fabricColor?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricColorAvailable?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricAverage?: NullableFloatFieldUpdateOperationsInput | number | null
+    fabricAverageType?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricAverageMeasurement?: NullableStringFieldUpdateOperationsInput | string | null
+    fabricDyeingRequired?: BoolFieldUpdateOperationsInput | boolean
+    fabricIssuedToDyeing?: NullableFloatFieldUpdateOperationsInput | number | null
+    fabricSentToDyeing?: NullableFloatFieldUpdateOperationsInput | number | null
+    colorQuantity?: NullableIntFieldUpdateOperationsInput | number | null
+    quantityMeasurement?: NullableStringFieldUpdateOperationsInput | string | null
+    specialMaterial?: NullableStringFieldUpdateOperationsInput | string | null
+    specialMaterialQuantity?: NullableStringFieldUpdateOperationsInput | string | null
+    productionDesignDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    piecesRejection?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    comments?: NullableStringFieldUpdateOperationsInput | string | null
+    metadataJson?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fabrics?: ProgramFabricUncheckedUpdateManyWithoutProgramNestedInput
+    colours?: ProgramColourUncheckedUpdateManyWithoutProgramNestedInput
+    sizes?: ProgramSizeUncheckedUpdateManyWithoutProgramNestedInput
+    specifications?: ProgramSpecificationUncheckedUpdateManyWithoutProgramNestedInput
+    bomItems?: ProgramBOMUncheckedUpdateManyWithoutProgramNestedInput
+    routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
+    challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
+    challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
+    fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
+    productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
+    rolls?: FabricRollUncheckedUpdateManyWithoutProgramNestedInput
+    bundles?: BundleUncheckedUpdateManyWithoutProgramNestedInput
+    cartons?: CartonUncheckedUpdateManyWithoutProgramNestedInput
+    defects?: DefectRecordUncheckedUpdateManyWithoutProgramNestedInput
+    stockLedgerEntries?: StockLedgerEntryUncheckedUpdateManyWithoutProgramNestedInput
+    reworkTransactions?: ReworkTransactionUncheckedUpdateManyWithoutProgramNestedInput
+    recutRequests?: RecutRequestUncheckedUpdateManyWithoutProgramNestedInput
+    fabricBatches?: FabricBatchUncheckedUpdateManyWithoutProgramNestedInput
+    fabricStoreRolls?: FabricStoreRollUncheckedUpdateManyWithoutProgramIssuedToNestedInput
+    dyeingOrders?: DyeingOrderUncheckedUpdateManyWithoutProgramNestedInput
+    deadlineAlerts?: DeadlineAlertUncheckedUpdateManyWithoutProgramNestedInput
+    departmentWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutProgramNestedInput
+    garmentImages?: GarmentImageUncheckedUpdateManyWithoutProgramNestedInput
+    departmentHolds?: DepartmentHoldUncheckedUpdateManyWithoutProgramNestedInput
+  }
+
+  export type UserUpsertWithoutStitchedOutputsRecordedInput = {
+    update: XOR<UserUpdateWithoutStitchedOutputsRecordedInput, UserUncheckedUpdateWithoutStitchedOutputsRecordedInput>
+    create: XOR<UserCreateWithoutStitchedOutputsRecordedInput, UserUncheckedCreateWithoutStitchedOutputsRecordedInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutStitchedOutputsRecordedInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutStitchedOutputsRecordedInput, UserUncheckedUpdateWithoutStitchedOutputsRecordedInput>
+  }
+
+  export type UserUpdateWithoutStitchedOutputsRecordedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    departmentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userRoles?: UserRoleUpdateManyWithoutUserNestedInput
+    createdPrograms?: ProgramUpdateManyWithoutCreatedByNestedInput
+    approvedPrograms?: ProgramUpdateManyWithoutApprovedByNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
+    attachments?: AttachmentUpdateManyWithoutUploadedByNestedInput
+    createdChallans?: ChallanUpdateManyWithoutCreatedByNestedInput
+    issuedChallans?: ChallanUpdateManyWithoutIssuedByNestedInput
+    receivedChallans?: ChallanUpdateManyWithoutReceivedByNestedInput
+    approvedChallans?: ChallanUpdateManyWithoutApprovedByNestedInput
+    createdShrinkage?: ShrinkageRecordUpdateManyWithoutCreatedByNestedInput
+    updatedShrinkage?: ShrinkageRecordUpdateManyWithoutUpdatedByNestedInput
+    fabricPhotos?: FabricPhotoUpdateManyWithoutUploadedByNestedInput
+    productionRecords?: ProductionTransactionUpdateManyWithoutOperatorNestedInput
+    inspections?: QualityInspectionUpdateManyWithoutInspectorNestedInput
+    challanEvents?: ChallanEventUpdateManyWithoutActorNestedInput
+    stockLedgerEntries?: StockLedgerEntryUpdateManyWithoutActorNestedInput
+    dispatchesApproved?: DispatchOrderUpdateManyWithoutApprovedByNestedInput
+    dispatchesOperated?: DispatchOrderUpdateManyWithoutDispatchedByNestedInput
+    defectsDetected?: DefectRecordUpdateManyWithoutDetectedByNestedInput
+    reworkOperations?: ReworkTransactionUpdateManyWithoutOperatorNestedInput
+    recutsRequested?: RecutRequestUpdateManyWithoutRequestedByNestedInput
+    recutsApproved?: RecutRequestUpdateManyWithoutApprovedByNestedInput
+    fabricBatchesCreated?: FabricBatchUpdateManyWithoutCreatedByNestedInput
+    grnReceived?: MaterialReceiptUpdateManyWithoutReceivedByNestedInput
+    fabricRollsInspected?: FabricStoreRollUpdateManyWithoutQcInspectedByNestedInput
+    fabricQCInspections?: FabricQCInspectionUpdateManyWithoutInspectedByNestedInput
+    fabricLedgerEntries?: FabricStockLedgerUpdateManyWithoutTransactedByNestedInput
+    dyeingOrdersIncharge?: DyeingOrderUpdateManyWithoutInchargeNestedInput
+    dyeingOrdersReceived?: DyeingOrderUpdateManyWithoutReceivedByNestedInput
+    dyeingColorReviews?: DyeingOrderUpdateManyWithoutColorReviewedByNestedInput
+    dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
+    workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
+    workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
+    workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
+    packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
+    garmentImagesUploaded?: GarmentImageUpdateManyWithoutUploadedByNestedInput
+    holdsPlaced?: DepartmentHoldUpdateManyWithoutHeldByNestedInput
+    holdEvents?: DepartmentHoldEventUpdateManyWithoutActorNestedInput
+    deadlineAlertDismissals?: DeadlineAlertDismissalUpdateManyWithoutUserNestedInput
+    fabricStockImportsUploaded?: FabricStockImportUpdateManyWithoutUploadedByNestedInput
+    fabricStockImportsPosted?: FabricStockImportUpdateManyWithoutPostedByNestedInput
+    departmentImagesUploaded?: DepartmentImageUpdateManyWithoutUploadedByNestedInput
+    brandingAssetsUploaded?: BrandingAssetUpdateManyWithoutUploadedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutStitchedOutputsRecordedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    departmentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userRoles?: UserRoleUncheckedUpdateManyWithoutUserNestedInput
+    createdPrograms?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+    approvedPrograms?: ProgramUncheckedUpdateManyWithoutApprovedByNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
+    attachments?: AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+    createdChallans?: ChallanUncheckedUpdateManyWithoutCreatedByNestedInput
+    issuedChallans?: ChallanUncheckedUpdateManyWithoutIssuedByNestedInput
+    receivedChallans?: ChallanUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedChallans?: ChallanUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdShrinkage?: ShrinkageRecordUncheckedUpdateManyWithoutCreatedByNestedInput
+    updatedShrinkage?: ShrinkageRecordUncheckedUpdateManyWithoutUpdatedByNestedInput
+    fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutUploadedByNestedInput
+    productionRecords?: ProductionTransactionUncheckedUpdateManyWithoutOperatorNestedInput
+    inspections?: QualityInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    challanEvents?: ChallanEventUncheckedUpdateManyWithoutActorNestedInput
+    stockLedgerEntries?: StockLedgerEntryUncheckedUpdateManyWithoutActorNestedInput
+    dispatchesApproved?: DispatchOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+    dispatchesOperated?: DispatchOrderUncheckedUpdateManyWithoutDispatchedByNestedInput
+    defectsDetected?: DefectRecordUncheckedUpdateManyWithoutDetectedByNestedInput
+    reworkOperations?: ReworkTransactionUncheckedUpdateManyWithoutOperatorNestedInput
+    recutsRequested?: RecutRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    recutsApproved?: RecutRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    fabricBatchesCreated?: FabricBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+    grnReceived?: MaterialReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    fabricRollsInspected?: FabricStoreRollUncheckedUpdateManyWithoutQcInspectedByNestedInput
+    fabricQCInspections?: FabricQCInspectionUncheckedUpdateManyWithoutInspectedByNestedInput
+    fabricLedgerEntries?: FabricStockLedgerUncheckedUpdateManyWithoutTransactedByNestedInput
+    dyeingOrdersIncharge?: DyeingOrderUncheckedUpdateManyWithoutInchargeNestedInput
+    dyeingOrdersReceived?: DyeingOrderUncheckedUpdateManyWithoutReceivedByNestedInput
+    dyeingColorReviews?: DyeingOrderUncheckedUpdateManyWithoutColorReviewedByNestedInput
+    dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
+    workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -184253,6 +187526,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -184268,6 +187543,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -184310,6 +187586,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -184322,6 +187600,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -184375,6 +187654,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
     garmentImagesUploaded?: GarmentImageCreateNestedManyWithoutUploadedByInput
@@ -184430,6 +187710,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     garmentImagesUploaded?: GarmentImageUncheckedCreateNestedManyWithoutUploadedByInput
@@ -184515,6 +187796,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -184529,6 +187812,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -184571,6 +187855,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -184583,6 +187869,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -184642,6 +187929,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -184657,6 +187946,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -184699,6 +187989,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -184711,6 +188003,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -184770,6 +188063,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
     garmentImagesUploaded?: GarmentImageUpdateManyWithoutUploadedByNestedInput
@@ -184825,6 +188119,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     garmentImagesUploaded?: GarmentImageUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -184901,6 +188196,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -184916,6 +188213,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationCreateNestedManyWithoutWorkItemInput
@@ -184958,6 +188256,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -184970,6 +188270,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -185023,6 +188324,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
     garmentImagesUploaded?: GarmentImageCreateNestedManyWithoutUploadedByInput
@@ -185078,6 +188380,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     garmentImagesUploaded?: GarmentImageUncheckedCreateNestedManyWithoutUploadedByInput
@@ -185138,6 +188441,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -185153,6 +188458,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUpdateManyWithoutWorkItemNestedInput
@@ -185195,6 +188501,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -185207,6 +188515,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -185266,6 +188575,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
     garmentImagesUploaded?: GarmentImageUpdateManyWithoutUploadedByNestedInput
@@ -185321,6 +188631,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     garmentImagesUploaded?: GarmentImageUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -185500,6 +188811,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -185555,6 +188867,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -185615,6 +188928,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -185670,6 +188984,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -185849,6 +189164,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -185904,6 +189220,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -185970,6 +189287,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -186025,6 +189343,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -186310,6 +189629,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -186393,6 +189713,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -186611,6 +189932,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -186694,6 +190016,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -186937,6 +190260,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -186992,6 +190316,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -187132,6 +190457,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -187187,6 +190513,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -187231,6 +190558,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -187246,6 +190575,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -187288,6 +190618,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -187300,6 +190632,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -187353,6 +190686,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     garmentImagesUploaded?: GarmentImageCreateNestedManyWithoutUploadedByInput
@@ -187408,6 +190742,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     garmentImagesUploaded?: GarmentImageUncheckedCreateNestedManyWithoutUploadedByInput
@@ -187468,6 +190803,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -187483,6 +190820,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -187525,6 +190863,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -187537,6 +190877,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -187596,6 +190937,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     garmentImagesUploaded?: GarmentImageUpdateManyWithoutUploadedByNestedInput
@@ -187651,6 +190993,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     garmentImagesUploaded?: GarmentImageUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -187728,6 +191071,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -187811,6 +191155,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -187877,6 +191222,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -187932,6 +191278,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -188025,6 +191372,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -188108,6 +191456,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -188180,6 +191529,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -188235,6 +191585,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -188312,6 +191663,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
     rolls?: FabricRollCreateNestedManyWithoutProgramInput
@@ -188395,6 +191747,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
     rolls?: FabricRollUncheckedCreateNestedManyWithoutProgramInput
@@ -188450,6 +191803,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -188464,6 +191819,7 @@ export namespace Prisma {
     sourceAllocation?: WorkItemAllocationCreateNestedOneWithoutDownstreamItemsInput
     sourceWorkItem?: DepartmentWorkItemCreateNestedOneWithoutDownstreamWorkItemsInput
     downstreamWorkItems?: DepartmentWorkItemCreateNestedManyWithoutSourceWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordCreateNestedManyWithoutWorkItemInput
     receivedBy?: UserCreateNestedOneWithoutWorkItemsReceivedInput
     transfers?: DepartmentWorkTransferCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionCreateNestedManyWithoutWorkItemInput
@@ -188507,6 +191863,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -188518,6 +191876,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedCreateNestedManyWithoutSourceWorkItemInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedCreateNestedManyWithoutWorkItemInput
     transfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutWorkItemInput
     inspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutWorkItemInput
     allocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutWorkItemInput
@@ -188571,6 +191930,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -188626,6 +191986,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -188720,6 +192081,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
     rolls?: FabricRollUpdateManyWithoutProgramNestedInput
@@ -188803,6 +192165,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
     rolls?: FabricRollUncheckedUpdateManyWithoutProgramNestedInput
@@ -188864,6 +192227,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -188878,6 +192243,7 @@ export namespace Prisma {
     sourceAllocation?: WorkItemAllocationUpdateOneWithoutDownstreamItemsNestedInput
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -188921,6 +192287,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -188932,6 +192300,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -188991,6 +192360,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -189046,6 +192416,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -189124,6 +192495,7 @@ export namespace Prisma {
     routes?: ProgramRouteCreateNestedManyWithoutProgramInput
     challans?: ChallanCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionCreateNestedManyWithoutProgramInput
@@ -189207,6 +192579,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedCreateNestedManyWithoutProgramInput
     challans?: ChallanUncheckedCreateNestedManyWithoutProgramInput
     challanItems?: ChallanItemUncheckedCreateNestedManyWithoutProgramInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedCreateNestedManyWithoutProgramInput
     shrinkageRecords?: ShrinkageRecordUncheckedCreateNestedManyWithoutProgramInput
     fabricPhotos?: FabricPhotoUncheckedCreateNestedManyWithoutProgramInput
     productionLogs?: ProductionTransactionUncheckedCreateNestedManyWithoutProgramInput
@@ -189273,6 +192646,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -189328,6 +192702,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -189511,6 +192886,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -189594,6 +192970,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -189666,6 +193043,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -189721,6 +193099,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -189897,6 +193276,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationCreateNestedManyWithoutCreatedByInput
@@ -189952,6 +193332,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workItemsReceived?: DepartmentWorkItemUncheckedCreateNestedManyWithoutReceivedByInput
     workTransfers?: DepartmentWorkTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedCreateNestedManyWithoutRecordedByInput
     workInspections?: WorkItemInspectionUncheckedCreateNestedManyWithoutInspectorInput
     workAllocations?: WorkItemAllocationUncheckedCreateNestedManyWithoutCreatedByInput
     packingAllocations?: PackingAllocationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -190118,6 +193499,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUpdateManyWithoutCreatedByNestedInput
@@ -190173,6 +193555,7 @@ export namespace Prisma {
     dyeingQcTransfers?: DyeingQcTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workItemsReceived?: DepartmentWorkItemUncheckedUpdateManyWithoutReceivedByNestedInput
     workTransfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    stitchedOutputsRecorded?: StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByNestedInput
     workInspections?: WorkItemInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     workAllocations?: WorkItemAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
     packingAllocations?: PackingAllocationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -190879,7 +194262,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -191334,6 +194719,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receiptRemarks?: string | null
     expectedCompletionDate?: Date | string | null
@@ -191356,6 +194743,19 @@ export namespace Prisma {
     kind?: string
     allocationId?: string | null
     createdAt?: Date | string
+  }
+
+  export type StitchedOutputRecordCreateManyRecordedByInput = {
+    id?: string
+    workItemId: string
+    programId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedAt?: Date | string
   }
 
   export type WorkItemInspectionCreateManyInspectorInput = {
@@ -191650,6 +195050,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -191733,6 +195134,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -191874,6 +195276,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -191957,6 +195360,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -192702,7 +196106,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -192719,7 +196125,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -192734,7 +196142,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -194039,6 +197449,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -194054,6 +197466,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUpdateManyWithoutWorkItemNestedInput
@@ -194096,6 +197509,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -194107,6 +197522,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -194149,6 +197565,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -194197,6 +197615,45 @@ export namespace Prisma {
     kind?: StringFieldUpdateOperationsInput | string
     allocationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordUpdateWithoutRecordedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    workItem?: DepartmentWorkItemUpdateOneRequiredWithoutStitchedOutputsNestedInput
+    program?: ProgramUpdateOneRequiredWithoutStitchedOutputRecordsNestedInput
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateWithoutRecordedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workItemId?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyWithoutRecordedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workItemId?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkItemInspectionUpdateWithoutInspectorInput = {
@@ -195850,6 +199307,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -195933,6 +199391,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -196325,6 +199784,7 @@ export namespace Prisma {
     routes?: ProgramRouteUpdateManyWithoutProgramNestedInput
     challans?: ChallanUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUpdateManyWithoutProgramNestedInput
@@ -196408,6 +199868,7 @@ export namespace Prisma {
     routes?: ProgramRouteUncheckedUpdateManyWithoutProgramNestedInput
     challans?: ChallanUncheckedUpdateManyWithoutProgramNestedInput
     challanItems?: ChallanItemUncheckedUpdateManyWithoutProgramNestedInput
+    stitchedOutputRecords?: StitchedOutputRecordUncheckedUpdateManyWithoutProgramNestedInput
     shrinkageRecords?: ShrinkageRecordUncheckedUpdateManyWithoutProgramNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutProgramNestedInput
     productionLogs?: ProductionTransactionUncheckedUpdateManyWithoutProgramNestedInput
@@ -196905,6 +200366,19 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type StitchedOutputRecordCreateManyProgramInput = {
+    id?: string
+    workItemId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedById: string
+    recordedAt?: Date | string
+  }
+
   export type ShrinkageRecordCreateManyProgramInput = {
     id?: string
     challanId: string
@@ -196928,7 +200402,9 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
@@ -197238,6 +200714,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -197775,6 +201253,45 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type StitchedOutputRecordUpdateWithoutProgramInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    workItem?: DepartmentWorkItemUpdateOneRequiredWithoutStitchedOutputsNestedInput
+    recordedBy?: UserUpdateOneRequiredWithoutStitchedOutputsRecordedNestedInput
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateWithoutProgramInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workItemId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: StringFieldUpdateOperationsInput | string
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyWithoutProgramInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workItemId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: StringFieldUpdateOperationsInput | string
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ShrinkageRecordUpdateWithoutProgramInput = {
     id?: StringFieldUpdateOperationsInput | string
     originalQty?: FloatFieldUpdateOperationsInput | number
@@ -197831,7 +201348,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -197847,7 +201366,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -197862,7 +201383,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -198735,6 +202258,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -198749,6 +202274,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -198791,6 +202317,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -198803,6 +202331,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -198844,6 +202373,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -199386,6 +202917,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -200333,6 +203866,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -200347,6 +203882,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -200389,6 +203925,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -200401,6 +203939,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -200442,6 +203981,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -202164,6 +205705,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -202182,13 +205725,28 @@ export namespace Prisma {
     departmentCode: string
     fabricName?: string | null
     colour?: string | null
-    imageData: Bytes
+    storageProvider?: string
+    storageKey?: string | null
+    imageData?: Bytes | null
     mimeType: string
     fileName: string
     fileSize: number
     fileHash: string
     uploadedById: string
     createdAt?: Date | string
+  }
+
+  export type StitchedOutputRecordCreateManyWorkItemInput = {
+    id?: string
+    programId: string
+    garmentCategory?: string | null
+    styleRef?: string | null
+    quantityPcs: number
+    cumulativePcs: number
+    remarks?: string | null
+    idempotencyKey?: string | null
+    recordedById: string
+    recordedAt?: Date | string
   }
 
   export type DepartmentWorkTransferCreateManyWorkItemInput = {
@@ -202287,6 +205845,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -202301,6 +205861,7 @@ export namespace Prisma {
     sourceAllocation?: WorkItemAllocationUpdateOneWithoutDownstreamItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -202343,6 +205904,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -202355,6 +205918,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -202396,6 +205960,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -202413,7 +205979,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -202429,7 +205997,9 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
@@ -202444,13 +206014,54 @@ export namespace Prisma {
     departmentCode?: StringFieldUpdateOperationsInput | string
     fabricName?: NullableStringFieldUpdateOperationsInput | string | null
     colour?: NullableStringFieldUpdateOperationsInput | string | null
-    imageData?: BytesFieldUpdateOperationsInput | Bytes
+    storageProvider?: StringFieldUpdateOperationsInput | string
+    storageKey?: NullableStringFieldUpdateOperationsInput | string | null
+    imageData?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     mimeType?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     fileHash?: StringFieldUpdateOperationsInput | string
     uploadedById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordUpdateWithoutWorkItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    program?: ProgramUpdateOneRequiredWithoutStitchedOutputRecordsNestedInput
+    recordedBy?: UserUpdateOneRequiredWithoutStitchedOutputsRecordedNestedInput
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateWithoutWorkItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: StringFieldUpdateOperationsInput | string
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    garmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    styleRef?: NullableStringFieldUpdateOperationsInput | string | null
+    quantityPcs?: FloatFieldUpdateOperationsInput | number
+    cumulativePcs?: FloatFieldUpdateOperationsInput | number
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: StringFieldUpdateOperationsInput | string
+    recordedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type DepartmentWorkTransferUpdateWithoutWorkItemInput = {
@@ -202697,6 +206308,8 @@ export namespace Prisma {
     rejectSentQuantity?: number
     reworkSentQuantity?: number
     heldQuantity?: number
+    stitchedPieces?: number
+    stitchedSentPieces?: number
     receivedAt?: Date | string | null
     receivedById?: string | null
     receiptRemarks?: string | null
@@ -202780,6 +206393,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     expectedCompletionDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -202794,6 +206409,7 @@ export namespace Prisma {
     sourceWorkItem?: DepartmentWorkItemUpdateOneWithoutDownstreamWorkItemsNestedInput
     downstreamWorkItems?: DepartmentWorkItemUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUpdateManyWithoutWorkItemNestedInput
     receivedBy?: UserUpdateOneWithoutWorkItemsReceivedNestedInput
     transfers?: DepartmentWorkTransferUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUpdateManyWithoutWorkItemNestedInput
@@ -202836,6 +206452,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -202848,6 +206466,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     downstreamWorkItems?: DepartmentWorkItemUncheckedUpdateManyWithoutSourceWorkItemNestedInput
     fabricPhotos?: FabricPhotoUncheckedUpdateManyWithoutWorkItemNestedInput
+    stitchedOutputs?: StitchedOutputRecordUncheckedUpdateManyWithoutWorkItemNestedInput
     transfers?: DepartmentWorkTransferUncheckedUpdateManyWithoutWorkItemNestedInput
     inspections?: WorkItemInspectionUncheckedUpdateManyWithoutWorkItemNestedInput
     allocations?: WorkItemAllocationUncheckedUpdateManyWithoutWorkItemNestedInput
@@ -202889,6 +206508,8 @@ export namespace Prisma {
     rejectSentQuantity?: FloatFieldUpdateOperationsInput | number
     reworkSentQuantity?: FloatFieldUpdateOperationsInput | number
     heldQuantity?: FloatFieldUpdateOperationsInput | number
+    stitchedPieces?: FloatFieldUpdateOperationsInput | number
+    stitchedSentPieces?: FloatFieldUpdateOperationsInput | number
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableStringFieldUpdateOperationsInput | string | null
     receiptRemarks?: NullableStringFieldUpdateOperationsInput | string | null

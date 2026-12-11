@@ -67,6 +67,9 @@ const STATIONS: StationOption[] = [
   })),
 ];
 
+/** Names of the sign-in fields. They must never appear in a URL. */
+const CREDENTIAL_FIELDS = ['mes-station-id', 'mes-station-pin'];
+
 /**
  * The admin-managed background (Admin > Appearance). The page passes the active image's versioned URL
  * (or null when it could not be looked up); nothing is shown over the neutral canvas until that exact
@@ -145,8 +148,22 @@ export function LoginScreen({ backgroundSrc }: { backgroundSrc: string | null })
       .catch(() => undefined);
   }, []);
 
+  // Sign In works only once the page is interactive. Before that a browser would submit the form natively;
+  // the form is POST (never GET), so even then the Station ID and PIN can never land in the address bar.
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => {
+    setInteractive(true);
+    // A link or history entry left by an older version may still carry them in the query: remove them.
+    const url = new URL(window.location.href);
+    if (CREDENTIAL_FIELDS.some((f) => url.searchParams.has(f))) {
+      CREDENTIAL_FIELDS.forEach((f) => url.searchParams.delete(f));
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
+
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (!interactive) return;
     setError(null);
     setLoading(true);
 
@@ -235,7 +252,8 @@ export function LoginScreen({ backgroundSrc }: { backgroundSrc: string | null })
 
           {/* SIGN IN FORM */}
           {/* The browser must not fill in a saved Station ID / PIN (it keeps users even after they are removed). */}
-          <form onSubmit={handleLogin} autoComplete="off" className="space-y-3">
+          {/* method="post": a submit before the page is interactive must never put the Station ID / PIN in the URL. */}
+          <form method="post" action="/login" onSubmit={handleLogin} autoComplete="off" className="space-y-3">
             <div>
               <div className="relative">
                 <input
@@ -291,7 +309,8 @@ export function LoginScreen({ backgroundSrc }: { backgroundSrc: string | null })
 
             <button
               type="submit"
-              disabled={loading}
+              // Disabled until interactive: a disabled default button also stops Enter from submitting the form.
+              disabled={loading || !interactive}
               className="w-full mt-1 py-3.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs uppercase tracking-[0.14em] rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? (

@@ -24,6 +24,8 @@ import {
 import { availableToProcess, readyToTransfer, receivedBasis } from '@/lib/work-items.mjs';
 import { departmentName, workPath, type WorkflowView } from '@/lib/workflow-views';
 import { GarmentTag } from '@/components/recutting/RecuttingUi';
+import { GarmentTotalsStrip } from '@/components/workflow/WorkIncoming';
+import { RowActionStack, ROW_DELETE_CLASS, ROW_PRIMARY_CLASS } from '@/components/common/RowActions';
 import { formatTotals, totalsByUnit, unitOf } from '@/lib/challan-units.mjs';
 
 type StockDepartment = React.ComponentProps<typeof DepartmentStockView>['department'];
@@ -38,12 +40,13 @@ const FABRIC_FILTERS = [
 ];
 
 function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective' }) {
-  const noun = flow.garments ? 'Received Garments' : flow.qc || flow.material ? 'Received Material' : 'Received Fabric';
+  const noun = flow.materialLabel ? `Received ${flow.materialLabel}` : flow.garments ? 'Received Garments' : flow.qc || flow.material ? 'Received Material' : 'Received Fabric';
   const params = useSearchParams();
   const initial = params.get('view');
   const [tab, setTab] = useState<Tab>(only || ((initial === 'stock' && !flow.noStockTab) || initial === 'defective' ? (initial as Tab) : 'fabric'));
   const [records, setRecords] = useState<any[]>([]);
-  const [fabricStatus, setFabricStatus] = useState(params.get('fabricStatus') || '');
+  // Stitched clothes are garments, not fabric: no Dyed / Undyed filter applies to them.
+  const [fabricStatus, setFabricStatus] = useState(flow.stitchedClothes ? '' : params.get('fabricStatus') || '');
   const [items, setItems] = useState<any[]>([]);
   const [defects, setDefects] = useState<any[]>([]);
   const [search, setSearch] = useState('');
@@ -116,7 +119,7 @@ function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective
             count={items.length}
             actions={
               <>
-                <div role="tablist" className="inline-flex p-0.5 bg-neutral-100 rounded-lg">
+                <div role="tablist" className={`inline-flex p-0.5 bg-neutral-100 rounded-lg ${flow.stitchedClothes ? 'hidden' : ''}`}>
                   {FABRIC_FILTERS.map((f) => (
                     <button
                       key={f.id || 'all'}
@@ -142,14 +145,15 @@ function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Sheet, challan, fabric or colour"
-                    aria-label="Search received fabric"
+                    placeholder={flow.stitchedClothes ? 'Sheet, challan or design' : 'Sheet, challan, fabric or colour'}
+                    aria-label={flow.stitchedClothes ? 'Search received stitched clothes' : 'Search received fabric'}
                     className={`${FIELD} pl-9 md:w-72`}
                   />
                 </form>
               </>
             }
           >
+            {flow.stitchedClothes && items.length > 0 && <GarmentTotalsStrip items={items} />}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className={THEAD}>
@@ -157,12 +161,12 @@ function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective
                     <th className="py-3 px-4">Production Sheet</th>
                     <th className="py-3 px-3">Incoming Challan</th>
                     <th className="py-3 px-3">Design / Serial</th>
-                    <th className="py-3 px-3">Fabric</th>
-                    <th className="py-3 px-3">Colour</th>
-                    <th className="py-3 px-3">Dyed / Undyed</th>
+                    <th className="py-3 px-3">{flow.stitchedClothes ? 'Garment' : 'Fabric'}</th>
+                    {!flow.stitchedClothes && <th className="py-3 px-3">Colour</th>}
+                    {!flow.stitchedClothes && <th className="py-3 px-3">Dyed / Undyed</th>}
                     <th className="py-3 px-3 text-right">Received</th>
-                    <th className="py-3 px-3 text-right">{flow.qc ? 'Uninspected' : flow.allocation ? 'Unallocated' : 'To Process'}</th>
-                    <th className="py-3 px-3 text-right">{flow.qc ? 'Passed' : flow.allocation ? 'Allocated' : 'Ready'}</th>
+                    <th className="py-3 px-3 text-right">{flow.stitchedClothes ? 'Pending' : flow.qc ? 'Uninspected' : flow.allocation ? 'Unallocated' : 'To Process'}</th>
+                    <th className="py-3 px-3 text-right">{flow.stitchedClothes ? 'Completed' : flow.qc ? 'Passed' : flow.allocation ? 'Allocated' : 'Ready'}</th>
                     <th className="py-3 px-3">Status</th>
                     <th className="py-3 px-3">Deadline</th>
                     <th className="py-3 px-3"><span className="sr-only">Open</span></th>
@@ -194,9 +198,15 @@ function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective
                         {i.program?.designNumber || i.program?.wilcomDesignNumber || '—'}
                         <span className="block font-mono text-[11px] text-neutral-500">{i.program?.programSerialNo || '—'}</span>
                       </td>
-                      <td className="py-3 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
-                      <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
-                      <td className="py-3 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
+                      {flow.stitchedClothes ? (
+                        <td className="py-3 px-3 font-semibold text-neutral-900">{[i.garmentCategory, i.styleRef].filter(Boolean).join(' · ') || i.fabricName}</td>
+                      ) : (
+                        <>
+                          <td className="py-3 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
+                          <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
+                          <td className="py-3 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
+                        </>
+                      )}
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">
                         {fmtQty(receivedBasis(i), i.uom)}
                         {i.receiptRemarks && <span className="block text-[11px] text-danger-700">{i.receiptRemarks}</span>}
@@ -205,22 +215,23 @@ function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(readyToTransfer(i), i.uom)}</td>
                       <td className="py-3 px-3"><WorkStatusBadge status={i.status} next={flow.next} qc={Boolean(flow.qc)} dispatch={flow.dispatchWords} /></td>
                       <td className="py-3 px-3 text-xs whitespace-nowrap"><DeadlineText program={i.program} /></td>
-                      <td className="py-3 px-3 text-right">
-                        <Link
-                          href={`${workPath(flow)}?itemId=${i.id}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900 whitespace-nowrap"
-                        >
-                          <span>{flow.qc ? 'Inspect' : flow.allocation ? 'Allocate' : i.status === 'RECEIVED' ? 'Start' : 'Continue'}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                        {/* A receipt entered by mistake goes back to Awaiting Receipt, only while nothing was done with it. */}
-                        <DeleteRecordButton
-                          target={{ kind: 'RECEIPT_WORK_ITEM', id: i.id, label: i.itemNumber }}
-                          onDeleted={(m) => {
-                            setNotice(m);
-                            load();
-                          }}
-                        />
+                      <td className="py-3 px-3 text-right align-middle">
+                        <RowActionStack>
+                          <Link href={`${workPath(flow)}?itemId=${i.id}`} className={ROW_PRIMARY_CLASS}>
+                            <span>{flow.qc ? 'Inspect' : flow.allocation ? 'Allocate' : i.status === 'RECEIVED' ? 'Start' : 'Continue'}</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                          {/* A receipt entered by mistake goes back to Awaiting Receipt, only while nothing was done with it. */}
+                          <DeleteRecordButton
+                            className={ROW_DELETE_CLASS}
+                            text="Delete"
+                            target={{ kind: 'RECEIPT_WORK_ITEM', id: i.id, label: i.itemNumber }}
+                            onDeleted={(m) => {
+                              setNotice(m);
+                              load();
+                            }}
+                          />
+                        </RowActionStack>
                       </td>
                     </tr>
                   ))}

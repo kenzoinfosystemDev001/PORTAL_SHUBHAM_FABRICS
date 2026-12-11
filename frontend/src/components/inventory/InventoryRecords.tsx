@@ -159,8 +159,8 @@ export function RecordsBrowser({ mode, title, focusId }: { mode: RecordsMode; ti
                       </span>
                     )}
                   </td>
-                  {mode !== 'packing' && <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(r.stock.received)}</td>}
-                  <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-semibold">{pcs(r.stock.available)}</td>
+                  {mode !== 'packing' && <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(r.stock.received, r.uom)}</td>}
+                  <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-semibold">{pcs(r.stock.available, r.uom)}</td>
                   {mode === 'received' && (
                     <>
                       <td className="py-2.5 px-3 font-mono text-xs text-brand-800">{r.inboundChallan?.challanNumber || '—'}</td>
@@ -169,9 +169,9 @@ export function RecordsBrowser({ mode, title, focusId }: { mode: RecordsMode; ti
                   )}
                   {mode !== 'received' && (
                     <>
-                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(mode === 'packing' ? r.stock.sent : r.stock.inPacking)}</td>
-                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(r.stock.packed)}</td>
-                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(r.stock.remaining)}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(mode === 'packing' ? r.stock.sent : r.stock.inPacking, r.uom)}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(r.stock.packed, r.uom)}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{pcs(r.stock.remaining, r.uom)}</td>
                     </>
                   )}
                   <td className="py-2.5 px-3"><InventoryStatusBadge status={r.status} /></td>
@@ -179,7 +179,7 @@ export function RecordsBrowser({ mode, title, focusId }: { mode: RecordsMode; ti
                   {mode === 'packing' && <td className="py-2.5 px-3 text-xs text-neutral-600 whitespace-nowrap">{fmtDate(r.latestPackingDate)}</td>}
                   <td className="py-2.5 px-3">
                     <div className="flex justify-end gap-1.5">
-                      {mode !== 'received' && r.stock.available > 0 && (
+                      {mode !== 'received' && r.packable !== false && r.stock.available > 0 && (
                         <button type="button" onClick={() => setSending(r)} className={BTN_PRIMARY}>
                           <Send className="w-3.5 h-3.5" />
                           <span>Send for Packing</span>

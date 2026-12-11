@@ -35,6 +35,7 @@ import {
   RecordDrawer,
   ledgerLabel,
   pcs,
+  unitTotals,
 } from '@/components/inventory/InventoryUi';
 import { RecordsBrowser } from '@/components/inventory/InventoryRecords';
 import { departmentName } from '@/lib/workflow-views';
@@ -186,6 +187,26 @@ export function InventoryDashboard() {
             </div>
           </Panel>
 
+          {data?.ownUnit?.lines > 0 && (
+            <Panel title="Legacy Garments Held in Metres" count={data.ownUnit.lines}>
+              <p className="px-5 pt-3 text-xs text-neutral-600">
+                Sent from Stitching in metres before stitched garments were counted in pieces, and kept in that unit, unconverted. Not included in any
+                PCS figure above, and not sent for packing in pieces. Held: {Object.entries(data.ownUnit.byUnit as Record<string, { received: number }>).map(([u, v]) => pcs(v.received, u)).join(' · ')}.
+              </p>
+              <ul className="divide-y divide-neutral-100 text-xs">
+                {(data.ownUnit.records || []).map((r: any) => (
+                  <li key={r.id} className="px-5 py-2.5 flex flex-wrap justify-between gap-2">
+                    <button type="button" onClick={() => setOpenId(r.id)} className="text-left hover:underline">
+                      <span className="font-mono font-semibold">{r.itemNumber}</span>
+                      <span className="text-neutral-700"> · {r.garment} · {sheetRef(r.program)}</span>
+                    </button>
+                    <span className="tabular-nums text-neutral-700">{pcs(r.received, r.uom)} · {r.challanNumber || '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
           <LedgerPanel title="Recent Receipts" rows={data?.recentReceipts} empty="No garments received yet" />
           <LedgerPanel title="Recent Packing Transactions" rows={data?.recentPacking} empty="No packing recorded yet" />
         </div>
@@ -205,7 +226,7 @@ function LedgerPanel({ title, rows, empty }: { title: string; rows?: any[]; empt
             <span>
               <span className="font-semibold text-neutral-900">{ledgerLabel(t.entryType)}</span>
               <span className="text-neutral-700"> · {t.itemName}</span>
-              {t.quantity !== 0 && <span className="tabular-nums text-neutral-700"> · {pcs(Math.abs(t.quantity))}</span>}
+              {t.quantity !== 0 && <span className="tabular-nums text-neutral-700"> · {pcs(Math.abs(t.quantity), t.uom)}</span>}
             </span>
             <span className="text-neutral-500 whitespace-nowrap">{fmtDate(t.createdAt, true)} · {t.actor?.fullName || '—'}</span>
           </li>
@@ -267,7 +288,7 @@ function IncomingChallans() {
         <div className="divide-y divide-neutral-100">
           {!loading && rows.length === 0 && <p className="px-5 py-12 text-center text-sm font-medium text-neutral-500">No finished garments waiting to be received</p>}
           {rows.map((c) => {
-            const dispatched = c.lines.reduce((s: number, l: any) => s + (Number(l.dispatchedQuantity) || 0), 0);
+            const dispatched = unitTotals(c.lines, (l) => l.dispatchedQuantity);
             return (
               <div key={c.id} className="px-5 py-4 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -280,7 +301,7 @@ function IncomingChallans() {
                     <div><dt className="text-neutral-500">Department incharge</dt><dd className="font-semibold">{c.issuedBy?.fullName || '—'}</dd></div>
                     <div><dt className="text-neutral-500">Priority</dt><dd><PriorityBadge priority={c.priority} /></dd></div>
                     <div><dt className="text-neutral-500">Delivery</dt><dd><DeadlineText program={c.program} /></dd></div>
-                    <div><dt className="text-neutral-500">Dispatched</dt><dd className="font-semibold tabular-nums">{pcs(dispatched)}</dd></div>
+                    <div><dt className="text-neutral-500">Dispatched</dt><dd className="font-semibold tabular-nums">{dispatched}</dd></div>
                   </dl>
                   <div className="flex items-center gap-2">
                     <DocumentsButton programId={c.programId} challanId={c.id} />
@@ -297,8 +318,13 @@ function IncomingChallans() {
                       <GarmentImage image={l.image} alt={l.garment} />
                       <div className="text-xs">
                         <span className="font-semibold text-neutral-900">{l.garment}</span>
-                        <span className="block text-neutral-600 tabular-nums">Dispatched {pcs(l.dispatchedQuantity)}</span>
-                        <span className="block text-neutral-500 tabular-nums">Pending receipt {pcs(l.status === 'AWAITING_RECEIPT' ? l.dispatchedQuantity : 0)}</span>
+                        <span className="block text-neutral-600 tabular-nums">Dispatched {pcs(l.dispatchedQuantity, l.uom)}</span>
+                        <span className="block text-neutral-500 tabular-nums">Pending receipt {pcs(l.status === 'AWAITING_RECEIPT' ? l.dispatchedQuantity : 0, l.uom)}</span>
+                        {l.uom !== 'PCS' && (
+                          <span className={`block text-[11px] font-semibold ${l.legacyMetre?.eligible ? 'text-brand-800' : 'text-danger-700'}`}>
+                            {l.legacyMetre?.eligible ? `Legacy line, received in ${l.uom}` : `Not a proven legacy line: ${l.legacyMetre?.reason || 'not on the legacy route'} Ask an administrator to review ${l.itemNumber}.`}
+                          </span>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -337,8 +363,9 @@ function ReceiveDialog({ challan, onClose, onDone }: { challan: any; onClose: ()
       const raw = values[l.id].qty;
       const q = Number(raw);
       if (raw === '') return `Enter the received quantity for ${l.garment}.`;
-      if (!Number.isInteger(q) || q < 0) return `${l.garment}: enter a whole number of pieces.`;
-      if (q > l.dispatchedQuantity) return `${l.garment}: received cannot be more than the ${pcs(l.dispatchedQuantity)} dispatched.`;
+      // Pieces are whole; a legacy line kept in metres is received in metres.
+      if (l.uom === 'PCS' ? !Number.isInteger(q) || q < 0 : !Number.isFinite(q) || q < 0) return `${l.garment}: enter ${l.uom === 'PCS' ? 'a whole number of pieces' : `the quantity in ${l.uom}`}.`;
+      if (q > l.dispatchedQuantity) return `${l.garment}: received cannot be more than the ${pcs(l.dispatchedQuantity, l.uom)} dispatched.`;
     }
     return null;
   };
@@ -385,7 +412,7 @@ function ReceiveDialog({ challan, onClose, onDone }: { challan: any; onClose: ()
                 <tr>
                   <th className="py-2.5 px-3">Garment</th>
                   <th className="py-2.5 px-3 text-right">Dispatched</th>
-                  <th className="py-2.5 px-3 w-36">Received (PCS)</th>
+                  <th className="py-2.5 px-3 w-36">Received</th>
                   <th className="py-2.5 px-3">Discrepancy remarks</th>
                 </tr>
               </thead>
@@ -401,20 +428,21 @@ function ReceiveDialog({ challan, onClose, onDone }: { challan: any; onClose: ()
                           <span className="text-xs font-semibold text-neutral-900">{l.garment}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-right tabular-nums text-neutral-600">{pcs(l.dispatchedQuantity)}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums text-neutral-600">{pcs(l.dispatchedQuantity, l.uom)}</td>
                       <td className="py-2.5 px-3">
                         <input
                           type="number"
                           min="0"
-                          step="1"
+                          step={l.uom === 'PCS' ? '1' : '0.01'}
                           max={l.dispatchedQuantity}
                           value={v.qty}
                           disabled={confirming}
                           onChange={(e) => setValues({ ...values, [l.id]: { ...v, qty: e.target.value } })}
                           className={`${FIELD} text-right tabular-nums`}
-                          aria-label={`Received pieces of ${l.garment}`}
+                          aria-label={`Received ${l.uom === 'PCS' ? 'pieces' : l.uom} of ${l.garment}`}
                         />
-                        {short > 0 && <span className="block mt-1 text-[11px] font-semibold text-danger-700">Short {pcs(short)}</span>}
+                        <span className="block mt-1 text-[11px] text-neutral-500">in {l.uom}</span>
+                        {short > 0 && <span className="block mt-1 text-[11px] font-semibold text-danger-700">Short {pcs(short, l.uom)}</span>}
                       </td>
                       <td className="py-2.5 px-3">
                         <input
@@ -784,8 +812,8 @@ export function InventoryChallans() {
               <tbody className="divide-y divide-neutral-100">
                 {!loading && rows.length === 0 && <EmptyRow colSpan={9} text="No challans match these filters" />}
                 {rows.map((c) => {
-                  const dispatched = c.lines.reduce((s: number, l: any) => s + (Number(l.dispatchedQuantity) || 0), 0);
-                  const received = c.lines.reduce((s: number, l: any) => s + (Number(l.receivedQuantity) || 0), 0);
+                  const dispatched = unitTotals(c.lines, (l) => l.dispatchedQuantity);
+                  const received = unitTotals(c.lines, (l) => l.receivedQuantity);
                   const anyReceived = c.lines.some((l: any) => l.receivedQuantity !== null);
                   return (
                     <tr key={c.id} className="hover:bg-neutral-50/60 align-top">
@@ -799,13 +827,13 @@ export function InventoryChallans() {
                         {c.lines.map((l: any) => (
                           <span key={l.id} className="flex items-center gap-1.5 py-0.5 whitespace-nowrap">
                             <span className="font-semibold">{l.garment}</span>
-                            <span className="text-neutral-500 tabular-nums">{pcs(l.dispatchedQuantity)}</span>
+                            <span className="text-neutral-500 tabular-nums">{pcs(l.dispatchedQuantity, l.uom)}</span>
                             {l.receiptRemarks && <span className="text-danger-700">{l.receiptRemarks}</span>}
                           </span>
                         ))}
                       </td>
-                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{pcs(dispatched)}</td>
-                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{anyReceived ? pcs(received) : '—'}</td>
+                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{dispatched}</td>
+                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{anyReceived ? received : '—'}</td>
                       <td className="py-3 px-3 text-xs">{String(c.status || '').replace(/_/g, ' ')}</td>
                       <td className="py-3 px-3 text-[11px] text-neutral-600">
                         <span className="block">{c.issuedBy?.fullName || '—'}</span>
@@ -940,8 +968,8 @@ export function InventoryTransactions() {
                     <td className="py-2.5 px-3 font-mono text-xs text-brand-800">
                       {t.referenceType === 'CHALLAN' && t.referenceId ? <Link href={`/challans/${t.referenceId}`} className="hover:underline">{t.reference || 'Challan'}</Link> : t.reference || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{t.quantity === 0 ? '—' : `${t.quantity > 0 && t.entryType !== 'PACKED' ? '+' : ''}${pcs(t.quantity)}`}</td>
-                    <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{t.entryType === 'IMAGE_UPLOADED' ? '—' : pcs(t.balanceAfter)}</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{t.quantity === 0 ? '—' : `${t.quantity > 0 && t.entryType !== 'PACKED' ? '+' : ''}${pcs(t.quantity, t.uom)}`}</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{t.entryType === 'IMAGE_UPLOADED' ? '—' : pcs(t.balanceAfter, t.uom)}</td>
                     <td className="py-2.5 px-3 text-xs text-neutral-700 whitespace-nowrap">{t.actor?.fullName || '—'}</td>
                     <td className="py-2.5 px-3 text-xs text-neutral-600 max-w-[260px]">{t.notes || '—'}</td>
                   </tr>

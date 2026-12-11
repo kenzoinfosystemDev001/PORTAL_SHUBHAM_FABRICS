@@ -36,6 +36,7 @@ import {
 import { DepartmentStockView } from '@/components/DepartmentStockView';
 import { ReceiveChallanConfirm } from '@/components/challan/ReceiptLines';
 import { DeleteRecordButton } from '@/components/common/DeleteRecordDialog';
+import { RowActionStack, ROW_DELETE_CLASS } from '@/components/common/RowActions';
 import { ProductionSheetPrintModal } from '@/components/ProductionSheetPrintModal';
 import { 
   downloadProductionSheetHtml, 
@@ -889,8 +890,9 @@ export default function QC1MyWorkPage() {
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1 flex-wrap">
+                        <td className="py-3 px-4 text-right align-middle">
+                          <RowActionStack>
+                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
                             {/* COMPLETE DOCUMENT ACTIONS: PRODUCTION SHEET, CHALLAN & WILCOM */}
                             <TransferDocuments challan={challan} size="xs" />
 
@@ -924,17 +926,6 @@ export default function QC1MyWorkPage() {
                                 <span>Inspect</span>
                               </button>
                             )}
-                            {/* A receipt entered by mistake goes back to Issued, only while nothing was inspected or held. */}
-                            {isReceived && (
-                              <DeleteRecordButton
-                                target={{ kind: 'RECEIPT_CHALLAN', id: challan.id, label: challan.challanNumber }}
-                                onDeleted={(m) => {
-                                  setDecisionMessage(m);
-                                  loadChallans();
-                                }}
-                              />
-                            )}
-
                             {/* INSPECTION COMPLETED: VIEW DETAILS */}
                             {(isApproved || isRejected || isRework || isHold) && (
                               <button
@@ -953,6 +944,19 @@ export default function QC1MyWorkPage() {
                               </button>
                             )}
                           </div>
+                          {/* A receipt entered by mistake goes back to Issued, only while nothing was inspected or held. Sits below the row, never beside Inspect. */}
+                          {isReceived && (
+                            <DeleteRecordButton
+                              className={ROW_DELETE_CLASS}
+                              text="Delete"
+                              target={{ kind: 'RECEIPT_CHALLAN', id: challan.id, label: challan.challanNumber }}
+                              onDeleted={(m) => {
+                                setDecisionMessage(m);
+                                loadChallans();
+                              }}
+                            />
+                          )}
+                          </RowActionStack>
                         </td>
                       </tr>
                     );

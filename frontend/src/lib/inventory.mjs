@@ -81,6 +81,8 @@ export const INVENTORY_STATUS_LABEL = {
   SENT: 'Sent for Packing',
   PARTIAL: 'Partially Packed',
   PACKED: 'Packing Completed',
+  // A record kept in another unit (legacy metre garments): held and traced in that unit, never packed in pieces.
+  OWN_UNIT: 'Held in own unit (not packed in PCS)',
 };
 
 /** Where a record stands; each status follows from recorded quantities only. */

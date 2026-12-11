@@ -23,6 +23,7 @@ import {
   challanRef,
 } from '@/components/workflow/WorkflowUi';
 import { TRANSFERABLE_STATUSES, availableFor } from '@/lib/work-items.mjs';
+import { stitchedAvailable } from '@/lib/stitched-clothes.mjs';
 import { destinationName, workPath, type TransferKind, type WorkflowView } from '@/lib/workflow-views';
 import { GarmentTag } from '@/components/recutting/RecuttingUi';
 import { GarmentImageUpload, GarmentThumb, useGarmentImages } from '@/components/workflow/FinishedGarments';
@@ -70,10 +71,14 @@ const ENTRY_AVERAGE_FLOWS = new Set(['EMBROIDERY', 'THREAD_CUTTING', 'QC2', 'WAS
 
 function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: TransferKind }) {
   const params = useSearchParams();
-  const available = (i: any): number => availableFor(i, kind);
+  // Stitching sends stitched garments: what is available is the PCS stitched and not yet sent, never the cut quantity.
+  const stitchedPass = Boolean(flow.stitchedOutput) && kind === 'PASS';
+  const available = (i: any): number => (stitchedPass ? stitchedAvailable(i) : availableFor(i, kind));
+  // Quantities on a stitched challan are PCS whatever unit the line was cut in.
+  const uomOf = (i: any): string => (stitchedPass ? 'PCS' : i.uom);
   const dest = destinationName(flow, kind);
   const noun = flow.garments ? 'Items' : 'Material';
-  const title = kind === 'REJECT' ? `Rejected ${noun}` : kind === 'REWORK' ? `Rework ${noun}` : `Issue Challan to ${flow.next}`;
+  const title = kind === 'REJECT' ? `Rejected ${noun}` : kind === 'REWORK' ? `Rework ${noun}` : stitchedPass && flow.issueLabel ? flow.issueLabel : `Issue Challan to ${flow.next}`;
   const [items, setItems] = useState<any[]>([]);
   const [recent, setRecent] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,25 +129,34 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
 
   // Lines that may move now: completed or ready (QC: with this outcome), with quantity not yet sent.
   const ready = useMemo(
-    () => items.filter((i) => (flow.qc || TRANSFERABLE_STATUSES.includes(i.status)) && available(i) > 0 && (!sheetFilter || i.programId === sheetFilter)),
+    () => items.filter((i) => (flow.qc || stitchedPass || TRANSFERABLE_STATUSES.includes(i.status)) && available(i) > 0 && (!sheetFilter || i.programId === sheetFilter)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, sheetFilter],
   );
+  // Legacy metre garments: lines Stitching sent in MTR before stitched PCS were recorded. They finish in MTR. The
+  // server proves each one from its transfer history (legacyMetre on the line) and checks again when issuing.
+  const isLegacy = (i: any): boolean => Boolean(i?.legacyMetre?.eligible);
   // The next department may accept one unit only (Final QC -> Inventory: pieces); other lines wait.
   const unitBlocked = useMemo(
-    () => (kind === 'PASS' && flow.passUnit ? ready.filter((i) => i.uom !== flow.passUnit) : []),
+    // Stitched garments are sent in PCS by construction, so a line cut in metres is available here by its pieces.
+    () => (kind === 'PASS' && flow.passUnit && !flow.stitchedOutput ? ready.filter((i) => i.uom !== flow.passUnit && !isLegacy(i)) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, kind, flow.passUnit],
   );
   const eligible = useMemo(() => ready.filter((i) => !unitBlocked.includes(i)), [ready, unitBlocked]);
+  const legacyReady = useMemo(() => (kind === 'PASS' && flow.passUnit ? eligible.filter((i) => i.uom !== flow.passUnit && isLegacy(i)) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [eligible, kind, flow.passUnit]);
   // Processed work still marked In Progress: it must be marked Completed or Ready first.
   const notMarked = useMemo(
-    () => (flow.qc ? [] : items.filter((i) => i.status === 'IN_PROGRESS' && available(i) > 0)),
+    () => (flow.qc || stitchedPass ? [] : items.filter((i) => i.status === 'IN_PROGRESS' && available(i) > 0)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items],
   );
   // Step 1: incoming challans with lines still to send. Nothing is selected for the user.
   const options = useMemo(
-    () => incomingChallanOptions(eligible, available),
+    // Totals use the unit that moves: a stitched challan's lines are PCS even when the line was cut in MTR.
+    () => incomingChallanOptions(eligible, available, uomOf),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [eligible],
   );
@@ -188,7 +202,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
       : [itemById(r.itemId)].filter(Boolean).map((i) => ({ item: i, quantity: Number(r.quantity) || 0 }));
   const chosenLines = filled.flatMap(rowLines);
   const totals = chosenLines.reduce<Record<string, number>>((acc, l) => {
-    acc[l.item.uom] = (acc[l.item.uom] || 0) + l.quantity;
+    acc[uomOf(l.item)] = (acc[uomOf(l.item)] || 0) + l.quantity;
     return acc;
   }, {});
   const chosenSheets = distinct(selectedOptions.flatMap((o) => o.sheets.map((s: any) => sheetDesignLabel(s))));
@@ -319,8 +333,21 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
         {unitBlocked.length > 0 && (
           <Notice kind="error">
             {unitBlocked.map((i) => [i.fabricName, challanRef(i)].filter(Boolean).join(' · ')).join(', ')} {unitBlocked.length === 1 ? 'is' : 'are'} recorded in{' '}
-            {Array.from(new Set(unitBlocked.map((i) => i.uom))).join(' / ')}. {dest} receives finished garments in {flow.passUnit} only, so{' '}
+            {Array.from(new Set(unitBlocked.map((i) => i.uom))).join(' / ')}. {dest} receives {flow.passNoun || 'finished garments'} in {flow.passUnit} only, so{' '}
             {unitBlocked.length === 1 ? 'it is' : 'they are'} not listed here; meters are never converted to pieces.
+            {unitBlocked.some((i) => i.legacyMetre && !i.legacyMetre.eligible) && (
+              <span className="block mt-1">
+                Not proven legacy lines, for administrator review:{' '}
+                {unitBlocked.filter((i) => i.legacyMetre && !i.legacyMetre.eligible).map((i) => `${i.itemNumber}: ${i.legacyMetre.reason}`).join(' ')}
+              </span>
+            )}
+          </Notice>
+        )}
+        {legacyReady.length > 0 && (
+          <Notice kind="success">
+            {legacyReady.length} legacy line{legacyReady.length === 1 ? ' was' : 's were'} sent from Stitching in{' '}
+            {Array.from(new Set(legacyReady.map((i) => i.uom))).join(' / ')} before stitched garments were counted in pieces.{' '}
+            {legacyReady.length === 1 ? 'It goes' : 'They go'} to {dest} in that unit, unconverted, on a challan of {legacyReady.length === 1 ? 'its' : 'their'} own.
           </Notice>
         )}
         {notMarked.length > 0 && (
@@ -490,19 +517,19 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                           <td className="py-2.5 px-3">{i ? <FabricStatusBadge status={i.fabricProcessingStatus} /> : '—'}</td>
                           {kind !== 'PASS' && <td className="py-2.5 px-3 text-xs text-neutral-700 max-w-[200px]">{i ? reasonsOf(i, kind) || '—' : '—'}</td>}
                           <td className="py-2.5 px-3 font-mono text-xs text-neutral-600">{i?.inboundChallan?.challanNumber || '—'}</td>
-                          <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{i ? fmtQty(available(i), i.uom) : '—'}</td>
+                          <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{i ? fmtQty(available(i), uomOf(i)) : '—'}</td>
                           <td className="py-2.5 px-3">
                             {showAverage ? (
                               <QuantityUnitField
                                 label="Size"
                                 value={r.quantity}
-                                unit={i?.uom === 'MTR' || i?.uom === 'PCS' ? i.uom : ''}
+                                unit={i && stitchedPass ? 'PCS' : i?.uom === 'MTR' || i?.uom === 'PCS' ? i.uom : ''}
                                 onValue={(quantity) => updateRow(r.key, { quantity })}
                                 required={Boolean(i)}
                                 disabled={!i}
                                 min="0.001"
                                 max={i ? available(i) : undefined}
-                                lockedTitle={i ? `This line is recorded in ${i.uom}; meters and pieces are never converted` : undefined}
+                                lockedTitle={i ? (stitchedPass ? 'Stitched garments are counted in PCS' : `This line is recorded in ${i.uom}; meters and pieces are never converted`) : undefined}
                                 inputClassName={`${FIELD} text-right ${over ? 'border-danger-500' : ''}`}
                               />
                             ) : (
@@ -538,7 +565,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                               />
                             </td>
                           ) : (
-                            <td className="py-2.5 px-3 text-xs font-semibold">{i?.uom || '—'}</td>
+                            <td className="py-2.5 px-3 text-xs font-semibold">{i ? uomOf(i) : '—'}</td>
                           )}
                           <td className="py-2.5 px-3">
                             <input
