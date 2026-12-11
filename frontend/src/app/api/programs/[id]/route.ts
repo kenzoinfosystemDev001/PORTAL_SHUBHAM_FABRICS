@@ -100,6 +100,8 @@ export async function DELETE(
         data: { programIssuedToId: null, status: 'IN_STOCK' },
       });
 
+      // Stitched output records point at their work item and the sheet without cascading, so they go first.
+      await tx.stitchedOutputRecord.deleteMany({ where: { OR: [{ programId: id }, { workItem: { programId: id } }] } });
       await tx.departmentWorkItem.deleteMany({ where: { programId: id } });
       await tx.dyeingOrder.deleteMany({ where: { programId: id } });
       await tx.productionTransaction.deleteMany({ where: { programId: id } });

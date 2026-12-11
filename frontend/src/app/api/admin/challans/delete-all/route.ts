@@ -33,6 +33,8 @@ export async function DELETE(request: Request) {
         // so deleted challans kept appearing in Dyeing's Pending Work. Every HOLD is on one of these lines (or on
         // a Dyeing QC challan), so HOLDs and their release records go too.
         await tx.departmentHold.deleteMany({});
+        // Stitched output records point at their work item without cascading, so they go first.
+        await tx.stitchedOutputRecord.deleteMany({});
         await tx.departmentWorkItem.deleteMany({});
         await tx.dyeingOrder.deleteMany({});
 

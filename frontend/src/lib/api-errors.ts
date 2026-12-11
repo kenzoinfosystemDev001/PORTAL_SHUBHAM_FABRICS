@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 
 export const MIGRATION_COMMAND = 'node scripts/apply-appearance-migrations.js';
 
+/** Foreign keys that point at a Department row, by constraint name. */
+export const DEPARTMENT_FK = /(?:^|[_"`'\s(])(?:from|to)?department(?:Code|Id)?_fkey/i;
+
 /**
  * Recognises database problems that are setup issues rather than bugs, so API routes can say what
  * to do instead of a generic "failed" message:
@@ -28,8 +31,10 @@ export function describeDatabaseError(error: unknown): { status: number; message
       message: `The database is missing tables or columns this screen needs. From the Shubham_Fabrics folder run "${MIGRATION_COMMAND}", then restart the web app.`,
     };
   }
-  // A department code with no Department row yet (e.g. INVENTORY before its migration has run).
-  if (err.code === 'P2003' && /Department/i.test(JSON.stringify((err as { meta?: unknown }).meta ?? '') + message)) {
+  // A department code with no Department row yet (e.g. INVENTORY before its migration has run): only the foreign keys
+  // that point at Department (…_fromDepartment_fkey, …_toDepartment_fkey, …_departmentId_fkey). Any other
+  // foreign key (a record still referenced by another) is not a setup problem and keeps the route's own message.
+  if (err.code === 'P2003' && DEPARTMENT_FK.test(JSON.stringify((err as { meta?: unknown }).meta ?? '') + message)) {
     return {
       status: 503,
       message: `The database does not have this department set up yet. From the Shubham_Fabrics folder run "${MIGRATION_COMMAND}", then restart the web app.`,

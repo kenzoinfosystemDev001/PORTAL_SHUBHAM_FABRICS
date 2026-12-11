@@ -228,6 +228,8 @@ async function removeChallan(tx: any, facts: NonNullable<Awaited<ReturnType<type
     { sourceType: 'QC1_CHALLAN', sourceId: id },
   ];
   await tx.departmentHold.deleteMany({ where: { OR: holdSources } });
+  // Stitched output records point at their work item without cascading, so they go first.
+  await tx.stitchedOutputRecord.deleteMany({ where: { workItemId: { in: facts.workItemIds } } });
   await tx.departmentWorkItem.deleteMany({ where: { id: { in: facts.workItemIds } } });
   await tx.dyeingOrder.deleteMany({ where: { id: { in: facts.orderIds } } });
   await tx.dyeingOrder.updateMany({ where: { qc1ChallanId: id }, data: { qc1ChallanId: null } });
@@ -622,6 +624,7 @@ async function executeDeletePlan(tx: any, plan: DeletePlan, actorId: string, why
     await tx.deadlineAlertDismissal.deleteMany({ where: { alertId: { in: alertIds } } });
     await tx.deadlineAlert.deleteMany({ where: { id: { in: alertIds } } });
   }
+  await tx.stitchedOutputRecord.deleteMany({ where: { workItemId: { in: workIds } } });
   await tx.departmentWorkItem.deleteMany({ where: { id: { in: workIds } } });
   await tx.dyeingOrder.deleteMany({ where: { id: { in: orderIds } } });
 

@@ -69,6 +69,8 @@ export async function DELETE(request: Request) {
         await tx.qualityInspection.deleteMany({});
 
         // 5. Department work items and dyeing orders (their allocations, transfers and inspections cascade).
+        // Stitched output records point at their work item and sheet without cascading, so they go first.
+        await tx.stitchedOutputRecord.deleteMany({});
         await tx.departmentWorkItem.deleteMany({});
         await tx.dyeingOrder.deleteMany({});
 
