@@ -136,7 +136,8 @@ function StitchingChallanContent() {
   const updateRow = (key: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const choose = (key: string, allocationId: string) => {
     const a = byId(allocationId);
-    updateRow(key, { allocationId, quantity: a ? String(readyForStitching(a)) : '', sizeUnit: a?.cutUom === 'MTR' || a?.cutUom === 'PCS' ? a.cutUom : '', width: sourceWidthOf(a) });
+    // Size is never pre-filled: the user enters what Stitching receives.
+    updateRow(key, { allocationId, quantity: '', sizeUnit: a?.cutUom === 'MTR' || a?.cutUom === 'PCS' ? a.cutUom : '', width: sourceWidthOf(a) });
   };
 
   const filled = rows.filter((r) => r.allocationId);
@@ -371,10 +372,7 @@ function StitchingChallanContent() {
                               value={r.quantity}
                               unit={r.sizeUnit}
                               onValue={(quantity) => updateRow(r.key, { quantity })}
-                              onUnit={(sizeUnit) =>
-                                // Back in the cut unit the quantity is checked against the cut balance again; start from it.
-                                updateRow(r.key, sizeUnit === a?.cutUom ? { sizeUnit, quantity: String(readyForStitching(a)) } : { sizeUnit, quantity: '' })
-                              }
+                              onUnit={(sizeUnit) => updateRow(r.key, { sizeUnit, quantity: '' })}
                               required={Boolean(a)}
                               disabled={!a}
                               min="0.001"
