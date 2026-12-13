@@ -158,7 +158,7 @@ export function WorkDashboard({ flow }: { flow: WorkflowView }) {
           title="Pending Work"
           count={tasks.length}
           actions={
-            <Link href={`${work}/process`} className="flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900">
+            <Link href={workPath(flow)} className="flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900">
               <span>View all</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
