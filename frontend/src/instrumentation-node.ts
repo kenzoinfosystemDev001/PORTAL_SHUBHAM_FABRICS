@@ -15,7 +15,7 @@ export async function applyPendingMigrations() {
   // the script is not there either; this keeps that true if the upload ever changes.)
   if (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.AWS_EXECUTION_ENV) return;
 
-  // The web app runs from apps/web; the script is in the repository's scripts folder.
+  // The web app runs from frontend/; the script is in the repository's scripts folder.
   let dir = process.cwd();
   let script: string | null = null;
   for (let i = 0; i < 5 && !script; i++) {

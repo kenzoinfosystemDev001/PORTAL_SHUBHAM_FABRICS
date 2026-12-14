@@ -13,7 +13,8 @@
 //
 // All files are additive and re-runnable except 20261026_inventory_department.sql, which moves records from
 // the department code PACKING to INVENTORY (see that file; it applies all-or-nothing).
-// DATABASE_URL comes from the environment, else apps/api/.env, else apps/web/.env.local.
+// DATABASE_URL comes from the environment, else frontend/.env.local, else backend/.env, else packages/database/.env
+// (apps/web/.env.local and apps/api/.env are still read, for checkouts that use the older folder names).
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -86,7 +87,14 @@ function fail(message) {
 
 function readDatabaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  for (const file of [path.join(root, 'apps', 'api', '.env'), path.join(root, 'apps', 'web', '.env.local')]) {
+  const candidates = [
+    path.join(root, 'frontend', '.env.local'),
+    path.join(root, 'backend', '.env'),
+    path.join(root, 'packages', 'database', '.env'),
+    path.join(root, 'apps', 'web', '.env.local'),
+    path.join(root, 'apps', 'api', '.env'),
+  ];
+  for (const file of candidates) {
     if (!fs.existsSync(file)) continue;
     const line = fs
       .readFileSync(file, 'utf8')
@@ -102,7 +110,7 @@ const checksumOf = (file) => crypto.createHash('sha256').update(fs.readFileSync(
 
 async function main() {
   const url = readDatabaseUrl();
-  if (!url) return fail('DATABASE_URL is not set (environment, apps/api/.env or apps/web/.env.local).');
+  if (!url) return fail('DATABASE_URL is not set (environment, frontend/.env.local, backend/.env or packages/database/.env).');
   process.env.DATABASE_URL = url;
 
   let prisma;

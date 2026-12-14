@@ -1232,6 +1232,10 @@ exports.Prisma.WorkItemInspectionScalarFieldEnum = {
   rejectReason: 'rejectReason',
   reworkReason: 'reworkReason',
   remarks: 'remarks',
+  secondUom: 'secondUom',
+  passSecondQuantity: 'passSecondQuantity',
+  rejectSecondQuantity: 'rejectSecondQuantity',
+  reworkSecondQuantity: 'reworkSecondQuantity',
   inspectorId: 'inspectorId',
   createdAt: 'createdAt'
 };

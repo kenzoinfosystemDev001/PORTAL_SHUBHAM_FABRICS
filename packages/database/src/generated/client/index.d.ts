@@ -95746,6 +95746,9 @@ export namespace Prisma {
     passQuantity: number | null
     rejectQuantity: number | null
     reworkQuantity: number | null
+    passSecondQuantity: number | null
+    rejectSecondQuantity: number | null
+    reworkSecondQuantity: number | null
   }
 
   export type WorkItemInspectionSumAggregateOutputType = {
@@ -95753,6 +95756,9 @@ export namespace Prisma {
     passQuantity: number | null
     rejectQuantity: number | null
     reworkQuantity: number | null
+    passSecondQuantity: number | null
+    rejectSecondQuantity: number | null
+    reworkSecondQuantity: number | null
   }
 
   export type WorkItemInspectionMinAggregateOutputType = {
@@ -95766,6 +95772,10 @@ export namespace Prisma {
     rejectReason: string | null
     reworkReason: string | null
     remarks: string | null
+    secondUom: string | null
+    passSecondQuantity: number | null
+    rejectSecondQuantity: number | null
+    reworkSecondQuantity: number | null
     inspectorId: string | null
     createdAt: Date | null
   }
@@ -95781,6 +95791,10 @@ export namespace Prisma {
     rejectReason: string | null
     reworkReason: string | null
     remarks: string | null
+    secondUom: string | null
+    passSecondQuantity: number | null
+    rejectSecondQuantity: number | null
+    reworkSecondQuantity: number | null
     inspectorId: string | null
     createdAt: Date | null
   }
@@ -95796,6 +95810,10 @@ export namespace Prisma {
     rejectReason: number
     reworkReason: number
     remarks: number
+    secondUom: number
+    passSecondQuantity: number
+    rejectSecondQuantity: number
+    reworkSecondQuantity: number
     inspectorId: number
     createdAt: number
     _all: number
@@ -95807,6 +95825,9 @@ export namespace Prisma {
     passQuantity?: true
     rejectQuantity?: true
     reworkQuantity?: true
+    passSecondQuantity?: true
+    rejectSecondQuantity?: true
+    reworkSecondQuantity?: true
   }
 
   export type WorkItemInspectionSumAggregateInputType = {
@@ -95814,6 +95835,9 @@ export namespace Prisma {
     passQuantity?: true
     rejectQuantity?: true
     reworkQuantity?: true
+    passSecondQuantity?: true
+    rejectSecondQuantity?: true
+    reworkSecondQuantity?: true
   }
 
   export type WorkItemInspectionMinAggregateInputType = {
@@ -95827,6 +95851,10 @@ export namespace Prisma {
     rejectReason?: true
     reworkReason?: true
     remarks?: true
+    secondUom?: true
+    passSecondQuantity?: true
+    rejectSecondQuantity?: true
+    reworkSecondQuantity?: true
     inspectorId?: true
     createdAt?: true
   }
@@ -95842,6 +95870,10 @@ export namespace Prisma {
     rejectReason?: true
     reworkReason?: true
     remarks?: true
+    secondUom?: true
+    passSecondQuantity?: true
+    rejectSecondQuantity?: true
+    reworkSecondQuantity?: true
     inspectorId?: true
     createdAt?: true
   }
@@ -95857,6 +95889,10 @@ export namespace Prisma {
     rejectReason?: true
     reworkReason?: true
     remarks?: true
+    secondUom?: true
+    passSecondQuantity?: true
+    rejectSecondQuantity?: true
+    reworkSecondQuantity?: true
     inspectorId?: true
     createdAt?: true
     _all?: true
@@ -95959,6 +95995,10 @@ export namespace Prisma {
     rejectReason: string | null
     reworkReason: string | null
     remarks: string | null
+    secondUom: string | null
+    passSecondQuantity: number | null
+    rejectSecondQuantity: number | null
+    reworkSecondQuantity: number | null
     inspectorId: string
     createdAt: Date
     _count: WorkItemInspectionCountAggregateOutputType | null
@@ -95993,6 +96033,10 @@ export namespace Prisma {
     rejectReason?: boolean
     reworkReason?: boolean
     remarks?: boolean
+    secondUom?: boolean
+    passSecondQuantity?: boolean
+    rejectSecondQuantity?: boolean
+    reworkSecondQuantity?: boolean
     inspectorId?: boolean
     createdAt?: boolean
     workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
@@ -96010,6 +96054,10 @@ export namespace Prisma {
     rejectReason?: boolean
     reworkReason?: boolean
     remarks?: boolean
+    secondUom?: boolean
+    passSecondQuantity?: boolean
+    rejectSecondQuantity?: boolean
+    reworkSecondQuantity?: boolean
     inspectorId?: boolean
     createdAt?: boolean
     workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
@@ -96027,6 +96075,10 @@ export namespace Prisma {
     rejectReason?: boolean
     reworkReason?: boolean
     remarks?: boolean
+    secondUom?: boolean
+    passSecondQuantity?: boolean
+    rejectSecondQuantity?: boolean
+    reworkSecondQuantity?: boolean
     inspectorId?: boolean
     createdAt?: boolean
     workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
@@ -96044,11 +96096,15 @@ export namespace Prisma {
     rejectReason?: boolean
     reworkReason?: boolean
     remarks?: boolean
+    secondUom?: boolean
+    passSecondQuantity?: boolean
+    rejectSecondQuantity?: boolean
+    reworkSecondQuantity?: boolean
     inspectorId?: boolean
     createdAt?: boolean
   }
 
-  export type WorkItemInspectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workItemId" | "inspectedQuantity" | "passQuantity" | "rejectQuantity" | "reworkQuantity" | "uom" | "rejectReason" | "reworkReason" | "remarks" | "inspectorId" | "createdAt", ExtArgs["result"]["workItemInspection"]>
+  export type WorkItemInspectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workItemId" | "inspectedQuantity" | "passQuantity" | "rejectQuantity" | "reworkQuantity" | "uom" | "rejectReason" | "reworkReason" | "remarks" | "secondUom" | "passSecondQuantity" | "rejectSecondQuantity" | "reworkSecondQuantity" | "inspectorId" | "createdAt", ExtArgs["result"]["workItemInspection"]>
   export type WorkItemInspectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     workItem?: boolean | DepartmentWorkItemDefaultArgs<ExtArgs>
     inspector?: boolean | UserDefaultArgs<ExtArgs>
@@ -96079,6 +96135,10 @@ export namespace Prisma {
       rejectReason: string | null
       reworkReason: string | null
       remarks: string | null
+      secondUom: string | null
+      passSecondQuantity: number | null
+      rejectSecondQuantity: number | null
+      reworkSecondQuantity: number | null
       inspectorId: string
       createdAt: Date
     }, ExtArgs["result"]["workItemInspection"]>
@@ -96516,6 +96576,10 @@ export namespace Prisma {
     readonly rejectReason: FieldRef<"WorkItemInspection", 'String'>
     readonly reworkReason: FieldRef<"WorkItemInspection", 'String'>
     readonly remarks: FieldRef<"WorkItemInspection", 'String'>
+    readonly secondUom: FieldRef<"WorkItemInspection", 'String'>
+    readonly passSecondQuantity: FieldRef<"WorkItemInspection", 'Float'>
+    readonly rejectSecondQuantity: FieldRef<"WorkItemInspection", 'Float'>
+    readonly reworkSecondQuantity: FieldRef<"WorkItemInspection", 'Float'>
     readonly inspectorId: FieldRef<"WorkItemInspection", 'String'>
     readonly createdAt: FieldRef<"WorkItemInspection", 'DateTime'>
   }
@@ -116087,6 +116151,10 @@ export namespace Prisma {
     rejectReason: 'rejectReason',
     reworkReason: 'reworkReason',
     remarks: 'remarks',
+    secondUom: 'secondUom',
+    passSecondQuantity: 'passSecondQuantity',
+    rejectSecondQuantity: 'rejectSecondQuantity',
+    reworkSecondQuantity: 'reworkSecondQuantity',
     inspectorId: 'inspectorId',
     createdAt: 'createdAt'
   };
@@ -123944,6 +124012,10 @@ export namespace Prisma {
     rejectReason?: StringNullableFilter<"WorkItemInspection"> | string | null
     reworkReason?: StringNullableFilter<"WorkItemInspection"> | string | null
     remarks?: StringNullableFilter<"WorkItemInspection"> | string | null
+    secondUom?: StringNullableFilter<"WorkItemInspection"> | string | null
+    passSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
+    rejectSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
+    reworkSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
     inspectorId?: StringFilter<"WorkItemInspection"> | string
     createdAt?: DateTimeFilter<"WorkItemInspection"> | Date | string
     workItem?: XOR<DepartmentWorkItemScalarRelationFilter, DepartmentWorkItemWhereInput>
@@ -123961,6 +124033,10 @@ export namespace Prisma {
     rejectReason?: SortOrderInput | SortOrder
     reworkReason?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
+    secondUom?: SortOrderInput | SortOrder
+    passSecondQuantity?: SortOrderInput | SortOrder
+    rejectSecondQuantity?: SortOrderInput | SortOrder
+    reworkSecondQuantity?: SortOrderInput | SortOrder
     inspectorId?: SortOrder
     createdAt?: SortOrder
     workItem?: DepartmentWorkItemOrderByWithRelationInput
@@ -123981,6 +124057,10 @@ export namespace Prisma {
     rejectReason?: StringNullableFilter<"WorkItemInspection"> | string | null
     reworkReason?: StringNullableFilter<"WorkItemInspection"> | string | null
     remarks?: StringNullableFilter<"WorkItemInspection"> | string | null
+    secondUom?: StringNullableFilter<"WorkItemInspection"> | string | null
+    passSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
+    rejectSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
+    reworkSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
     inspectorId?: StringFilter<"WorkItemInspection"> | string
     createdAt?: DateTimeFilter<"WorkItemInspection"> | Date | string
     workItem?: XOR<DepartmentWorkItemScalarRelationFilter, DepartmentWorkItemWhereInput>
@@ -123998,6 +124078,10 @@ export namespace Prisma {
     rejectReason?: SortOrderInput | SortOrder
     reworkReason?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
+    secondUom?: SortOrderInput | SortOrder
+    passSecondQuantity?: SortOrderInput | SortOrder
+    rejectSecondQuantity?: SortOrderInput | SortOrder
+    reworkSecondQuantity?: SortOrderInput | SortOrder
     inspectorId?: SortOrder
     createdAt?: SortOrder
     _count?: WorkItemInspectionCountOrderByAggregateInput
@@ -124021,6 +124105,10 @@ export namespace Prisma {
     rejectReason?: StringNullableWithAggregatesFilter<"WorkItemInspection"> | string | null
     reworkReason?: StringNullableWithAggregatesFilter<"WorkItemInspection"> | string | null
     remarks?: StringNullableWithAggregatesFilter<"WorkItemInspection"> | string | null
+    secondUom?: StringNullableWithAggregatesFilter<"WorkItemInspection"> | string | null
+    passSecondQuantity?: FloatNullableWithAggregatesFilter<"WorkItemInspection"> | number | null
+    rejectSecondQuantity?: FloatNullableWithAggregatesFilter<"WorkItemInspection"> | number | null
+    reworkSecondQuantity?: FloatNullableWithAggregatesFilter<"WorkItemInspection"> | number | null
     inspectorId?: StringWithAggregatesFilter<"WorkItemInspection"> | string
     createdAt?: DateTimeWithAggregatesFilter<"WorkItemInspection"> | Date | string
   }
@@ -133923,6 +134011,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     createdAt?: Date | string
     workItem: DepartmentWorkItemCreateNestedOneWithoutInspectionsInput
     inspector: UserCreateNestedOneWithoutWorkInspectionsInput
@@ -133939,6 +134031,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     inspectorId: string
     createdAt?: Date | string
   }
@@ -133953,6 +134049,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workItem?: DepartmentWorkItemUpdateOneRequiredWithoutInspectionsNestedInput
     inspector?: UserUpdateOneRequiredWithoutWorkInspectionsNestedInput
@@ -133969,6 +134069,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     inspectorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -133984,6 +134088,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     inspectorId: string
     createdAt?: Date | string
   }
@@ -133998,6 +134106,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -134012,6 +134124,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     inspectorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -141306,6 +141422,10 @@ export namespace Prisma {
     rejectReason?: SortOrder
     reworkReason?: SortOrder
     remarks?: SortOrder
+    secondUom?: SortOrder
+    passSecondQuantity?: SortOrder
+    rejectSecondQuantity?: SortOrder
+    reworkSecondQuantity?: SortOrder
     inspectorId?: SortOrder
     createdAt?: SortOrder
   }
@@ -141315,6 +141435,9 @@ export namespace Prisma {
     passQuantity?: SortOrder
     rejectQuantity?: SortOrder
     reworkQuantity?: SortOrder
+    passSecondQuantity?: SortOrder
+    rejectSecondQuantity?: SortOrder
+    reworkSecondQuantity?: SortOrder
   }
 
   export type WorkItemInspectionMaxOrderByAggregateInput = {
@@ -141328,6 +141451,10 @@ export namespace Prisma {
     rejectReason?: SortOrder
     reworkReason?: SortOrder
     remarks?: SortOrder
+    secondUom?: SortOrder
+    passSecondQuantity?: SortOrder
+    rejectSecondQuantity?: SortOrder
+    reworkSecondQuantity?: SortOrder
     inspectorId?: SortOrder
     createdAt?: SortOrder
   }
@@ -141343,6 +141470,10 @@ export namespace Prisma {
     rejectReason?: SortOrder
     reworkReason?: SortOrder
     remarks?: SortOrder
+    secondUom?: SortOrder
+    passSecondQuantity?: SortOrder
+    rejectSecondQuantity?: SortOrder
+    reworkSecondQuantity?: SortOrder
     inspectorId?: SortOrder
     createdAt?: SortOrder
   }
@@ -141352,6 +141483,9 @@ export namespace Prisma {
     passQuantity?: SortOrder
     rejectQuantity?: SortOrder
     reworkQuantity?: SortOrder
+    passSecondQuantity?: SortOrder
+    rejectSecondQuantity?: SortOrder
+    reworkSecondQuantity?: SortOrder
   }
 
   export type FabricStockImportNullableScalarRelationFilter = {
@@ -153848,6 +153982,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     createdAt?: Date | string
     workItem: DepartmentWorkItemCreateNestedOneWithoutInspectionsInput
   }
@@ -153863,6 +154001,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     createdAt?: Date | string
   }
 
@@ -155565,6 +155707,10 @@ export namespace Prisma {
     rejectReason?: StringNullableFilter<"WorkItemInspection"> | string | null
     reworkReason?: StringNullableFilter<"WorkItemInspection"> | string | null
     remarks?: StringNullableFilter<"WorkItemInspection"> | string | null
+    secondUom?: StringNullableFilter<"WorkItemInspection"> | string | null
+    passSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
+    rejectSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
+    reworkSecondQuantity?: FloatNullableFilter<"WorkItemInspection"> | number | null
     inspectorId?: StringFilter<"WorkItemInspection"> | string
     createdAt?: DateTimeFilter<"WorkItemInspection"> | Date | string
   }
@@ -185057,6 +185203,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     createdAt?: Date | string
     inspector: UserCreateNestedOneWithoutWorkInspectionsInput
   }
@@ -185071,6 +185221,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     inspectorId: string
     createdAt?: Date | string
   }
@@ -194769,6 +194923,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     createdAt?: Date | string
   }
 
@@ -197666,6 +197824,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workItem?: DepartmentWorkItemUpdateOneRequiredWithoutInspectionsNestedInput
   }
@@ -197681,6 +197843,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -197695,6 +197861,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -205772,6 +205942,10 @@ export namespace Prisma {
     rejectReason?: string | null
     reworkReason?: string | null
     remarks?: string | null
+    secondUom?: string | null
+    passSecondQuantity?: number | null
+    rejectSecondQuantity?: number | null
+    reworkSecondQuantity?: number | null
     inspectorId: string
     createdAt?: Date | string
   }
@@ -206113,6 +206287,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspector?: UserUpdateOneRequiredWithoutWorkInspectionsNestedInput
   }
@@ -206127,6 +206305,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     inspectorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -206141,6 +206323,10 @@ export namespace Prisma {
     rejectReason?: NullableStringFieldUpdateOperationsInput | string | null
     reworkReason?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    secondUom?: NullableStringFieldUpdateOperationsInput | string | null
+    passSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    rejectSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
+    reworkSecondQuantity?: NullableFloatFieldUpdateOperationsInput | number | null
     inspectorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

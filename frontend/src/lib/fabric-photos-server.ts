@@ -342,7 +342,8 @@ export async function serveFabricPhoto(request: Request, id: string) {
     if (!photo || photo.programId !== item.programId || !visibleUploaderCodes(item.departmentCode).includes(photo.departmentCode)) {
       return NextResponse.json({ error: 'Photo not found.' }, { status: 404 });
     }
-    if (photo.storageProvider === STORAGE_S3 && photo.storageKey) return redirectToImage(photo.storageKey);
+    // Awaited so an S3 failure is answered by the catch below (JSON), not as an unhandled 500.
+    if (photo.storageProvider === STORAGE_S3 && photo.storageKey) return await redirectToImage(photo.storageKey);
     const etag = `"fabric-photo-${id}"`;
     const headers = { 'Cache-Control': 'private, max-age=31536000, immutable', ETag: etag };
     if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
