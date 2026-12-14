@@ -379,11 +379,6 @@ function StitchingChallanContent() {
                               max={a && !otherUnit ? readyForStitching(a) : undefined}
                               inputClassName={`${FIELD} text-right ${over ? 'border-danger-500' : ''}`}
                             />
-                            {otherUnit && a && (
-                              <span className="block mt-1 text-[11px] text-neutral-600 max-w-[220px]">
-                                Cut in {a.cutUom}: this line sends all {fmtQty(readyForStitching(a), a.cutUom)} still to send of {a.allocationNumber}. Enter the {r.sizeUnit} Stitching receives; units are never converted.
-                              </span>
-                            )}
                           </td>
                           <td className="py-2.5 px-3">
                             <AverageField average={r.average} averageUnit={r.averageUnit} onChange={(patch) => updateRow(r.key, patch)} disabled={!a} />
