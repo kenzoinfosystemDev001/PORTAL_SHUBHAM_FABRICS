@@ -63,6 +63,9 @@ const MIGRATIONS = [
   '20261106_shared_usernames.sql',
   '20261202_fabric_photos_s3.sql',
   '20261211_stitched_output.sql',
+  '20261209_document_images.sql',
+  '20261209_wipe_protection.sql',
+  '20261214_inspection_second_quantity.sql',
   // Keep last: it deletes every role, including any an earlier file adds when re-applied.
   '20261102_remove_roles.sql',
 ];
