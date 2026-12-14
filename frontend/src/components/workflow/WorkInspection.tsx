@@ -241,6 +241,11 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
   const [pass, setPass] = useState('');
   const [reject, setReject] = useState('');
   const [rework, setRework] = useState('');
+  // Optional: the same Pass, Reject and Rework counted in the line's other unit (blank when not counted).
+  const otherUnit = item.uom === 'MTR' ? 'PCS' : item.uom === 'PCS' ? 'MTR' : null;
+  const [passSecond, setPassSecond] = useState('');
+  const [rejectSecond, setRejectSecond] = useState('');
+  const [reworkSecond, setReworkSecond] = useState('');
   const [rejectReason, setRejectReason] = useState('');
   const [reworkReason, setReworkReason] = useState('');
   const [remarks, setRemarks] = useState('');
@@ -283,6 +288,7 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
           passQuantity: pass,
           rejectQuantity: reject,
           reworkQuantity: rework,
+          ...(otherUnit ? { secondQuantities: { pass: passSecond, reject: rejectSecond, rework: reworkSecond } } : {}),
           rejectReason,
           reworkReason,
           remarks,
@@ -400,6 +406,13 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
                 <QtyInput label="Reject" value={reject} onChange={setReject} unit={lineUnit.display} step={lineUnit.step} tone="text-danger-700" />
                 <QtyInput label="Rework" value={rework} onChange={setRework} unit={lineUnit.display} step={lineUnit.step} />
               </div>
+              {otherUnit && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <QtyInput label={`Pass in ${otherUnit}`} value={passSecond} onChange={setPassSecond} unit={<span className="text-[11px] font-semibold text-neutral-500">{otherUnit}</span>} step={otherUnit === 'PCS' ? 1 : 'any'} tone="text-brand-800" />
+                  <QtyInput label={`Reject in ${otherUnit}`} value={rejectSecond} onChange={setRejectSecond} unit={<span className="text-[11px] font-semibold text-neutral-500">{otherUnit}</span>} step={otherUnit === 'PCS' ? 1 : 'any'} tone="text-danger-700" />
+                  <QtyInput label={`Rework in ${otherUnit}`} value={reworkSecond} onChange={setReworkSecond} unit={<span className="text-[11px] font-semibold text-neutral-500">{otherUnit}</span>} step={otherUnit === 'PCS' ? 1 : 'any'} />
+                </div>
+              )}
               {n(reject) > 0 && (
                 <label className="block">
                   <span className="text-xs font-semibold text-danger-700">Defect reason (required)</span>
@@ -489,7 +502,7 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
                       />
                     )}
                     <p className="mt-1 tabular-nums text-neutral-700">
-                      Pass {fmtQty(x.passQuantity, x.uom)} · <span className="text-danger-700">Reject {fmtQty(x.rejectQuantity, x.uom)}</span> · Rework {fmtQty(x.reworkQuantity, x.uom)}
+                      Pass {fmtQty(x.passQuantity, x.uom)}{x.secondUom && x.passSecondQuantity != null ? ` (${fmtQty(x.passSecondQuantity, x.secondUom)})` : ''} · <span className="text-danger-700">Reject {fmtQty(x.rejectQuantity, x.uom)}{x.secondUom && x.rejectSecondQuantity != null ? ` (${fmtQty(x.rejectSecondQuantity, x.secondUom)})` : ''}</span> · Rework {fmtQty(x.reworkQuantity, x.uom)}{x.secondUom && x.reworkSecondQuantity != null ? ` (${fmtQty(x.reworkSecondQuantity, x.secondUom)})` : ''}
                     </p>
                     {x.rejectReason && <p className="text-danger-700">Defect: {x.rejectReason}</p>}
                     {x.reworkReason && <p className="text-neutral-700">Rework: {x.reworkReason}</p>}

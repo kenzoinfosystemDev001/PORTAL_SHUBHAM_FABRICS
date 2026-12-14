@@ -501,6 +501,34 @@ function stitchedTransferCheck(lines: Array<{ workItemId: string; quantity: unkn
   return { ok: true as const, unit: STITCHED_CLOTHES_UNIT, programId: programIds[0], programIds, sourceChallanIds: source.ids };
 }
 
+/**
+ * The optional second quantities of an inspection: Pass, Reject and Rework counted in the line's other unit (MTR
+ * or PCS). Each is what was entered, never converted from the line's own figure, and needs its own quantity above
+ * zero. Returns the unit and the three figures (null where none was entered).
+ */
+function secondQuantitiesCheck(item: { uom: string }, body: any, check: { pass: number; reject: number; rework: number }) {
+  const other = item.uom === 'MTR' ? 'PCS' : item.uom === 'PCS' ? 'MTR' : null;
+  const raw = body?.secondQuantities;
+  const pick = (key: 'pass' | 'reject' | 'rework', own: number, label: string) => {
+    const v = raw?.[key];
+    if (v === undefined || v === null || String(v).trim() === '') return { ok: true as const, value: null as number | null };
+    if (!other) return { ok: false as const, error: `${label}: this line has no other unit to count in.` };
+    const q = Number(v);
+    if (!Number.isFinite(q) || q < 0) return { ok: false as const, error: `${label}: enter a quantity of zero or more in ${other}.` };
+    if (other === 'PCS' && !Number.isInteger(q)) return { ok: false as const, error: `${label}: enter a whole number of PCS.` };
+    if (q > 0 && !(own > 0)) return { ok: false as const, error: `${label}: enter the ${item.uom} quantity first, then its ${other} figure.` };
+    return { ok: true as const, value: round(q) };
+  };
+  const pass = pick('pass', check.pass, 'Pass');
+  if (!pass.ok) return pass;
+  const reject = pick('reject', check.reject, 'Reject');
+  if (!reject.ok) return reject;
+  const rework = pick('rework', check.rework, 'Rework');
+  if (!rework.ok) return rework;
+  const any = [pass.value, reject.value, rework.value].some((v) => v !== null);
+  return { ok: true as const, secondUom: any ? other : null, pass: pass.value, reject: reject.value, rework: rework.value };
+}
+
 /** All API handlers for one department workflow. */
 export function workflowHandlers(cfg: WorkflowConfig) {
   const dept = { departmentCode: cfg.code };
@@ -1008,6 +1036,8 @@ export function workflowHandlers(cfg: WorkflowConfig) {
       if (mismatch) throw new WorkRequestError(mismatch, 409);
       const check = validateInspection(item, body);
       if (!check.ok) throw new WorkRequestError(check.error);
+      const second = secondQuantitiesCheck(item, body, check);
+      if (!second.ok) throw new WorkRequestError(second.error);
       const checkpoints = cfg.qc.checkpoints ? validateCheckpoints(cfg.qc.checkpoints, body.checkpoints, check) : null;
       if (checkpoints && !checkpoints.ok) throw new WorkRequestError(checkpoints.error);
       const rejectReason = check.reject > 0 ? textOf(body.rejectReason, 300) : null;
@@ -1052,6 +1082,10 @@ export function workflowHandlers(cfg: WorkflowConfig) {
               rejectQuantity: check.reject,
               reworkQuantity: check.rework,
               uom: item.uom,
+              secondUom: second.secondUom,
+              passSecondQuantity: second.pass,
+              rejectSecondQuantity: second.reject,
+              reworkSecondQuantity: second.rework,
               rejectReason,
               reworkReason,
               remarks,
