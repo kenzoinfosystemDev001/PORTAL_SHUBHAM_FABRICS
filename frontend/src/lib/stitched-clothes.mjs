@@ -53,15 +53,14 @@ export function validateStitchedOutputEntry(item, raw) {
 }
 
 /**
- * Validates the lines of a Stitched Clothes challan: whole pieces, within each line's available garments, and a line
- * repeated on several entries may not exceed what it has. Every line is PCS; nothing is taken from a metre balance.
+ * Validates the lines of a Stitched Clothes challan: whole pieces greater than zero, and no line on HOLD. The
+ * department types the PCS it sends; the line's stitched balance is not checked here. Every line is PCS.
  * @param {Array<{ workItemId: string, quantity: unknown }>} lines
  * @param {Map<string, any>} itemsById
  * @returns {{ ok: true, total: number } | { ok: false, error: string }}
  */
 export function validateStitchedTransferLines(lines, itemsById) {
   if (!Array.isArray(lines) || lines.length === 0) return { ok: false, error: 'Add at least one garment to send.' };
-  const sent = new Map();
   let total = 0;
   for (const [index, line] of lines.entries()) {
     const n = index + 1;
@@ -71,10 +70,6 @@ export function validateStitchedTransferLines(lines, itemsById) {
     if ((Number(item.heldQuantity) || 0) > 0) return { ok: false, error: `Line ${n}: ${name} is on HOLD and cannot be sent.` };
     const quantity = Number(line.quantity);
     if (!Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity <= 0) return { ok: false, error: `Line ${n}: enter a whole number of PCS greater than zero.` };
-    const after = round((sent.get(line.workItemId) || 0) + quantity);
-    sent.set(line.workItemId, after);
-    const available = stitchedAvailable(item);
-    if (after > available) return { ok: false, error: `Line ${n}: only ${available} PCS of ${name} are stitched and not yet sent.` };
     total = round(total + quantity);
   }
   return { ok: true, total };

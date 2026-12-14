@@ -129,7 +129,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
 
   // Lines that may move now: completed or ready (QC: with this outcome), with quantity not yet sent.
   const ready = useMemo(
-    () => items.filter((i) => (flow.qc || stitchedPass || TRANSFERABLE_STATUSES.includes(i.status)) && available(i) > 0 && (!sheetFilter || i.programId === sheetFilter)),
+    () => items.filter((i) => (flow.qc || stitchedPass || TRANSFERABLE_STATUSES.includes(i.status)) && (stitchedPass ? !(Number(i.heldQuantity) > 0) : available(i) > 0) && (!sheetFilter || i.programId === sheetFilter)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, sheetFilter],
   );
@@ -191,7 +191,8 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
   const updateRow = (key: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const chooseItem = (key: string, itemId: string) => {
     const i = itemById(itemId);
-    updateRow(key, { itemId, quantity: i && available(i) ? String(available(i)) : '', width: sourceWidthOf(i) });
+    // Stitching: the department types the PCS it sends; nothing is pre-filled.
+    updateRow(key, { itemId, quantity: i && !stitchedPass && available(i) ? String(available(i)) : '', width: sourceWidthOf(i) });
   };
 
   const filled = rows.filter((r) => r.itemId);
@@ -258,7 +259,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
     // A line may be on several rows; together they may not exceed what it has available.
     const usedByItem = new Map<string, number>();
     for (const l of chosenLines) usedByItem.set(l.item.id, (usedByItem.get(l.item.id) || 0) + l.quantity);
-    const over = chosenLines.find((l) => (usedByItem.get(l.item.id) || 0) > available(l.item) + 0.0005);
+    const over = stitchedPass ? undefined : chosenLines.find((l) => (usedByItem.get(l.item.id) || 0) > available(l.item) + 0.0005);
     if (over) return setError(`Requested quantity exceeds the available balance of ${over.item.fabricName}${over.item.colour ? ` (${over.item.colour})` : ''}.`);
     if (showAverage) {
       const entryError = (r: Row) => averageError(r.average, r.averageUnit) || quantityPairError(r.unitQuantity, r.unitQuantityUom, 'Unit quantity', true);
@@ -485,7 +486,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                     rows.map((r) => {
                       const i = itemById(r.itemId);
                       const taken = new Set(rows.filter((x) => x.key !== r.key).map((x) => x.itemId));
-                      const over = i && Number(r.quantity) > available(i);
+                      const over = i && !stitchedPass && Number(r.quantity) > available(i);
                       return (
                         <tr key={r.key}>
                           <td className="py-2.5 px-4">
@@ -504,7 +505,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                           <td className="py-2.5 px-3">{i ? <FabricStatusBadge status={i.fabricProcessingStatus} /> : '—'}</td>
                           {kind !== 'PASS' && <td className="py-2.5 px-3 text-xs text-neutral-700 max-w-[200px]">{i ? reasonsOf(i, kind) || '—' : '—'}</td>}
                           <td className="py-2.5 px-3 font-mono text-xs text-neutral-600">{i?.inboundChallan?.challanNumber || '—'}</td>
-                          <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{i ? fmtQty(available(i), uomOf(i)) : '—'}</td>
+                          <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{i && !stitchedPass ? fmtQty(available(i), uomOf(i)) : '—'}</td>
                           <td className="py-2.5 px-3">
                             {showAverage ? (
                               <QuantityUnitField
@@ -515,7 +516,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                                 required={Boolean(i)}
                                 disabled={!i}
                                 min="0.001"
-                                max={i ? available(i) : undefined}
+                                max={i && !stitchedPass ? available(i) : undefined}
                                 inputClassName={`${FIELD} text-right ${over ? 'border-danger-500' : ''}`}
                               />
                             ) : (
@@ -523,7 +524,7 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                                 type="number"
                                 min="0.001"
                                 step="any"
-                                max={i ? available(i) : undefined}
+                                max={i && !stitchedPass ? available(i) : undefined}
                                 value={r.quantity}
                                 onChange={(e) => updateRow(r.key, { quantity: e.target.value })}
                                 disabled={!i}
