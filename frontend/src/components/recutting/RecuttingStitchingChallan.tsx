@@ -136,8 +136,8 @@ function StitchingChallanContent() {
   const updateRow = (key: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const choose = (key: string, allocationId: string) => {
     const a = byId(allocationId);
-    // Size is never pre-filled: the user enters what Stitching receives.
-    updateRow(key, { allocationId, quantity: '', sizeUnit: a?.cutUom === 'MTR' || a?.cutUom === 'PCS' ? a.cutUom : '', width: sourceWidthOf(a) });
+    // Size, its unit and its quantity are never pre-filled: the user chooses them.
+    updateRow(key, { allocationId, quantity: '', sizeUnit: '', width: sourceWidthOf(a) });
   };
 
   const filled = rows.filter((r) => r.allocationId);

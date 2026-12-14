@@ -294,7 +294,6 @@ export function StockItemsSection({
                                       disabled={!src}
                                       min="0.001"
                                       max={src?.available}
-                                      lockedTitle={src ? `This line is recorded in ${src.uom}; meters and pieces are never converted` : undefined}
                                       inputClassName={`${FIELD} font-semibold`}
                                     />
                                   </td>

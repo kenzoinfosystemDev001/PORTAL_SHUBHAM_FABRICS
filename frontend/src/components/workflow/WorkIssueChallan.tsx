@@ -330,19 +330,6 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
         {issued && challanImageNotice && <Notice kind="error" onClose={() => setChallanImageNotice(null)}>{challanImageNotice}</Notice>}
         {issued?.id && <DocumentImagesPanel kind="challan" id={issued.id} />}
         {error && <Notice kind="error" onClose={() => setError(null)}>{error}</Notice>}
-        {unitBlocked.length > 0 && (
-          <Notice kind="error">
-            {unitBlocked.map((i) => [i.fabricName, challanRef(i)].filter(Boolean).join(' · ')).join(', ')} {unitBlocked.length === 1 ? 'is' : 'are'} recorded in{' '}
-            {Array.from(new Set(unitBlocked.map((i) => i.uom))).join(' / ')}. {dest} receives {flow.passNoun || 'finished garments'} in {flow.passUnit} only, so{' '}
-            {unitBlocked.length === 1 ? 'it is' : 'they are'} not listed here; meters are never converted to pieces.
-            {unitBlocked.some((i) => i.legacyMetre && !i.legacyMetre.eligible) && (
-              <span className="block mt-1">
-                Not proven legacy lines, for administrator review:{' '}
-                {unitBlocked.filter((i) => i.legacyMetre && !i.legacyMetre.eligible).map((i) => `${i.itemNumber}: ${i.legacyMetre.reason}`).join(' ')}
-              </span>
-            )}
-          </Notice>
-        )}
         {legacyReady.length > 0 && (
           <Notice kind="success">
             {legacyReady.length} legacy line{legacyReady.length === 1 ? ' was' : 's were'} sent from Stitching in{' '}
@@ -529,7 +516,6 @@ function IssueChallanContent({ flow, kind }: { flow: WorkflowView; kind: Transfe
                                 disabled={!i}
                                 min="0.001"
                                 max={i ? available(i) : undefined}
-                                lockedTitle={i ? (stitchedPass ? 'Stitched garments are counted in PCS' : `This line is recorded in ${i.uom}; meters and pieces are never converted`) : undefined}
                                 inputClassName={`${FIELD} text-right ${over ? 'border-danger-500' : ''}`}
                               />
                             ) : (

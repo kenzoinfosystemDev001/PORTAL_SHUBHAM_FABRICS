@@ -967,9 +967,6 @@ export default function InwardStockPage() {
                   ))}
                   </div>
                 </div>
-                <p className="text-[10px] text-neutral-500 mt-1">
-                  Meters and pieces are stocked separately and never converted.
-                </p>
               </div>
 
               {/* Party (supplier) and biller state / city */}

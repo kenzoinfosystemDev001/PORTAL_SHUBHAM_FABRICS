@@ -67,8 +67,7 @@ function MtrPcsTotals({ lines }: { lines: any[] }) {
  * left out of every PCS figure and named underneath, in their own unit.
  */
 export function GarmentTotalsStrip({ items }: { items: any[] }) {
-  const { rows, total, notCounted } = garmentTotals(items);
-  const metreText = Object.entries(notCounted.byUnit as Record<string, number>).map(([u, q]) => fmtQty(q, u)).join(' · ');
+  const { rows, total } = garmentTotals(items);
   return (
     <div className="px-4 sm:px-6 py-3 border-b border-neutral-200 overflow-x-auto" aria-label="Garment totals in pieces">
       <table className="w-full text-left text-xs min-w-[480px]">
@@ -95,11 +94,6 @@ export function GarmentTotalsStrip({ items }: { items: any[] }) {
           ))}
         </tbody>
       </table>
-      {notCounted.lines > 0 && (
-        <p className="mt-2 text-xs text-neutral-600">
-          {notCounted.lines} {notCounted.lines === 1 ? 'line is' : 'lines are'} recorded in metres ({metreText}) and {notCounted.lines === 1 ? 'is' : 'are'} not counted as garments above. Metres are never converted to pieces.
-        </p>
-      )}
     </div>
   );
 }
@@ -456,7 +450,6 @@ function ReceiveDialog({ flow, challan, onClose, onDone }: { flow: WorkflowView;
 
         <div className="p-5 space-y-4">
           {error && <Notice kind="error">{error}</Notice>}
-          <p className="text-xs text-neutral-600">Check every fabric and colour below. Meters and pieces are received separately and never added together.</p>
           <ReceiptLinesTable
             challan={challan}
             rows={rows}
