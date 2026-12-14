@@ -408,7 +408,7 @@ function ProcessEditor({
             <div><dt className="text-xs text-neutral-500">Received from</dt><dd className="font-semibold">{departmentName(item.sourceDepartment)}</dd></div>
             <div>
               <dt className="text-xs text-neutral-500">Total received</dt>
-              <dd className="font-semibold tabular-nums">{fmtQty(received, item.uom)}</dd>
+              <dd className="font-semibold tabular-nums">{fmtReceived(item, received)}</dd>
               {correctedFrom && <dd className="text-[11px] text-neutral-500">Issued as {correctedFrom}; unit corrected</dd>}
             </div>
             {/* HOLD stays visible but is never available for processing or transfer until released. */}
