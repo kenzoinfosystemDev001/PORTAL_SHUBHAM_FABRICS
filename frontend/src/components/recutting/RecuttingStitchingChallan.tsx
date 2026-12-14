@@ -372,7 +372,7 @@ function StitchingChallanContent() {
                               value={r.quantity}
                               unit={r.sizeUnit}
                               onValue={(quantity) => updateRow(r.key, { quantity })}
-                              onUnit={(sizeUnit) => updateRow(r.key, { sizeUnit, quantity: '' })}
+                              onUnit={(sizeUnit) => updateRow(r.key, { sizeUnit })}
                               required={Boolean(a)}
                               disabled={!a}
                               min="0.001"
