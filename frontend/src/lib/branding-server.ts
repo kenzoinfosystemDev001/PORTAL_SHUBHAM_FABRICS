@@ -138,7 +138,8 @@ export async function serveBrandingImage(
 
     if (meta.storageProvider === STORAGE_S3 && meta.storageKey) {
       // The redirect itself is cached for less than the signed URL lasts, whatever the version.
-      return redirectToImage(meta.storageKey, { ETag: etag });
+      // Awaited so a signing failure (S3 not configured or unreachable) reaches the catch below and serves the default.
+      return await redirectToImage(meta.storageKey, { ETag: etag });
     }
 
     if (meta.storageProvider === 'CLOUDINARY' && meta.imageUrl) {

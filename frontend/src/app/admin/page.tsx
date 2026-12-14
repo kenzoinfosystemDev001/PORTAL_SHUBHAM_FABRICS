@@ -26,6 +26,8 @@ import {
   RotateCcw,
   PauseCircle,
   ShieldCheck,
+  Wallet,
+  ExternalLink,
   FileSpreadsheet
 } from 'lucide-react';
 import { ReportPanel } from '@/components/reports/ReportPanel';
@@ -46,6 +48,9 @@ import { departmentDesignation } from '@/lib/departments';
 import { printProductionSheet } from '@/lib/download-production-sheet';
 import { downloadChallansExcel, downloadProductionSheetsExcel } from '@/lib/reports/list-excel';
 import { PasswordInput } from '@/components/common/PasswordInput';
+
+/** Admin Console → Expense Tracker: an external site, opened in a new tab. */
+const EXPENSE_TRACKER_URL = 'https://kenzo-kore-expense.vercel.app/';
 
 const QUALITY_TAB_KIND = { rejected: 'REJECT', rework: 'REWORK', hold: 'HOLD' } as const;
 const QUALITY_KIND_TAB = { REJECT: 'rejected', REWORK: 'rework', HOLD: 'hold' } as const;
@@ -470,6 +475,19 @@ export default function AdminConsolePage() {
                     </button>
                   );
                 })}
+                {/* An external site, not a section of this console: opens in a new tab so the console stays open. */}
+                <a
+                  href={EXPENSE_TRACKER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open the Expense Tracker in a new tab"
+                  className="relative inline-flex lg:flex items-center gap-2.5 h-9 px-3 lg:w-full rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 bg-white lg:bg-transparent ring-1 ring-inset ring-neutral-200 lg:ring-0 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50"
+                >
+                  <Wallet className="w-4 h-4 shrink-0 text-neutral-400" />
+                  <span>Expense Tracker</span>
+                  <ExternalLink aria-hidden className="lg:ml-auto w-3.5 h-3.5 shrink-0 text-neutral-400" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
               </div>
             </div>
           </div>

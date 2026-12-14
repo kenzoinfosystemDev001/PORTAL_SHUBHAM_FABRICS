@@ -153,7 +153,8 @@ export async function serveGarmentImage(request: Request, id: string) {
   try {
     const meta = await prisma.garmentImage.findUnique({ where: { id }, select: { id: true, version: true, storageProvider: true, storageKey: true, imageUrl: true, mimeType: true } });
     if (!meta) return NextResponse.json({ error: 'Image not found.' }, { status: 404 });
-    if (meta.storageProvider === STORAGE_S3 && meta.storageKey) return redirectToImage(meta.storageKey);
+    // Awaited so an S3 failure is answered by the catch below (JSON), not as an unhandled 500.
+    if (meta.storageProvider === STORAGE_S3 && meta.storageKey) return await redirectToImage(meta.storageKey);
     const cache = new URL(request.url).searchParams.has('v') ? 'private, max-age=31536000, immutable' : 'private, max-age=60';
     const etag = `"garment-${meta.id}-${meta.version}"`;
     if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cache } });

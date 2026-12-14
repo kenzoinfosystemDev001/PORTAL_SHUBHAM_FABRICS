@@ -1797,20 +1797,26 @@ model WorkItemAllocation {
 // One inspection batch of a QC department work item. Batches add up: the item's inspected, passed,
 // rejected and rework quantities are the sums of its batches, so no quantity is inspected twice.
 model WorkItemInspection {
-  id                String             @id @default(uuid())
-  workItemId        String
-  workItem          DepartmentWorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
-  inspectedQuantity Float
-  passQuantity      Float              @default(0)
-  rejectQuantity    Float              @default(0)
-  reworkQuantity    Float              @default(0)
-  uom               String
-  rejectReason      String?
-  reworkReason      String?
-  remarks           String?
-  inspectorId       String
-  inspector         User               @relation("WorkItemInspector", fields: [inspectorId], references: [id])
-  createdAt         DateTime           @default(now())
+  id                   String             @id @default(uuid())
+  workItemId           String
+  workItem             DepartmentWorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  inspectedQuantity    Float
+  passQuantity         Float              @default(0)
+  rejectQuantity       Float              @default(0)
+  reworkQuantity       Float              @default(0)
+  uom                  String
+  rejectReason         String?
+  reworkReason         String?
+  remarks              String?
+  // Pass, Reject and Rework may also be counted in the line's other unit (MTR or PCS). Each second quantity is what
+  // was entered in that unit; it is never converted from the line's own figure.
+  secondUom            String? // MTR or PCS: the other unit of the three second quantities below; null when none
+  passSecondQuantity   Float?
+  rejectSecondQuantity Float?
+  reworkSecondQuantity Float?
+  inspectorId          String
+  inspector            User               @relation("WorkItemInspector", fields: [inspectorId], references: [id])
+  createdAt            DateTime           @default(now())
 
   @@index([workItemId])
 }
