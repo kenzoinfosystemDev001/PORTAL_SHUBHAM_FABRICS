@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CategoryBadge, GarmentTag } from '@/components/recutting/RecuttingUi';
@@ -178,7 +179,7 @@ export function WorkProgress({ flow }: { flow: WorkflowView }) {
                         <span className="block text-neutral-600">{i.colour || '—'}</span>
                         {groupBy !== 'category' && groupBy !== 'style' && <GarmentTag item={i} />}
                       </td>
-                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(i), i.uom)}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{fmtReceived(i, receivedBasis(i))}</td>
                       <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(awaitingTakeIn(i), i.uom)}</td>
                       <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(inProduction(i), i.uom)}</td>
                       <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-semibold">{fmtQty(i.processedQuantity, i.uom)}</td>

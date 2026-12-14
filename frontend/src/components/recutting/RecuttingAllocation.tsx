@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import { HoldSection } from '@/components/hold/HoldSection';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -204,7 +205,7 @@ function AllocationContent() {
                       <td className="py-3 px-3 font-semibold text-neutral-900">{i.fabricName}</td>
                       <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
                       <td className="py-3 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
-                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(i), i.uom)}</td>
+                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtReceived(i, receivedBasis(i))}</td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(allocatedTotal(i.allocations), i.uom)}</td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap font-semibold">{fmtQty(left, i.uom)}</td>
                       <td className="py-3 px-3"><WorkStatusBadge status={i.status} next="Stitching" /></td>

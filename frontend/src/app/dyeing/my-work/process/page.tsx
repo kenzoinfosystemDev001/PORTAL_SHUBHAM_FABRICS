@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { Suspense, useEffect, useRef, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -166,7 +167,7 @@ function ProcessContent() {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(o), o.uom)}</td>
+                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtReceived(o, receivedBasis(o))}</td>
                     <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(o.dyedQuantity, o.uom)}</td>
                     <td className="py-3 px-3"><StatusBadge status={o.status} /></td>
                     <td className="py-3 px-3"><PriorityBadge priority={o.priority} /></td>

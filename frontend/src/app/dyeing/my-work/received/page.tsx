@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DeleteRecordButton } from '@/components/common/DeleteRecordDialog';
@@ -165,7 +166,7 @@ function ReceivedFabricContent() {
                       <td className="py-3 px-3 text-neutral-700">{baseColour(o) || '—'}</td>
                       <td className="py-3 px-3 font-semibold text-brand-900">{o.targetColor || '—'}</td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">
-                        {fmtQty(receivedBasis(o), o.uom)}
+                        {fmtReceived(o, receivedBasis(o))}
                         {o.receiptRemarks && <span className="block text-[11px] text-danger-700">{o.receiptRemarks}</span>}
                       </td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(remainingToDye(o), o.uom)}</td>

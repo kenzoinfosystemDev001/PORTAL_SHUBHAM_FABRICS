@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { Suspense, useEffect, useRef, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -176,7 +177,7 @@ function InspectionContent({ flow }: { flow: WorkflowView }) {
                     <td className="py-3 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
                     <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
                     <td className="py-3 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
-                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(i), i.uom)}</td>
+                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtReceived(i, receivedBasis(i))}</td>
                     <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap font-semibold">{fmtQty(availableToProcess(i), i.uom)}</td>
                     <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(i.passedQuantity, i.uom)}</td>
                     <td className={`py-3 px-3 text-right tabular-nums whitespace-nowrap ${i.rejectedQuantity > 0 ? 'text-danger-700' : ''}`}>{fmtQty(i.rejectedQuantity, i.uom)}</td>
@@ -331,7 +332,7 @@ function InspectionDrawer({ flow, item, onClose, onSaved }: { flow: WorkflowView
               </>
             )}
             <div><dt className="text-xs text-neutral-500">Colour</dt><dd className="font-semibold">{item.colour || '—'}</dd></div>
-            <div><dt className="text-xs text-neutral-500">Total received</dt><dd className="font-semibold tabular-nums">{fmtQty(receivedBasis(item), item.uom)}</dd></div>
+            <div><dt className="text-xs text-neutral-500">Total received</dt><dd className="font-semibold tabular-nums">{fmtReceived(item, receivedBasis(item))}</dd></div>
             <div><dt className="text-xs text-neutral-500">On HOLD</dt><dd className={`font-semibold tabular-nums ${heldOf(item) > 0 ? 'text-danger-700' : ''}`}>{fmtQty(heldOf(item), item.uom)}</dd></div>
             <div><dt className="text-xs text-neutral-500">Available to inspect</dt><dd className="font-semibold tabular-nums">{fmtQty(open, item.uom)}</dd></div>
             <div><dt className="text-xs text-neutral-500">Transferred to {flow.next}</dt><dd className="font-semibold tabular-nums">{fmtQty(item.transferredQuantity, item.uom)}</dd></div>

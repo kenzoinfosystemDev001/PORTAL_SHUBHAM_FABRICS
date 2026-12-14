@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { DeleteRecordButton } from '@/components/common/DeleteRecordDialog';
@@ -214,7 +215,7 @@ function ReceivedContent({ flow, only }: { flow: WorkflowView; only?: 'defective
                         </>
                       )}
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">
-                        {fmtQty(receivedBasis(i), i.uom)}
+                        {fmtReceived(i, receivedBasis(i))}
                         {i.receiptRemarks && <span className="block text-[11px] text-danger-700">{i.receiptRemarks}</span>}
                       </td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(availableToProcess(i), i.uom)}</td>

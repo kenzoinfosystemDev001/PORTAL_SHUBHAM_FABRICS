@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
@@ -145,7 +146,7 @@ export function WorkPassed({ flow }: { flow: WorkflowView }) {
                       </td>
                       <td className="py-3 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
                       <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
-                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(i), i.uom)}</td>
+                      <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtReceived(i, receivedBasis(i))}</td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap font-semibold text-brand-800">{fmtQty(i.passedQuantity, i.uom)}</td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(i.transferredQuantity, i.uom)}</td>
                       <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap font-semibold">{fmtQty(ready, i.uom)}</td>

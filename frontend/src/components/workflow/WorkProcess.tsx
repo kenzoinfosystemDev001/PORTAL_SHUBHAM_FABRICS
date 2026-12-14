@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtReceived } from '@/lib/received-display';
 import React, { Suspense, useEffect, useRef, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -188,7 +189,7 @@ function ProcessContent({ flow }: { flow: WorkflowView }) {
                     <td className="py-3 px-3 font-semibold text-neutral-900">{i.fabricName}<GarmentTag item={i} /></td>
                     <td className="py-3 px-3 text-neutral-700">{i.colour || '—'}</td>
                     <td className="py-3 px-3"><FabricStatusBadge status={i.fabricProcessingStatus} /></td>
-                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtQty(receivedBasis(i), i.uom)}</td>
+                    <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{fmtReceived(i, receivedBasis(i))}</td>
                     <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{flow.stitchedOutput ? fmtQty(i.stitchedPieces, 'PCS') : fmtQty(i.processedQuantity, i.uom)}</td>
                     <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{flow.stitchedOutput ? fmtQty(i.stitchedSentPieces, 'PCS') : fmtQty(i.transferredQuantity, i.uom)}</td>
                     <td className="py-3 px-3"><WorkStatusBadge status={i.status} next={flow.next} qc={Boolean(flow.qc)} dispatch={flow.dispatchWords} label={partlyDone(i) ? 'Partially Completed' : undefined} /></td>
@@ -270,7 +271,7 @@ function StitchedOutputPanel({ flow, item, onSaved }: { flow: WorkflowView; item
           Stitched {fmtQty(stitched, 'PCS')} · Sent {fmtQty(sent, 'PCS')} · Available {fmtQty(Math.max(0, stitched - sent), 'PCS')}
         </span>
       </div>
-      <p className="text-[11px] text-neutral-500">Received as {fmtQty(receivedBasis(item), item.uom)}. Stitched garments are counted in pieces; that cutting quantity is not converted.</p>
+      <p className="text-[11px] text-neutral-500">Received as {fmtReceived(item, receivedBasis(item))}. Stitched garments are counted in pieces; that cutting quantity is not converted.</p>
       {error && <p role="alert" className="text-xs font-semibold text-danger-700">{error}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] gap-2 items-end">
         <label className="block">
