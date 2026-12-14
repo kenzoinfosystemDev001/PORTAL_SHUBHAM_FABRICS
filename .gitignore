@@ -61,3 +61,5 @@ mocks/
 *.backup
 *.tmp*
 .next-*/
+# Exception approved for the Finished Garment feature tests only (see docs/FINISHING_FINISHED_GARMENT_TO_STEAM_PRESS_WORKFLOW.md)
+!frontend/src/lib/finished-garment-rules.test.mjs
